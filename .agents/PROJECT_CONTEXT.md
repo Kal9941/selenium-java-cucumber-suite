@@ -125,6 +125,7 @@ Unknown or non-numeric id (e.g. `999999`, `abc`), measured 2026-12-10:
 - `PATCH /users/:id` → 200, the patch echoed only (no merge).
 - `DELETE /users/:id` → 200 `{}`.
 - A non-numeric id behaves as an unknown one (`GET` → 404 `{}`).
+- A leading-zero id (`/users/01`, also `001`, `1.0`, `+1`) answers 404 `{}` (measured 2026-12-10).
 - `POST /users` ignores a client `id`: the response `id` is always 11.
 
 ## 9. Cross-browser behavior
