@@ -7,6 +7,7 @@
 #   ./run ui edge cart                      one feature: login | inventory | cart | checkout | users
 #   ./run ui chrome "Should keep the cart"  one scenario by (the start of) its title
 #   options: --show (watch the browser)  --label <name> (SESSION_LABEL)  --report (open the HTML report)
+#   ./run api --mock                        API layer on the in-memory mock, no network (api layer only)
 #   anything after -- goes straight to Maven: ./run ui -- -X
 set -uo pipefail
 cd "$(dirname "$0")"
@@ -15,7 +16,7 @@ FEATURES_DIR=src/test/resources/features
 BROWSERS=(chrome firefox edge)
 
 die() { echo "error: $*" >&2; exit 2; }
-usage() { sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'; exit "${1:-0}"; }
+usage() { sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//'; exit "${1:-0}"; }
 
 feature_path() { # name -> path of the .feature file, empty if unknown
   local f
@@ -52,12 +53,13 @@ pick() { # pick <prompt> <options...> -> echoes the chosen option
 }
 
 # ---- arguments -------------------------------------------------------------------------------
-layer="" browser="" feature="" scenario="" show=false label="" report=false extra=()
+layer="" browser="" feature="" scenario="" show=false label="" report=false mock=false extra=()
 while [ $# -gt 0 ]; do
   case "$1" in
     -h|--help) usage ;;
     --show) show=true ;;
     --report) report=true ;;
+    --mock) mock=true ;;
     --label) [ $# -ge 2 ] || die "--label needs a value"; label=$2; shift ;;
     --) shift; extra=("$@"); break ;;
     all) if [ -z "$layer" ]; then layer=all; else browser=all; fi ;; # 2nd "all" = the 3 browsers
@@ -100,6 +102,9 @@ if [ -z "$layer" ]; then
         scenario=${chosen#* › } ;;
     esac
   fi
+  if [ "$layer" = "api" ]; then
+    [ "$(pick "API target?" "Real JSONPlaceholder" "Mock (no network)")" = "Mock (no network)" ] && mock=true
+  fi
   if [ "$layer" = "ui" ] || [ "$layer" = "all" ]; then
     [ "$(pick "Watch the browser?" "No (headless)" "Yes")" = "Yes" ] && show=true
   fi
@@ -107,6 +112,7 @@ fi
 
 # ---- build the Maven runs --------------------------------------------------------------------
 [ -n "$layer" ] || die "nothing to run"
+$mock && [ "$layer" != "api" ] && die "--mock applies to the API layer: ./run api --mock"
 [ "$layer" = "unit" ] && { [ -n "$feature$scenario$browser" ] && echo "note: unit tests ignore browser/feature/scenario"; }
 [ "$layer" = "all" ] && [ -n "$feature$scenario" ] && die "a feature or scenario needs its layer: ./run ui|api <feature|title>"
 if [ -n "$feature" ]; then
@@ -133,7 +139,7 @@ $show && common+=(-Dheadless=false)
 steps=() # each step: "description;;profile;;browser"
 case "$layer" in
   unit) steps+=("unit tests;;unit;;") ;;
-  api) steps+=("API scenarios;;api;;") ;;
+  api) steps+=("API scenarios$($mock && echo ' (mock)');;api;;") ;;
   ui) for b in "${run_browsers[@]}"; do steps+=("UI scenarios on $b;;ui;;$b"); done ;;
   all)
     steps+=("unit tests;;unit;;" "API scenarios;;api;;")
@@ -164,6 +170,7 @@ for step in "${steps[@]}"; do
   args=("${common[@]}" "-P$profile")
   [ "$profile" = "unit" ] && args=(-B -ntp -Punit)
   [ -n "$b" ] && args+=("-Dbrowser=$b")
+  [ "$profile" = "api" ] && $mock && args+=(-Dmocks=true -Dapi.url=http://127.0.0.1:9)
   step_label=$label
   [ -n "$label" ] && [ ${#run_browsers[@]} -gt 1 ] && [ -n "$b" ] && step_label="$label-$b"
   echo

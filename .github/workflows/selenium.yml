@@ -66,6 +66,33 @@ jobs:
             reports/
           retention-days: 14
 
+  api-mock:
+    name: API tests (mock)
+    needs: quality-gates
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Warm up the Maven Wrapper (retries a flaky download)
+        run: for i in 1 2 3; do ./mvnw -B -ntp -v && exit 0; echo "retry $i"; sleep 10; done; exit 1
+      - name: Run API scenarios against the in-memory mock (no network)
+        run: ./mvnw -B -ntp test -Papi -Dmocks=true -Dapi.url=http://127.0.0.1:9
+      - name: Upload reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: reports-api-mock
+          path: |
+            target/cucumber/
+            target/allure-results/
+            reports/
+          retention-days: 14
+
   ui:
     name: UI tests · ${{ matrix.browser }}
     needs: quality-gates

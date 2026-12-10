@@ -6,6 +6,7 @@
 #   .\run ui edge cart                       one feature: login | inventory | cart | checkout | users
 #   .\run ui chrome "Should keep the cart"   one scenario by (the start of) its title
 #   options: --show (watch the browser)  --label <name> (SESSION_LABEL)  --report (open the HTML report)
+#   .\run api --mock                         API layer on the in-memory mock, no network (api layer only)
 #   anything after -- goes straight to Maven: .\run ui -- -X
 # Script blocked by the execution policy? powershell -ExecutionPolicy Bypass -File .\run.ps1 ...
 $ErrorActionPreference = 'Stop'
@@ -17,7 +18,7 @@ $Browsers = @('chrome', 'firefox', 'edge')
 function Stop-Run([string]$Message) { Write-Host "error: $Message" -ForegroundColor Red; exit 2 }
 
 function Show-Usage {
-    Get-Content -LiteralPath $PSCommandPath -TotalCount 10 |
+    Get-Content -LiteralPath $PSCommandPath -TotalCount 11 |
         ForEach-Object { $_ -replace '^# ?', '' }
     exit 0
 }
@@ -60,7 +61,7 @@ function Select-Option([string]$Prompt, [string[]]$Options) {
 }
 
 # ---- arguments -------------------------------------------------------------------------------
-$layer = ''; $browser = ''; $feature = ''; $scenario = ''; $show = $false; $label = ''; $report = $false
+$layer = ''; $browser = ''; $feature = ''; $scenario = ''; $show = $false; $label = ''; $report = $false; $mock = $false
 $extra = @()
 $cliArgs = @($args)
 for ($i = 0; $i -lt $cliArgs.Count; $i++) {
@@ -69,6 +70,7 @@ for ($i = 0; $i -lt $cliArgs.Count; $i++) {
         '^(-h|--help)$' { Show-Usage }
         '^--show$' { $show = $true; continue }
         '^--report$' { $report = $true; continue }
+        '^--mock$' { $mock = $true; continue }
         '^--label$' {
             if ($i + 1 -ge $cliArgs.Count) { Stop-Run '--label needs a value' }
             $i++; $label = [string]$cliArgs[$i]; continue
@@ -118,6 +120,9 @@ if (-not $layer) {
             }
         }
     }
+    if ($layer -eq 'api') {
+        if ((Select-Option 'API target?' @('Real JSONPlaceholder', 'Mock (no network)')) -eq 'Mock (no network)') { $mock = $true }
+    }
     if ($layer -eq 'ui' -or $layer -eq 'all') {
         if ((Select-Option 'Watch the browser?' @('No (headless)', 'Yes')) -eq 'Yes') { $show = $true }
     }
@@ -125,6 +130,7 @@ if (-not $layer) {
 
 # ---- build the Maven runs --------------------------------------------------------------------
 if (-not $layer) { Stop-Run 'nothing to run' }
+if ($mock -and $layer -ne 'api') { Stop-Run '--mock applies to the API layer: .\run api --mock' }
 if ($layer -eq 'unit' -and ($feature -or $scenario -or $browser)) { Write-Host 'note: unit tests ignore browser/feature/scenario' }
 if ($layer -eq 'all' -and ($feature -or $scenario)) { Stop-Run 'a feature or scenario needs its layer: .\run ui|api <feature|title>' }
 if ($feature) {
@@ -149,7 +155,7 @@ if ($show) { $common += '-Dheadless=false' }
 
 $steps = @()
 if ($layer -eq 'unit' -or $layer -eq 'all') { $steps += [pscustomobject]@{ Desc = 'unit tests'; Profile = 'unit'; Browser = '' } }
-if ($layer -eq 'api' -or $layer -eq 'all') { $steps += [pscustomobject]@{ Desc = 'API scenarios'; Profile = 'api'; Browser = '' } }
+if ($layer -eq 'api' -or $layer -eq 'all') { $steps += [pscustomobject]@{ Desc = $(if ($mock) { 'API scenarios (mock)' } else { 'API scenarios' }); Profile = 'api'; Browser = '' } }
 if ($layer -eq 'ui' -or $layer -eq 'all') {
     foreach ($b in $runBrowsers) { $steps += [pscustomobject]@{ Desc = "UI scenarios on $b"; Profile = 'ui'; Browser = $b } }
 }
@@ -182,6 +188,7 @@ $previousLabel = $env:SESSION_LABEL
 foreach ($step in $steps) {
     $mvnArgs = if ($step.Profile -eq 'unit') { @('-B', '-ntp', '-Punit') } else { $common + "-P$($step.Profile)" }
     if ($step.Browser) { $mvnArgs += "-Dbrowser=$($step.Browser)" }
+    if ($step.Profile -eq 'api' -and $mock) { $mvnArgs += '-Dmocks=true', '-Dapi.url=http://127.0.0.1:9' }
     $mvnArgs += $extra
     $stepLabel = $label
     if ($label -and $runBrowsers.Count -gt 1 -and $step.Browser) { $stepLabel = "$label-$($step.Browser)" }
