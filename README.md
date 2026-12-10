@@ -112,9 +112,24 @@ Categories: `API_CONTRACT`, `API_STATUS`, `DRIVER_SESSION`, `STALE_ELEMENT`, `EL
 ```bash
 git clone https://github.com/Kal9941/selenium-java-cucumber-suite.git
 cd selenium-java-cucumber-suite
-./mvnw test            # unit + API + UI on Chrome (Windows: mvnw.cmd test)
+./run                  # interactive menu (PowerShell: .\run)
 ```
 
+### Runner shortcut: `./run` (bash) · `.\run` (PowerShell)
+With no arguments it opens a menu: layer → browser → all / one feature / one scenario (picked from a numbered list of titles) → headless or visible. It prints the Maven command it runs and ends with a pass/fail summary per step.
+
+| Shortcut | Runs |
+| :--- | :--- |
+| `./run unit` · `./run api` · `./run ui` | one layer (UI on Chrome) |
+| `./run ui firefox` · `./run ui all` | UI on one browser · on Chrome, Firefox and Edge in sequence |
+| `./run ui edge cart` | one feature (`login`, `inventory`, `cart`, `checkout`, `users`) |
+| `./run ui "Should keep the cart" --show` | one scenario by the start of its title, browser visible; an unknown title is refused instead of running 0 scenarios |
+| `./run all` · `./run all all` | unit + API + UI on Chrome · full regression on the 3 browsers |
+| `--label <name>` · `--report` · `-- <maven args>` | `SESSION_LABEL` for the artifacts · open the HTML report · pass anything to Maven |
+
+PowerShell blocks the script? `powershell -ExecutionPolicy Bypass -File .\run.ps1 …`.
+
+### Plain Maven
 | Command | Runs |
 | :--- | :--- |
 | `./mvnw test -Punit` | framework unit tests (no browser, no network) |

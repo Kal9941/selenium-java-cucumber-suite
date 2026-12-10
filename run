@@ -1,0 +1,178 @@
+#!/usr/bin/env bash
+# Test runner shortcut. PowerShell twin: run.ps1 (keep both in sync).
+#
+#   ./run                                   interactive menu
+#   ./run unit | api | ui | all             one layer (all = unit + api + ui on chrome; ./run all all = 3 browsers)
+#   ./run ui firefox                        UI on chrome | firefox | edge | all (the 3 browsers)
+#   ./run ui edge cart                      one feature: login | inventory | cart | checkout | users
+#   ./run ui chrome "Should keep the cart"  one scenario by (the start of) its title
+#   options: --show (watch the browser)  --label <name> (SESSION_LABEL)  --report (open the HTML report)
+#   anything after -- goes straight to Maven: ./run ui -- -X
+set -uo pipefail
+cd "$(dirname "$0")"
+
+FEATURES_DIR=src/test/resources/features
+BROWSERS=(chrome firefox edge)
+
+die() { echo "error: $*" >&2; exit 2; }
+usage() { sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'; exit "${1:-0}"; }
+
+feature_path() { # name -> path of the .feature file, empty if unknown
+  local f
+  for f in "$FEATURES_DIR"/ui/"$1".feature "$FEATURES_DIR"/api/"$1".feature; do
+    [ -f "$f" ] && { echo "$f"; return; }
+  done
+}
+
+# Scenario titles as "feature|title"; an Outline title is cut before its first <placeholder>.
+list_scenarios() {
+  local f
+  for f in "$FEATURES_DIR"/$1/*.feature; do
+    grep -E '^\s*Scenario( Outline)?:' "$f" | sed -E 's/^\s*Scenario( Outline)?:\s*//; s/\s*<.*$//' |
+      while IFS= read -r t; do echo "$(basename "$f" .feature)|$t"; done
+  done
+}
+
+# Title -> name filter: every character that is not a letter, digit or space becomes "." (any
+# character), so quotes, % and parentheses never need escaping in any shell. Cucumber matches it
+# as a substring of the scenario name.
+name_filter() { printf '%s' "$1" | sed -E 's/[^A-Za-z0-9 ]/./g'; }
+
+pick() { # pick <prompt> <options...> -> echoes the chosen option
+  local prompt=$1; shift
+  local i=1 o choice
+  echo >&2; echo "$prompt" >&2
+  for o in "$@"; do printf '  %2d) %s\n' "$i" "$o" >&2; i=$((i + 1)); done
+  while :; do
+    read -r -p "> " choice || exit 130
+    [[ "$choice" =~ ^[0-9]+$ ]] && [ "$choice" -ge 1 ] && [ "$choice" -le $# ] && break
+    echo "  type a number from 1 to $#" >&2
+  done
+  echo "${!choice}"
+}
+
+# ---- arguments -------------------------------------------------------------------------------
+layer="" browser="" feature="" scenario="" show=false label="" report=false extra=()
+while [ $# -gt 0 ]; do
+  case "$1" in
+    -h|--help) usage ;;
+    --show) show=true ;;
+    --report) report=true ;;
+    --label) [ $# -ge 2 ] || die "--label needs a value"; label=$2; shift ;;
+    --) shift; extra=("$@"); break ;;
+    all) if [ -z "$layer" ]; then layer=all; else browser=all; fi ;; # 2nd "all" = the 3 browsers
+    unit|api|ui) [ -z "$layer" ] || die "two layers given: $layer and $1"; layer=$1 ;;
+    chrome|firefox|edge) browser=$1 ;;
+    *)
+      if [ -n "$(feature_path "$1")" ]; then feature=$1
+      elif [[ "$1" == -* ]]; then die "unknown option $1 (see ./run --help)"
+      else scenario=$1; fi ;;
+  esac
+  shift
+done
+
+# ---- interactive menu ------------------------------------------------------------------------
+if [ -z "$layer" ]; then
+  echo "Selenium suite runner — Ctrl+C to leave"
+  case "$(pick "What to run?" \
+      "UI scenarios" "API scenarios" "Unit tests (framework, no browser)" \
+      "Everything: unit + API + UI" "Full regression: unit + API + UI on the 3 browsers")" in
+    UI*) layer=ui ;;
+    API*) layer=api ;;
+    Unit*) layer=unit ;;
+    Everything*) layer=all ;;
+    Full*) layer=all; browser=all ;;
+  esac
+  if [ "$layer" = "ui" ] || { [ "$layer" = "all" ] && [ -z "$browser" ]; }; then
+    browser=$(pick "Browser?" chrome firefox edge "all three")
+    [ "$browser" = "all three" ] && browser=all
+  fi
+  if [ "$layer" = "ui" ] || [ "$layer" = "api" ]; then
+    dir=$layer
+    case "$(pick "Scope?" "All $layer scenarios" "One feature" "One scenario")" in
+      "One feature")
+        mapfile -t names < <(for f in "$FEATURES_DIR"/$dir/*.feature; do basename "$f" .feature; done)
+        feature=$(pick "Feature?" "${names[@]}") ;;
+      "One scenario")
+        mapfile -t rows < <(list_scenarios "$dir")
+        labels=(); for r in "${rows[@]}"; do labels+=("${r%%|*} › ${r#*|}"); done
+        chosen=$(pick "Scenario?" "${labels[@]}")
+        scenario=${chosen#* › } ;;
+    esac
+  fi
+  if [ "$layer" = "ui" ] || [ "$layer" = "all" ]; then
+    [ "$(pick "Watch the browser?" "No (headless)" "Yes")" = "Yes" ] && show=true
+  fi
+fi
+
+# ---- build the Maven runs --------------------------------------------------------------------
+[ -n "$layer" ] || die "nothing to run"
+[ "$layer" = "unit" ] && { [ -n "$feature$scenario$browser" ] && echo "note: unit tests ignore browser/feature/scenario"; }
+[ "$layer" = "all" ] && [ -n "$feature$scenario" ] && die "a feature or scenario needs its layer: ./run ui|api <feature|title>"
+if [ -n "$feature" ]; then
+  case "$(feature_path "$feature")" in
+    */api/*) [ "$layer" = "api" ] || die "'$feature' is an API feature: ./run api $feature" ;;
+    *) [ "$layer" = "ui" ] || die "'$feature' is a UI feature: ./run ui $feature" ;;
+  esac
+fi
+if [ -n "$scenario" ]; then
+  # A title that matches nothing would run 0 scenarios and still pass: refuse it up front.
+  dir=ui; [ "$layer" = "api" ] && dir=api
+  matches=$(list_scenarios "$dir" | cut -d"|" -f2- | grep -E -- "$(name_filter "$scenario")")
+  [ -n "$matches" ] || die "no $layer scenario title contains '$scenario' (titles: ./run, then 'One scenario')"
+  echo "matches $(printf "%s\n" "$matches" | wc -l) scenario title(s): $(printf "%s" "$matches" | paste -sd"|" | sed "s/|/ | /g")"
+fi
+[ -z "$browser" ] && browser=chrome
+if [ "$browser" = "all" ]; then run_browsers=("${BROWSERS[@]}"); else run_browsers=("$browser"); fi
+
+common=(-B -ntp)
+[ -n "$feature" ] && common+=("-Dcucumber.features=$(feature_path "$feature")")
+[ -n "$scenario" ] && common+=("-Dcucumber.filter.name=$(name_filter "$scenario")")
+$show && common+=(-Dheadless=false)
+
+steps=() # each step: "description;;profile;;browser"
+case "$layer" in
+  unit) steps+=("unit tests;;unit;;") ;;
+  api) steps+=("API scenarios;;api;;") ;;
+  ui) for b in "${run_browsers[@]}"; do steps+=("UI scenarios on $b;;ui;;$b"); done ;;
+  all)
+    steps+=("unit tests;;unit;;" "API scenarios;;api;;")
+    for b in "${run_browsers[@]}"; do steps+=("UI scenarios on $b;;ui;;$b"); done ;;
+esac
+
+if ! command -v java >/dev/null 2>&1 && [ -z "${JAVA_HOME:-}" ]; then
+  die "Java 21 not found: install it and set JAVA_HOME (see README › Getting Started)"
+fi
+
+# ---- run -------------------------------------------------------------------------------------
+results=() failed=0 started=$(date +%s)
+for step in "${steps[@]}"; do
+  desc=${step%%;;*}; rest=${step#*;;}; profile=${rest%%;;*}; b=${rest#*;;}
+  args=("${common[@]}" "-P$profile")
+  [ "$profile" = "unit" ] && args=(-B -ntp -Punit)
+  [ -n "$b" ] && args+=("-Dbrowser=$b")
+  step_label=$label
+  [ -n "$label" ] && [ ${#run_browsers[@]} -gt 1 ] && [ -n "$b" ] && step_label="$label-$b"
+  echo
+  echo "▶ $desc"
+  printf "  ./mvnw test"; printf " %q" "${args[@]}" "${extra[@]}"; echo
+  t0=$(date +%s)
+  SESSION_LABEL=${step_label:-${SESSION_LABEL:-}} ./mvnw test "${args[@]}" "${extra[@]}"
+  code=$?
+  [ $code -eq 0 ] && status="passed" || { status="FAILED (exit $code)"; failed=1; }
+  results+=("$(printf '%-28s %-18s %4ss' "$desc" "$status" $(( $(date +%s) - t0 )))")
+done
+
+echo
+echo "──────── summary ($(( $(date +%s) - started ))s)"
+printf '  %s\n' "${results[@]}"
+[ $failed -eq 1 ] && echo "  failure details: reports/failures/${label:-<SESSION_LABEL>}*/last-failure.log"
+[ "$layer" != "unit" ] && echo "  report: target/cucumber/report.html"
+if $report && [ -f target/cucumber/report.html ]; then
+  case "$(uname -s)" in
+    MINGW*|MSYS*|CYGWIN*) start "" target/cucumber/report.html ;;
+    Darwin) open target/cucumber/report.html ;;
+    *) xdg-open target/cucumber/report.html >/dev/null 2>&1 || true ;;
+  esac
+fi
+exit $failed

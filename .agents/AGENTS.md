@@ -89,6 +89,7 @@ Operating discipline checklist, not testing technique (that is §1–§5). Valid
 
 ### 1.3 Execution and delivery footer `[R-RUN]`
 - Java 21 is required; `./mvnw` (or `mvnw.cmd`) downloads Maven 3.10.3 on first use. No global Maven.
+- Operator shortcut: `./run` (bash) / `.\run` (PowerShell) — menu or `./run ui firefox cart`, `./run ui "<title>" --show`; it prints the Maven command. `./run all` / `all all` are regressions: same `[R-RUN]` limit. Change both scripts together.
 - One scenario: `./mvnw test -Pui -Dbrowser=chrome -Dcucumber.filter.name="^Should keep the cart"`. One feature: `-Dcucumber.features=src/test/resources/features/ui/cart.feature` (prints an expected Cucumber warning about discovery selectors).
 - By layer: `./mvnw test -Punit` (framework self-tests, no browser) · `-Papi` · `-Pui -Dbrowser=chrome|firefox|edge`. Watch the browser: add `-Dheadless=false`.
 - **Delivery footer** (every turn that created/changed a scenario): (1) file, line and `[R-TEST-ID]` of each scenario; (2) `grep` result for `@wip` in the touched features; (3) the command for the operator to watch it (`-Dheadless=false`); (4) commit-style summary; (5) issues validated in the session.
