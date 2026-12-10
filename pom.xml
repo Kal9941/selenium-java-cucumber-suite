@@ -219,5 +219,12 @@
         <cucumber.filter.tags>@ui and not @wip</cucumber.filter.tags>
       </properties>
     </profile>
+    <!-- Refreshes the mock-mode fixture from the real API (contract checked before writing). -->
+    <profile>
+      <id>record-mocks</id>
+      <properties>
+        <test>RecordUsersFixture</test>
+      </properties>
+    </profile>
   </profiles>
 </project>
