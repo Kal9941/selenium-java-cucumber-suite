@@ -263,4 +263,5 @@ Use them when a new screen appears or an element must be identified without DevT
 - Artifacts (`@After` with order 20000, before the browser closes): `failure-diagnosis.json`, `failure-trace.json`, `dom-snapshot.html`, `screenshot.png`, attached to the scenario and written under `reports/failures/<SESSION_LABEL>/` and `reports/trace/<SESSION_LABEL>/`. API failures include the recorded HTTP exchanges.
 - `last-failure.log` gets a sanity warning when the DOM snapshot is missing or < 5 KB (blank/error page, not the real screen).
 - Secrets (`SAUCE_PASSWORD`, password input values) are masked in every artifact (`diagnostics/Sanitize.java`).
+- The artifact's project label (`[chrome]`, `[api]`) comes from the scenario's `@ui` tag, never from whether a driver started: a browser that fails at startup is still a UI failure (CI run 48617899005 labeled 28 Edge failures `[api]`). (2026-12-10)
 - A new recurring signature goes into `RULES` in the classifier, into §2.3 above **and** into `unit/FailureClassifierTest` with the real message as fixture.

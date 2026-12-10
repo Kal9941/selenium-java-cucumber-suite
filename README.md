@@ -131,7 +131,7 @@ Reports: `target/cucumber/report.html`; Allure with `allure serve target/allure-
 ## ⚙️ CI/CD Pipeline (GitHub Actions)
 
 1. **Quality gates:** `.agents` docs lint + compile with `-Werror` + framework unit tests.
-2. **API job** and **UI matrix** (Chrome, Firefox, Edge on `ubuntu-latest`), both after the gates.
+2. **API job** and **UI matrix** (Chrome, Firefox, Edge on `ubuntu-latest`), both after the gates. Each job retries the Maven Wrapper download, and the UI job relaxes Ubuntu 24.04's AppArmor user-namespace restriction so Edge starts with its sandbox on.
 3. Cucumber HTML, Allure results and failure artifacts uploaded per job.
 
 ---
