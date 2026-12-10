@@ -12,6 +12,7 @@
 
 ## 2. Executive delivery log (newest first)
 > A delivered backlog item becomes ≤ 3 lines here (date, PR, result, coverage) — `AGENTS.md` `[R-SYNC]`.
+- 2026-12-10 · P0-01 first green CI · commit f729377, run 48618862797 · 5/5 jobs green (gates, API 7, UI 28 on chrome/firefox/edge); repository public at Kal9941/selenium-java-cucumber-suite.
 
 ## 3. Historical notes
 - 2026-12-10 · Project created as the Selenium + Java + Cucumber counterpart of `playwright-e2e-portfolio` (same SauceDemo + JSONPlaceholder scope, same scenario titles, same failure tooling).

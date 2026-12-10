@@ -5,7 +5,7 @@
 ## 1. Status
 - **61 tests** — login 12 · inventory 5 · cart 6 · checkout 5 · API 7 · unit 26 (same source as `PROJECT_CONTEXT.md` §1); 117 executions across 3 browsers + API + unit.
 - Active exceptions (`@wip`, skipped, intentionally red): none.
-- Version: **v1.0** in progress (foundation: POM, Cucumber, 4 UI domains, API contracts, failure tooling, CI). First full regression green on Chrome, Firefox and Edge (2026-12-10); CI pending.
+- Version: **v1.0** delivered: green locally and on CI on Chrome, Firefox and Edge (run 48618862797); v2.0 (mock mode + special users) next.
 
 ---
 
@@ -14,7 +14,6 @@
 
 | ID | Item | Summary | Detail |
 |---|---|---|---|
-| P0-01 | First green CI run | publish the repository and get `selenium.yml` green on the 3 browsers | §5 P0-01 |
 | P1-01 | Special SauceDemo users | cover `problem_user`, `error_user`, `performance_glitch_user`, `visual_user` | §5 P1-01 |
 | P1-02 | Hermetic mock mode | Strategy-pattern mocks on WebDriver BiDi network interception, born from real measurements | §5 P1-02 |
 | P2-01 | Selenium Grid execution | `RemoteWebDriver` against a Docker Compose grid, same suite, `-Dgrid.url` | §5 P2-01 |
@@ -45,8 +44,6 @@
 
 ### 🔴 P0 — Infrastructure and stability
 
-#### P0-01 · First green CI run
-- The local regression is green on the 3 browsers (`LOGS.md` §1); publish, watch the first `selenium.yml` run and fix anything CI-only (Linux paths, headless fonts, browser versions).
 
 ### 🟡 P1 — Pending rules and features
 

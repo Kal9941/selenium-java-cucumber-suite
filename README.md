@@ -144,7 +144,7 @@ The repository follows the [Agents Context Framework](https://github.com/Kal9941
 
 ## 🔮 Roadmap
 
-* [ ] **v1.0 — Foundation:** POM + Cucumber, 4 UI domains, strict API contracts, failure tooling, cross-browser CI.
+* [x] **v1.0 — Foundation:** POM + Cucumber, 4 UI domains, strict API contracts, failure tooling, cross-browser CI.
 * [ ] **v2.0 — Hermetic mode:** mocks on WebDriver BiDi network interception; special SauceDemo users.
 * [ ] **v3.0 — Scale & quality:** Selenium Grid on Docker, accessibility (axe-core) and visual checks, published Allure report.
 
