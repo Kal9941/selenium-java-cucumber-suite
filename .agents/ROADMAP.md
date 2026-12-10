@@ -1,6 +1,6 @@
 # ROADMAP.md — Status, Prioritized Backlog and Coordination · selenium-java-cucumber-suite
 
-> **Updated:** 2026-12-10 · **How to read:** hot down to `<!-- fim-quente -->` — §1 numbers, §2 backlog table (title + 1 line), §3 pointer, §4 multi-session. Cold: §5 body of each item (`Grep "#### P1-01"`). Validation and delivery history: `LOGS.md`.
+> **Updated:** 2026-12-10 · **How to read:** hot down to `<!-- end-hot -->` — §1 numbers, §2 backlog table (title + 1 line), §3 pointer, §4 multi-session. Cold: §5 body of each item (`Grep "#### P1-01"`). Validation and delivery history: `LOGS.md`.
 
 ## 1. Status
 - **61 tests** — login 12 · inventory 5 · cart 6 · checkout 5 · API 7 · unit 26 (same source as `PROJECT_CONTEXT.md` §1); 117 executions across 3 browsers + API + unit.
@@ -37,7 +37,7 @@
 
 ---
 
-<!-- fim-quente -->
+<!-- end-hot -->
 
 ## 5. Backlog item details (cold — full body of each ID in table §2)
 > Open with `Grep "#### <ID>"`. When an item changes: the body changes here; the table row only if title/summary changed.

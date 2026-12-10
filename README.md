@@ -153,7 +153,7 @@ Reports: `target/cucumber/report.html`; Allure with `allure serve target/allure-
 
 ## 🤖 AI Agent Governance (`.agents/`)
 
-The repository follows the [Agents Context Framework](https://github.com/Kal9941/agents-context-framework): `AGENTS.md` (rules and lessons), `PROJECT_CONTEXT.md` (architecture, contracts, inventory), `ROADMAP.md` (status and backlog) and `LOGS.md` (what was validated), each split into a hot part read every session and a cold part opened on demand, plus the `inicia-contexto-projeto`, `atualiza-context` and `pre-commit` skills. `node scripts/lint-agents.js` keeps the structure honest in CI.
+The repository follows the [Agents Context Framework](https://github.com/Kal9941/agents-context-framework): `AGENTS.md` (rules and lessons), `PROJECT_CONTEXT.md` (architecture, contracts, inventory), `ROADMAP.md` (status and backlog) and `LOGS.md` (what was validated), each split into a hot part read every session and a cold part opened on demand, plus the `init-project-context`, `update-context` and `pre-commit` skills. `node scripts/lint-agents.js` keeps the structure honest in CI.
 
 ---
 

@@ -4,6 +4,7 @@
 
 ## 1. Validation log (newest first)
 > One line per event, newest first: `- <YYYY-MM-DD> (<session>) · <file/ids> · Issue/PR · result`.
+- 2026-12-10 (selenium suit) · `.agents/` aligned with ACF dce06ec (English framework) · no issue · skills `init-project-context` / `update-context` / `pre-commit` from the templates, marker `<!-- end-hot -->`, tag `[HOT]`, new `lint-agents.js`; lint green.
 - 2026-12-10 (selenium suit) · `run` + `run.ps1` runner shortcut · no issue · bash and PowerShell: menu (UI › feature, API › scenario), titles with quotes/%/parentheses, unknown title refused (exit 2), failure path exit 1 with the label in the summary.
 - 2026-12-10 (initial) · CI run 48617899005 · no issue · gates, API and Firefox green; Chrome never ran (Maven download failed), Edge 28× DRIVER_SESSION (browser exited at startup). Also found: a UI scenario whose browser never started was labeled `[api]` → project now comes from the `@ui` tag.
 - 2026-12-10 (initial) · full regression · no issue · unit 26/26, API 7/7, UI 28/28 on Chrome (36 s), Firefox (73 s) and Edge (48 s); no failure artifact.

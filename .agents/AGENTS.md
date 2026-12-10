@@ -2,11 +2,11 @@
 
 > **Updated:** 2026-12-10 · **Stable anchors:** `[R-*]` = rule, `[F-*]` = flow — cite the anchor, never "item N". · **Always-check list:** §0 `[R-CHECK]`.
 > **One home per fact:** rules and lessons → this file · system, contracts and inventory → `PROJECT_CONTEXT.md` · status and backlog → `ROADMAP.md` · what already happened → `LOGS.md`.
-> **How to read:** hot down to `<!-- fim-quente -->` (the `inicia-contexto-projeto` skill reads only that); the rest is cold, opened on demand via the **Reading map** below. Section numbers are kept on both sides.
-> **Framework:** [Agents Context Framework](https://github.com/Kal9941/agents-context-framework). File names, the `<!-- fim-quente -->` marker and skill names are ACF protocol tokens and stay verbatim. §0 is ported from `cypress-enterprise-suite` through `playwright-e2e-portfolio`; anchor map in §0.2 (cold).
+> **How to read:** hot down to `<!-- end-hot -->` (the `init-project-context` skill reads only that); the rest is cold, opened on demand via the **Reading map** below. Section numbers are kept on both sides.
+> **Framework:** [Agents Context Framework](https://github.com/Kal9941/agents-context-framework). File names, the `<!-- end-hot -->` marker and skill names are ACF protocol tokens and stay verbatim. §0 is ported from `cypress-enterprise-suite` through `playwright-e2e-portfolio`; anchor map in §0.2 (cold).
 
 ## Reading map (on demand)
-> **Hot** = everything above `<!-- fim-quente -->`. **Cold** = sections below the marker, original numbering; open with `Grep '^### <n>'` → `Read` from that line to the next heading. The "Read when" column is the trigger: no trigger, no read.
+> **Hot** = everything above `<!-- end-hot -->`. **Cold** = sections below the marker, original numbering; open with `Grep '^### <n>'` → `Read` from that line to the next heading. The "Read when" column is the trigger: no trigger, no read.
 
 | Section (cold) | Answers | Read when |
 |---|---|---|
@@ -33,8 +33,8 @@ Operating discipline checklist, not testing technique (that is §1–§5). Valid
 | When | Check |
 |---|---|
 | Planning the turn: 2+ tasks, none depending on another's result `[R-AGENTS]` | **Delegate each independent task to a subagent, all in the same message so they run in parallel**, instead of doing them in series. Rules: (1) only independent, non-trivial tasks — what the next action needs, or fits in 1–2 Grep/Read calls, stays in the main conversation; (2) self-contained briefing (goal, files, what was ruled out, narrow scope) — the subagent cannot see the chat; (3) a subagent never decides: `[R-DIAG]`, `[R-PLAN]`, `[R-WIP]` bind it too, and two subagents never edit the same file; (4) its result is input, not truth: verify before stating it to the operator; (5) a run against a real target by a subagent counts in the same `[R-DIAG]` budget; (6) auditing several features: **one subagent per feature**, all in one message. |
-| First action of every session `[R-START]` | **Every session starts by invoking the `inicia-contexto-projeto` skill**, before reading an issue, investigating or editing, even when the operator opens with a direct request. A session that started without it (direct request, resume, compacted context) invokes it in its 1st turn, before acting. |
-| Any mention of a skill (`atualiza-context`, `pre-commit`, `inicia-contexto-projeto`) `[R-SKILL-MANUAL]` | **Never suggest, offer or invoke a skill on your own** — not at the end of a turn, not as "next steps", not as "after your ok I run it": the operator runs skills manually. "validated"/"ok" only authorizes removing `@wip` and syncing docs (`[R-WIP]`, `[R-SYNC]`). Only exception: `[R-START]`. |
+| First action of every session `[R-START]` | **Every session starts by invoking the `init-project-context` skill**, before reading an issue, investigating or editing, even when the operator opens with a direct request. A session that started without it (direct request, resume, compacted context) invokes it in its 1st turn, before acting. |
+| Any mention of a skill (`update-context`, `pre-commit`, `init-project-context`) `[R-SKILL-MANUAL]` | **Never suggest, offer or invoke a skill on your own** — not at the end of a turn, not as "next steps", not as "after your ok I run it": the operator runs skills manually. "validated"/"ok" only authorizes removing `@wip` and syncing docs (`[R-WIP]`, `[R-SYNC]`). Only exception: `[R-START]`. |
 | Answering about an issue `[R-ISSUE]` | First line `Issue <repo>#<n> —`, with the number **the operator stated in the chat**, never inferred from pasted text. No number stated → ask (`[R-ASK]`) before doing anything. |
 | Starting or validating a new story/issue `[R-WIP]` | First step of the turn: `grep -rn "@wip" src/test/resources/features/` on **this session's** files. A `@wip` the operator already validated → remove it now, before adding new ones; never wait for the operator to notice. `@wip` is this suite's `.only`: new scenarios carry it until validated, and the default run excludes it. |
 | Own `@wip` without "validated" `[R-LOCK]` | Locks the session: do not write, change or run another scenario, even for a new issue. New issue → 1st action: `[R-ASK]` with each pending item ("validated" / "still pending"). Never assume validation. |
@@ -58,7 +58,7 @@ Operating discipline checklist, not testing technique (that is §1–§5). Valid
 
 ### 0.1 Maintaining this base `[R-DOC]`
 - **Single source of truth = `.agents/`.** Other agent files (`CLAUDE.md`, `.cursorrules`…) are not project policy; on conflict, `.agents/` wins.
-- **Hot × cold:** each file has the `<!-- fim-quente -->` marker. Above it, only what changes the next turn's action for any task; below it, lookup via map/Grep, numbering preserved. A new lesson goes **into the cold section of its topic**, never into the hot part.
+- **Hot × cold:** each file has the `<!-- end-hot -->` marker. Above it, only what changes the next turn's action for any task; below it, lookup via map/Grep, numbering preserved. A new lesson goes **into the cold section of its topic**, never into the hot part.
 - New lesson = 1 line in the owning section (symptom → cause → rule), dated `YYYY-MM-DD`, with issue/PR. A superseded rule is rewritten in place; never stack "Update (date)".
 - **Short lines:** `node scripts/lint-agents.js` fails on an over-long line, a hot part above its ceiling or a missing marker.
 - Generic tool names (Grep, Read, Bash, `node`, `./mvnw`), never IDE-specific ones.
@@ -138,15 +138,15 @@ Mandatory: (1) category; (2) evidence (artifact path + the decisive field); (3) 
 
 ---
 
-## 6. Project particulars for the skills `[R-SKILL]`
+## 6. Project specifics for the skills `[R-SKILL]`
 > The skills in `.agents/skills/` are generic: what is specific to this repository lives here, and each skill reads its subsection before acting.
 
-### 6.1 `inicia-contexto-projeto`
+### 6.1 `init-project-context`
 1. No session registration (single operator). Report the `SESSION_LABEL` in use if the operator set one.
-2. Besides the hot part of the 3 files, read `PROJECT_CONTEXT.md` §10.0 (index, marked `[QUENTE]`).
+2. Besides the hot part of the 3 files, read `PROJECT_CONTEXT.md` §10.0 (index, marked `[HOT]`).
 3. In the report: measured state (`git status`, `grep -rn "@wip\|@zz" src/test/resources/features/`), leftover `zz-*` files, `java -version`, P0/P1 titles from `ROADMAP.md` §2 only.
 
-### 6.2 `atualiza-context`
+### 6.2 `update-context`
 - Counts only in `PROJECT_CONTEXT.md` §1 and `ROADMAP.md` §1; inventory in §10.x; README test distribution table.
 - Validation → `LOGS.md` §1 (1 line). Delivery → `LOGS.md` §2 (≤ 3 lines).
 - Residue: `src/test/resources/features/zz-*.feature`, `steps/Zz*Steps.java`, `reports/snapshots/`, stray `*.log`.
@@ -160,7 +160,7 @@ Mandatory: (1) category; (2) evidence (artifact path + the decisive field); (3) 
 
 ---
 
-<!-- fim-quente -->
+<!-- end-hot -->
 
 # On-demand sections (cold) — open via the map; original numbering preserved
 

@@ -1,10 +1,10 @@
 # PROJECT_CONTEXT.md — Architecture and Domain Master Context · selenium-java-cucumber-suite
 
 > **Updated:** 2026-12-10 · Working rules: `AGENTS.md` · Status and backlog: `ROADMAP.md` · History: `LOGS.md`.
-> **How to read:** hot down to `<!-- fim-quente -->` (§1–§5) plus §10.0 `[QUENTE]`; the rest is cold, opened on demand via the **Reading map** below. Numbering preserved.
+> **How to read:** hot down to `<!-- end-hot -->` (§1–§5) plus §10.0 `[HOT]`; the rest is cold, opened on demand via the **Reading map** below. Numbering preserved.
 
 ## Reading map (on demand)
-> **Hot** = §1–§5 + §10.0 (index, `[QUENTE]`). **Cold** = §6–§9 and §10.1+; open with `Grep` (route, title, file).
+> **Hot** = §1–§5 + §10.0 (index, `[HOT]`). **Cold** = §6–§9 and §10.1+; open with `Grep` (route, title, file).
 
 | Section (cold) | Answers | Read when |
 |---|---|---|
@@ -91,7 +91,7 @@ reports/ target/               generated (git-ignored)
 
 ---
 
-<!-- fim-quente -->
+<!-- end-hot -->
 
 ## 6. Business rules (SauceDemo)
 - Login requires username then password, in that order of validation; `locked_out_user` gets "Sorry, this user has been locked out."
@@ -123,7 +123,7 @@ reports/ target/               generated (git-ignored)
 
 ## 10. Inventory
 
-### 10.0 Index `[QUENTE]`
+### 10.0 Index `[HOT]`
 | Area | Location | Count |
 |---|---|---|
 | Authentication | §10.1 `login.feature` | 12 |
