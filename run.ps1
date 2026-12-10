@@ -154,9 +154,26 @@ if ($layer -eq 'ui' -or $layer -eq 'all') {
     foreach ($b in $runBrowsers) { $steps += [pscustomobject]@{ Desc = "UI scenarios on $b"; Profile = 'ui'; Browser = $b } }
 }
 
-if (-not $env:JAVA_HOME -and -not (Get-Command java -ErrorAction SilentlyContinue)) {
-    Stop-Run 'Java 21 not found: install it and set JAVA_HOME (see README > Getting Started)'
+# A terminal opened before the JDK was installed has no JAVA_HOME: read the value the installer
+# saved for the machine/user, else look for a JDK 21 in the usual install folders.
+function Resolve-Java {
+    if ($env:JAVA_HOME -and (Test-Path -LiteralPath (Join-Path $env:JAVA_HOME 'bin\java.exe'))) { return }
+    if (Get-Command java -ErrorAction SilentlyContinue) { return }
+    $candidates = @(
+        [Environment]::GetEnvironmentVariable('JAVA_HOME', 'Machine'),
+        [Environment]::GetEnvironmentVariable('JAVA_HOME', 'User')
+    ) + @(Get-ChildItem -Path "$env:ProgramFiles\Eclipse Adoptium", "$env:ProgramFiles\Java", "$env:ProgramFiles\Microsoft" `
+            -Directory -Filter 'jdk-21*' -ErrorAction SilentlyContinue | Sort-Object Name -Descending | ForEach-Object { $_.FullName })
+    foreach ($jdk in $candidates) {
+        if ($jdk -and (Test-Path -LiteralPath (Join-Path $jdk 'bin\java.exe'))) {
+            $env:JAVA_HOME = $jdk.TrimEnd('\')
+            Write-Host "using JAVA_HOME=$env:JAVA_HOME (this terminal was opened before Java was installed; a new one picks it up)"
+            return
+        }
+    }
+    Stop-Run 'Java 21 not found: install it (winget install EclipseAdoptium.Temurin.21.JDK) and open a new terminal'
 }
+Resolve-Java
 
 # ---- run -------------------------------------------------------------------------------------
 $ErrorActionPreference = 'Continue'
