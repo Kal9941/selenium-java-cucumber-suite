@@ -117,6 +117,13 @@ reports/ target/               generated (git-ignored)
 | `PATCH /users/:id` | 200 | full user merged with the patch | `user.json` |
 | `DELETE /users/:id` | 200 | `{}` | `empty-object.json` |
 
+Unknown or non-numeric id (e.g. `999999`, `abc`), measured 2026-12-10:
+- `PUT /users/:id` → 404 `{}`.
+- `PATCH /users/:id` → 200, the patch echoed only (no merge).
+- `DELETE /users/:id` → 200 `{}`.
+- A non-numeric id behaves as an unknown one (`GET` → 404 `{}`).
+- `POST /users` ignores a client `id`: the response `id` is always 11.
+
 ## 9. Cross-browser behavior
 - Chrome 158: `driver.get` to an unreachable URL does not throw with BiDi enabled (`AGENTS.md` §4.2).
 - Firefox and Edge: the 28 UI scenarios pass with the same code, no browser-specific branch (first regression, 2026-12-10). Firefox is the slowest (73 s vs 36 s Chrome, 48 s Edge, 3 in parallel).
