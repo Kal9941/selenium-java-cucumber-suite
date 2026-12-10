@@ -19,6 +19,7 @@
 | §3.4 `[R-SCHEMA]` | contract rules per route | before touching `src/test/resources/schemas/` or an API step |
 | §3.5 `[R-SEL]` | selectors, documented exceptions, explicit waits | before picking a selector; "not found" / "not displayed" errors |
 | §3.6 `[R-AFP]` | assertions that pass without proving anything | writing or reviewing an assertion |
+| §3.7 `[R-MOCK]` | how the API mock behaves, how its fixture is refreshed | `-Dmocks=true`; a mock/real API mismatch; touching `api/mocks/` |
 | §4.x `[R-UI]` | how SauceDemo and the browsers really behave, incl. measured app defects | the task touches that screen; before assuming behavior |
 | §5 `[R-ERR]` | failure categories, trace refinement, artifacts, reporters | reading a failure; changing a plugin or the classifier |
 | `PROJECT_CONTEXT.md` §6+ | business rules, contracts, inventory | see that file's map |
@@ -91,7 +92,7 @@ Operating discipline checklist, not testing technique (that is §1–§5). Valid
 - Java 21 is required; `./mvnw` (or `mvnw.cmd`) downloads Maven 3.10.3 on first use. No global Maven.
 - Operator shortcut: `./run` (bash) / `.\run` (PowerShell) — menu or `./run ui firefox cart`, `./run ui "<title>" --show`; it prints the Maven command. `./run all` / `all all` are regressions: same `[R-RUN]` limit. Change both scripts together.
 - One scenario: `./mvnw test -Pui -Dbrowser=chrome -Dcucumber.filter.name="^Should keep the cart"`. One feature: `-Dcucumber.features=src/test/resources/features/ui/cart.feature` (prints an expected Cucumber warning about discovery selectors).
-- By layer: `./mvnw test -Punit` (framework self-tests, no browser) · `-Papi` · `-Pui -Dbrowser=chrome|firefox|edge`. Watch the browser: add `-Dheadless=false`.
+- By layer: `./mvnw test -Punit` (framework self-tests, no browser) · `-Papi` (`-Dmocks=true` / `./run api --mock`: no network, `[R-MOCK]`) · `-Pui -Dbrowser=chrome|firefox|edge`. Watch the browser: add `-Dheadless=false`.
 - **Delivery footer** (every turn that created/changed a scenario): (1) file, line and `[R-TEST-ID]` of each scenario; (2) `grep` result for `@wip` in the touched features; (3) the command for the operator to watch it (`-Dheadless=false`); (4) commit-style summary; (5) issues validated in the session.
 
 ### 1.4 Multi-session `[R-MULTI]`
@@ -153,7 +154,7 @@ Mandatory: (1) category; (2) evidence (artifact path + the decisive field); (3) 
 - Before closing: `./mvnw test -Punit` (compiles everything with `-Werror`); `node scripts/lint-agents.js`.
 
 ### 6.3 `pre-commit`
-- Environment flags: none (mock mode is `ROADMAP.md` P1-02).
+- Environment flags: `MOCKS=true` makes the API layer hermetic; confirm it is not set by accident (`[R-MOCK]`).
 - Branch/PR policy: direct commits to `main` allowed while the portfolio is single-maintainer; feature branches for multi-commit work.
 - Message: Conventional Commits, English, no AI attribution (`[R-COMMIT]`); single quotes inside the message.
 - Blocking checks: `node scripts/lint-agents.js` green; `./mvnw test -Punit` green; no `@wip`, no `@zz` and no `zz-*` file.
@@ -173,7 +174,7 @@ Mandatory: (1) category; (2) evidence (artifact path + the decisive field); (3) 
 | `R-SCRATCH` | `R-SCRATCH` (`R-LOCK-ZZ`) | throwaway `zz-*` feature + steps tagged `@zz` |
 | — | `R-MULTI` locks, `R-MONITOR`, `sessions.json` | not applicable: single operator |
 | — | `R-FRONT`, `R-BACKEND`, `R-BANCO` | not applicable: no own frontend, backend or database |
-| — | `R-ENVCHECK` | not applicable until the mock mode exists (`ROADMAP.md` P1-02) |
+| — | `R-ENVCHECK` | the only flag is `MOCKS` (`-Dmocks`), see §3.7 `[R-MOCK]` |
 
 ### 1.2.1 Measurement and diagnostic techniques `[R-DIAG]` (cold)
 - Read `reports/trace/last.json` → `locatorsInError[].samples[].hiddenReasons` and `page.bodyClass` before any hypothesis about a hidden/missing element. (2026-12-10)
@@ -240,6 +241,13 @@ Use them when a new screen appears or an element must be identified without DevT
 - Negative paths are asserted explicitly (badge gone, URL without `inventory`), never inferred from the absence of an error.
 - Security payloads also assert that no JavaScript dialog opened: a spy on `alert/confirm/prompt` **and** no native alert present.
 - Money is compared with `BigDecimal.isEqualByComparingTo`, never as floating point. (2026-12-10)
+
+### 3.7 Hermetic API mock `[R-MOCK]`
+- The mock (`api/mocks/MockUsersFilter`, enabled by `-Dmocks=true` / `./run api --mock`) reproduces the **measured** behavior of the real API, quirks included (`PROJECT_CONTEXT.md` §8), never an idealized one. (2026-12-10)
+- A route the mock does not know fails loudly, never a silent default; the filter never calls the network. (2026-12-10)
+- The mode is always visible: `API mode: mock|real` in the run log and an `api-mode` attachment + Allure parameter on every `@api` scenario. (2026-12-10)
+- The fixture `src/test/resources/mocks/users.json` is refreshed only with `-Precord-mocks` (contract checked first), never edited by hand. (2026-12-10)
+- The real-API CI job stays next to `api-mock`: it is what catches drift between the fixture and JSONPlaceholder. (2026-12-10)
 
 ## 4. System heuristics `[R-UI]`
 ### 4.1 SauceDemo

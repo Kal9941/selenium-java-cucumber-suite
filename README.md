@@ -15,12 +15,12 @@
 
 | Capability / Metric | Technical Implementation | Value Delivered |
 | :--- | :--- | :--- |
-| **Cross-browser coverage** | 28 UI scenarios × Chrome, Firefox, Edge + 7 API + 26 unit tests = **117 executions** | One suite proves behavior on three browsers |
+| **Cross-browser coverage** | 28 UI scenarios × Chrome, Firefox, Edge + 7 API + 38 unit tests = **129 executions** | One suite proves behavior on three browsers |
 | **Business-readable specs** | Cucumber Gherkin with catalog-backed parameter types (`{product}`) | A typo in a product name fails at the step, not as a missing element |
 | **Isolation + speed** | One fresh browser per scenario, 3 in parallel; login done once and the session cookie reused | No state leaks between scenarios, no repeated login in cart/checkout |
 | **Contract stability** | **JSON Schema draft-07** with `additionalProperties: false` at every level | Any field drift fails with the complete list of violations |
 | **Mean Time to Diagnose** | 9-category **failure classifier** + **failure trace** probing every locator quoted in the error, plus BiDi network/console capture | A red scenario arrives with category, cause and next action — not just a stack trace |
-| **Self-tested tooling** | 26 unit tests pin the classifier, locator parsing, trace refinement and contracts against **real** Selenium messages | Diagnostics stay trustworthy as signatures are added |
+| **Self-tested tooling** | 38 unit tests pin the classifier, locator parsing, trace refinement, contracts and the API mock against **real** Selenium and API behavior | Diagnostics stay trustworthy as signatures are added |
 | **Independent oracles** | Expected prices, tax and totals computed from the catalog with `BigDecimal` | Checkout math is verified, not copied from the screen |
 | **AI agent governance** | [Agents Context Framework](https://github.com/Kal9941/agents-context-framework) hot/cold memory in `.agents/` | Deterministic agent behavior, auditable decisions |
 
@@ -32,6 +32,7 @@
 * **[diagnostics/FailureTrace.java](src/test/java/io/github/kal9941/saucedemo/diagnostics/FailureTrace.java) + [dom-probe.js](src/test/resources/diagnostics/dom-probe.js):** on failure, re-locates each locator quoted in the error and reports whether it exists, Selenium's displayed/enabled verdicts, **why it is hidden**, what covers it and which ancestor clips it, plus page state and BiDi events.
 * **[diagnostics/FailureClassifier.java](src/test/java/io/github/kal9941/saucedemo/diagnostics/FailureClassifier.java) + [FailureArtifacts.java](src/test/java/io/github/kal9941/saucedemo/diagnostics/FailureArtifacts.java):** classifies into 9 root causes, refines "not found" into "hidden" or "page never loaded" using the trace, masks secrets and writes per-session artifacts.
 * **[driver/AuthSession.java](src/test/java/io/github/kal9941/saucedemo/driver/AuthSession.java):** Selenium's counterpart of Playwright's `storageState` — log in once, reuse the cookie, renew before it expires.
+* **[api/mocks/MockUsersFilter.java](src/test/java/io/github/kal9941/saucedemo/api/mocks/MockUsersFilter.java) + [mocks/users.json](src/test/resources/mocks/users.json):** hermetic API mode (`-Dmocks=true`) — a REST Assured filter that reproduces the measured behavior of the real API from a recorded fixture, never touching the network; unknown routes fail loudly.
 * **[api/Contracts.java](src/test/java/io/github/kal9941/saucedemo/api/Contracts.java) + [schemas/](src/test/resources/schemas):** strict runtime contracts, every violation listed.
 * **[pages/HeaderComponent.java](src/test/java/io/github/kal9941/saucedemo/pages/HeaderComponent.java):** shared header, including the documented handling of SauceDemo's side-menu race.
 * **[features/ui/checkout.feature](src/test/resources/features/ui/checkout.feature):** totals verified against an independent catalog oracle.
@@ -77,8 +78,8 @@ graph TD
 | `features/ui/cart.feature` | add/remove from both pages, badge, button state, persistence after reload | 6 |
 | `features/ui/checkout.feature` | full purchase, item total + 8% tax + grand total oracle, 3 required fields | 5 |
 | `features/api/users.feature` | GET list/one/404, POST, PUT, PATCH, DELETE with strict contracts | 7 |
-| `unit/*Test.java` | classifier (14), locator parsing (4), trace refinement (4), contracts (4) — no browser | 26 |
-| **Total** | **28 UI × 3 browsers + 7 API + 26 unit** | **61** |
+| `unit/*Test.java` | classifier (14), locator parsing (4), trace refinement (4), contracts (4), API mock (10), env (2) — no browser | 38 |
+| **Total** | **28 UI × 3 browsers + 7 API + 38 unit** | **73** |
 
 ### 🐞 App behavior handled by this suite
 
@@ -121,6 +122,7 @@ With no arguments it opens a menu: layer → browser → all / one feature / one
 | Shortcut | Runs |
 | :--- | :--- |
 | `./run unit` · `./run api` · `./run ui` | one layer (UI on Chrome) |
+| `./run api --mock` | API layer on the in-memory mock, no network |
 | `./run ui firefox` · `./run ui all` | UI on one browser · on Chrome, Firefox and Edge in sequence |
 | `./run ui edge cart` | one feature (`login`, `inventory`, `cart`, `checkout`, `users`) |
 | `./run ui "Should keep the cart" --show` | one scenario by the start of its title, browser visible; an unknown title is refused instead of running 0 scenarios |
@@ -133,7 +135,9 @@ PowerShell blocks the script? `powershell -ExecutionPolicy Bypass -File .\run.ps
 | Command | Runs |
 | :--- | :--- |
 | `./mvnw test -Punit` | framework unit tests (no browser, no network) |
-| `./mvnw test -Papi` | API scenarios |
+| `./mvnw test -Papi` | API scenarios against the real JSONPlaceholder |
+| `./mvnw test -Papi -Dmocks=true` | API scenarios on the hermetic mock (no network) |
+| `./mvnw test -Precord-mocks` | re-record `src/test/resources/mocks/users.json` from the real API (contract checked first) |
 | `./mvnw test -Pui -Dbrowser=firefox` | UI scenarios on `chrome`, `firefox` or `edge` |
 | `./mvnw test -Pui -Dcucumber.filter.name="^Should keep the cart"` | one scenario by title |
 | `./mvnw test -Pui -Dheadless=false` | watch the browser |
@@ -146,7 +150,7 @@ Reports: `target/cucumber/report.html`; Allure with `allure serve target/allure-
 ## ⚙️ CI/CD Pipeline (GitHub Actions)
 
 1. **Quality gates:** `.agents` docs lint + compile with `-Werror` + framework unit tests.
-2. **API job** and **UI matrix** (Chrome, Firefox, Edge on `ubuntu-latest`), both after the gates. Each job retries the Maven Wrapper download, and the UI job relaxes Ubuntu 24.04's AppArmor user-namespace restriction so Edge starts with its sandbox on.
+2. **API job**, **API mock job** (`-Dmocks=true`, network unreachable on purpose) and **UI matrix** (Chrome, Firefox, Edge on `ubuntu-latest`), both after the gates. Each job retries the Maven Wrapper download, and the UI job relaxes Ubuntu 24.04's AppArmor user-namespace restriction so Edge starts with its sandbox on.
 3. Cucumber HTML, Allure results and failure artifacts uploaded per job.
 
 ---
