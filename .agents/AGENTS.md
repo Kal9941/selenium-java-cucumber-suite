@@ -199,6 +199,8 @@ Use them when a new screen appears or an element must be identified without DevT
 - The compiler runs with `-Xlint:all -Werror`: any warning breaks the build on purpose. (2026-12-10)
 - Push rejected with `refusing to allow an OAuth App to create or update workflow … without workflow scope` → the operator runs `gh auth refresh -h github.com -s workflow` (interactive, never by the agent). (2026-12-10, sibling suite)
 - CI = `.github/workflows/selenium.yml`: quality gates (unit + docs lint) → API job + UI matrix chrome/firefox/edge on `ubuntu-latest`, which ships the 3 browsers; Selenium Manager fetches the drivers. (2026-12-10)
+- CI run 48617899005: the wrapper's Maven download failed once (`wget: Failed to fetch … apache-maven-3.10.3-bin.zip`, 3 jobs downloading at once) → every job warms up `./mvnw -v` with 3 tries first. (2026-12-10)
+- Same run: Edge on Ubuntu 24.04 exited at startup in all 28 scenarios (`SessionNotCreatedException … Chrome instance exited`) → the UI job relaxes `kernel.apparmor_restrict_unprivileged_userns` (keeps the browser sandbox; no `--no-sandbox` in code). (2026-12-10)
 
 ### 2.3 Failure signatures (Grep the log/error)
 | Symptom | Probable cause |
@@ -208,6 +210,7 @@ Use them when a new screen appears or an element must be identified without DevT
 | `ELEMENT_NOT_FOUND` on every `@authenticated` scenario | login in `AuthSession` failed or SauceDemo changed the `session-username` cookie |
 | `Contract violation [GET /users] … additionalProperties` | JSONPlaceholder added a field; schemas are strict on purpose (§3.4) |
 | `DRIVER_SESSION SessionNotCreatedException` | browser/driver mismatch or browser missing; read the Selenium Manager lines in the output |
+| `DRIVER_SESSION … Chrome instance exited` on every scenario, CI only | Chromium sandbox blocked by AppArmor on Ubuntu 24.04 (§1.8) |
 | The same feature runs twice in one Maven call | the standalone `cucumber` engine was not excluded in Surefire (`excludeJUnit5Engines`, §5) |
 | Schema violation messages in Portuguese | Surefire `argLine` lost `-Duser.language=en` (§5) |
 

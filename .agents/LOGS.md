@@ -4,6 +4,7 @@
 
 ## 1. Validation log (newest first)
 > One line per event, newest first: `- <YYYY-MM-DD> (<session>) · <file/ids> · Issue/PR · result`.
+- 2026-12-10 (initial) · CI run 48617899005 · no issue · gates, API and Firefox green; Chrome never ran (Maven download failed), Edge 28× DRIVER_SESSION (browser exited at startup). Also found: a UI scenario whose browser never started was labeled `[api]` → project now comes from the `@ui` tag.
 - 2026-12-10 (initial) · full regression · no issue · unit 26/26, API 7/7, UI 28/28 on Chrome (36 s), Firefox (73 s) and Edge (48 s); no failure artifact.
 - 2026-12-10 (initial) · failure tooling (`FailureClassifier`, `refineWithTrace`, `LocatorFromError`, `FailureTrace`, `FailureArtifacts`) · no issue · throwaway `zz-tool-check` feature (deleted) produced 12 real failures on Chrome 158 / REST Assured: all 9 categories classified correctly after 3 fixes found by the check (browser error page → NAVIGATION_NETWORK, unescaped W3C selector, element-reference locator shape) and English JVM locale for schema messages. Messages pinned in `unit/*Test.java` (26 tests).
 - 2026-12-10 (initial) · `login.feature` 12/12, `inventory.feature` 5/5, `cart.feature` 6/6, `checkout.feature` 5/5 [chrome] · no issue · first run per feature, isolated.

@@ -29,6 +29,8 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: maven
+      - name: Warm up the Maven Wrapper (retries a flaky download)
+        run: for i in 1 2 3; do ./mvnw -B -ntp -v && exit 0; echo "retry $i"; sleep 10; done; exit 1
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
@@ -49,6 +51,8 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: maven
+      - name: Warm up the Maven Wrapper (retries a flaky download)
+        run: for i in 1 2 3; do ./mvnw -B -ntp -v && exit 0; echo "retry $i"; sleep 10; done; exit 1
       - name: Run API scenarios
         run: ./mvnw -B -ntp test -Papi
       - name: Upload reports
@@ -78,6 +82,12 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: maven
+      - name: Warm up the Maven Wrapper (retries a flaky download)
+        run: for i in 1 2 3; do ./mvnw -B -ntp -v && exit 0; echo "retry $i"; sleep 10; done; exit 1
+      - name: Allow the Chromium sandbox on Ubuntu 24.04
+        # AppArmor restricts unprivileged user namespaces; browsers without their own profile (Edge)
+        # then exit at startup ('Chrome instance exited'). Relax it on the runner, keep the sandbox.
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - name: Browser versions
         run: |
           google-chrome --version || true
