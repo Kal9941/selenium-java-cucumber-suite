@@ -101,6 +101,10 @@ class MockUsersFilterTest {
         assertThat(body(unknown)).isEqualTo(JSON.readTree("{}"));
         assertThat(nonNumeric.getStatusCode()).isEqualTo(404);
         assertThat(body(nonNumeric)).isEqualTo(JSON.readTree("{}"));
+
+        Response leadingZero = request().get("/users/01");
+        assertThat(leadingZero.getStatusCode()).isEqualTo(404);
+        assertThat(body(leadingZero)).isEqualTo(JSON.readTree("{}"));
     }
 
     @Test
