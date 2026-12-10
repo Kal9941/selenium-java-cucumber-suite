@@ -150,7 +150,7 @@ Reports: `target/cucumber/report.html`; Allure with `allure serve target/allure-
 ## ⚙️ CI/CD Pipeline (GitHub Actions)
 
 1. **Quality gates:** `.agents` docs lint + compile with `-Werror` + framework unit tests.
-2. **API job**, **API mock job** (`-Dmocks=true`, network unreachable on purpose) and **UI matrix** (Chrome, Firefox, Edge on `ubuntu-latest`), both after the gates. Each job retries the Maven Wrapper download, and the UI job relaxes Ubuntu 24.04's AppArmor user-namespace restriction so Edge starts with its sandbox on.
+2. **API job**, **API mock job** (`-Dmocks=true`, network unreachable on purpose) and **UI matrix** (Chrome, Firefox, Edge on `ubuntu-latest`), all after the gates. Each job retries the Maven Wrapper download, and the UI job relaxes Ubuntu 24.04's AppArmor user-namespace restriction so Edge starts with its sandbox on.
 3. Cucumber HTML, Allure results and failure artifacts uploaded per job.
 
 ---
@@ -164,7 +164,7 @@ The repository follows the [Agents Context Framework](https://github.com/Kal9941
 ## 🔮 Roadmap
 
 * [x] **v1.0 — Foundation:** POM + Cucumber, 4 UI domains, strict API contracts, failure tooling, cross-browser CI.
-* [ ] **v2.0 — Hermetic mode:** mocks on WebDriver BiDi network interception; special SauceDemo users.
+* [ ] **v2.0 — Hermetic mode:** API mock mode (`-Dmocks=true`); special SauceDemo users.
 * [ ] **v3.0 — Scale & quality:** Selenium Grid on Docker, accessibility (axe-core) and visual checks, published Allure report.
 
 ---

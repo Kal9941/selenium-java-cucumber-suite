@@ -92,7 +92,7 @@ Operating discipline checklist, not testing technique (that is §1–§5). Valid
 - Java 21 is required; `./mvnw` (or `mvnw.cmd`) downloads Maven 3.10.3 on first use. No global Maven.
 - Operator shortcut: `./run` (bash) / `.\run` (PowerShell) — menu or `./run ui firefox cart`, `./run ui "<title>" --show`; it prints the Maven command. `./run all` / `all all` are regressions: same `[R-RUN]` limit. Change both scripts together.
 - One scenario: `./mvnw test -Pui -Dbrowser=chrome -Dcucumber.filter.name="^Should keep the cart"`. One feature: `-Dcucumber.features=src/test/resources/features/ui/cart.feature` (prints an expected Cucumber warning about discovery selectors).
-- By layer: `./mvnw test -Punit` (framework self-tests, no browser) · `-Papi` (`-Dmocks=true` / `./run api --mock`: no network, `[R-MOCK]`) · `-Pui -Dbrowser=chrome|firefox|edge`. Watch the browser: add `-Dheadless=false`.
+- By layer: `./mvnw test -Punit` (framework self-tests, no browser) · `-Papi` (`-Dmocks=true` / `./run api --mock`: no network, `[R-MOCK]` · fixture: `-Precord-mocks`) · `-Pui -Dbrowser=chrome|firefox|edge`. Watch the browser: add `-Dheadless=false`.
 - **Delivery footer** (every turn that created/changed a scenario): (1) file, line and `[R-TEST-ID]` of each scenario; (2) `grep` result for `@wip` in the touched features; (3) the command for the operator to watch it (`-Dheadless=false`); (4) commit-style summary; (5) issues validated in the session.
 
 ### 1.4 Multi-session `[R-MULTI]`
@@ -200,7 +200,7 @@ Use them when a new screen appears or an element must be identified without DevT
 - Maven Wrapper 3.3.4 `only-script`: `.mvn/wrapper/maven-wrapper.properties` pins Maven 3.10.3 with `distributionSha256Sum`. `mvnw` is LF + executable, `mvnw.cmd` CRLF (`.gitattributes`). (2026-12-10)
 - The compiler runs with `-Xlint:all -Werror`: any warning breaks the build on purpose. (2026-12-10)
 - Push rejected with `refusing to allow an OAuth App to create or update workflow … without workflow scope` → the operator runs `gh auth refresh -h github.com -s workflow` (interactive, never by the agent). (2026-12-10, sibling suite)
-- CI = `.github/workflows/selenium.yml`: quality gates (unit + docs lint) → API job + UI matrix chrome/firefox/edge on `ubuntu-latest`, which ships the 3 browsers; Selenium Manager fetches the drivers. (2026-12-10)
+- CI = `.github/workflows/selenium.yml`: quality gates (unit + docs lint) → API job + API mock job (`-Dmocks=true`, unreachable URL) + UI matrix chrome/firefox/edge on `ubuntu-latest`, which ships the 3 browsers; Selenium Manager fetches the drivers. (2026-12-10)
 - CI run 48617899005: the wrapper's Maven download failed once (`wget: Failed to fetch … apache-maven-3.10.3-bin.zip`, 3 jobs downloading at once) → every job warms up `./mvnw -v` with 3 tries first. (2026-12-10)
 - Same run: Edge on Ubuntu 24.04 exited at startup in all 28 scenarios (`SessionNotCreatedException … Chrome instance exited`) → the UI job relaxes `kernel.apparmor_restrict_unprivileged_userns` (keeps the browser sandbox; no `--no-sandbox` in code). (2026-12-10)
 
