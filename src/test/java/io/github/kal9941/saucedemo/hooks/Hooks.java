@@ -2,6 +2,7 @@ package io.github.kal9941.saucedemo.hooks;
 
 import io.cucumber.java.After;
 import io.cucumber.java.Before;
+import io.cucumber.java.BeforeAll;
 import io.cucumber.java.Scenario;
 import io.github.kal9941.saucedemo.config.Env;
 import io.github.kal9941.saucedemo.context.ApiSession;
@@ -10,6 +11,7 @@ import io.github.kal9941.saucedemo.diagnostics.FailureArtifacts;
 import io.github.kal9941.saucedemo.diagnostics.FailureListener;
 import io.github.kal9941.saucedemo.diagnostics.ScenarioRef;
 import io.github.kal9941.saucedemo.driver.AuthSession;
+import io.qameta.allure.Allure;
 
 /**
  * Scenario lifecycle. Order matters: {@code @Before} hooks run from the lowest order up,
@@ -24,6 +26,20 @@ public class Hooks {
     public Hooks(UiSession ui, ApiSession api) {
         this.ui = ui;
         this.api = api;
+    }
+
+    /** Once per run, so the log says whether the API suite hits the network. */
+    @BeforeAll
+    public static void announceApiMode() {
+        System.out.println(Env.MOCKS ? "API mode: mock (no network)" : "API mode: real (" + Env.API_URL + ")");
+    }
+
+    /** Stamps every API scenario with its mode, in the Cucumber report and in the Allure result. */
+    @Before(value = "@api", order = 0)
+    public void labelApiMode(Scenario scenario) {
+        String mode = Env.MOCKS ? "mock" : "real";
+        scenario.attach("api-mode: " + mode, "text/plain", "api-mode");
+        Allure.parameter("api-mode", mode);
     }
 
     @Before(value = "@ui", order = 0)
