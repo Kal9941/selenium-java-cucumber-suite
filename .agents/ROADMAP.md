@@ -3,9 +3,9 @@
 > **Updated:** 2026-12-10 · **How to read:** hot down to `<!-- end-hot -->` — §1 numbers, §2 backlog table (title + 1 line), §3 pointer, §4 multi-session. Cold: §5 body of each item (`Grep "#### P1-01"`). Validation and delivery history: `LOGS.md`.
 
 ## 1. Status
-- **61 tests** — login 12 · inventory 5 · cart 6 · checkout 5 · API 7 · unit 26 (same source as `PROJECT_CONTEXT.md` §1); 117 executions across 3 browsers + API + unit.
+- **73 tests** — login 12 · inventory 5 · cart 6 · checkout 5 · API 7 · unit 38 (same source as `PROJECT_CONTEXT.md` §1); 129 executions across 3 browsers + API + unit.
 - Active exceptions (`@wip`, skipped, intentionally red): none.
-- Version: **v1.0** delivered: green locally and on CI on Chrome, Firefox and Edge (run 48618862797); v2.0 (mock mode + special users) next.
+- Version: **v1.0** delivered: green locally and on CI on Chrome, Firefox and Edge (run 48618862797); v2.0: API mock mode delivered (P1-02), special users (P1-01) next.
 
 ---
 
@@ -15,11 +15,11 @@
 | ID | Item | Summary | Detail |
 |---|---|---|---|
 | P1-01 | Special SauceDemo users | cover `problem_user`, `error_user`, `performance_glitch_user`, `visual_user` | §5 P1-01 |
-| P1-02 | Hermetic mock mode | Strategy-pattern mocks on WebDriver BiDi network interception, born from real measurements | §5 P1-02 |
 | P2-01 | Selenium Grid execution | `RemoteWebDriver` against a Docker Compose grid, same suite, `-Dgrid.url` | §5 P2-01 |
 | P2-02 | Accessibility and visual checks | axe-core for Selenium + screenshot baselines | §5 P2-02 |
 | P2-03 | Flakiness repetition harness | run one scenario N times in one JVM, each repetition with its own artifacts | §5 P2-03 |
 | P2-04 | Published Allure report | generate the Allure HTML in CI and publish it (GitHub Pages) | §5 P2-04 |
+| P2-05 | BiDi network interception | Selenium 4 BiDi mocks of SauceDemo browser traffic + error injection | §5 P2-05 |
 
 ---
 
@@ -50,10 +50,6 @@
 #### P1-01 · Special SauceDemo users
 - Measure each user's glitch on the real target first (`[R-REAL]`), then assert the glitch as known behavior, not as a failure.
 
-#### P1-02 · Hermetic mock mode
-- Selenium 4 BiDi `Network.addIntercept` + `provideResponse` as the transport; a `BaseMock` Strategy per route; `-Dmocks=true`.
-- SauceDemo is client-side only, so mocks mainly target its static assets and error injection; the payloads come from real captures.
-
 ### 🟢 P2 — Continuous improvement
 
 #### P2-01 · Selenium Grid execution
@@ -67,3 +63,7 @@
 
 #### P2-04 · Published Allure report
 - Generate the Allure HTML from `target/allure-results` in CI and publish it with history; link it from the README.
+
+#### P2-05 · BiDi network interception
+- Selenium 4 BiDi `addIntercept` + `provideResponse` to mock SauceDemo browser traffic and inject errors (static assets, failed requests); payloads from real captures.
+- Dropped from v2 (operator decision 2026-12-10): SauceDemo is client-side only, so the API mock covered the hermetic goal.

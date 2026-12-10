@@ -26,8 +26,8 @@ Selenium 4 + Java + Cucumber counterpart of `qa-cypress-portfolio` and `playwrig
 | `features/ui/cart.feature` | 6 | add/remove, badge, button state, persistence | `@authenticated` |
 | `features/ui/checkout.feature` | 5 | purchase, totals oracle, 3 required fields | `@authenticated` |
 | `features/api/users.feature` | 7 | GET list/one/404, POST, PUT, PATCH, DELETE with strict contracts | `@api` |
-| `unit/*Test.java` | 26 | classifier (14), locator parsing (4), trace refinement (4), contracts (4) | framework self-tests, no browser |
-| **Total** | **61** | 28 UI × 3 browsers + 7 API + 26 unit = **117 executions** | |
+| `unit/*Test.java` | 38 | classifier (14), locator parsing (4), trace refinement (4), contracts (4), mock filter (10), env (2) | framework self-tests, no browser |
+| **Total** | **73** | 28 UI × 3 browsers + 7 API + 38 unit = **129 executions** | |
 
 Current exceptions (`@wip`, skipped, intentionally red): see `ROADMAP.md` §1. History: `LOGS.md`.
 
@@ -45,7 +45,7 @@ Current exceptions (`@wip`, skipped, intentionally red): see `ROADMAP.md` §1. H
 ## 3. Directory structure
 ```text
 .agents/                       ACF governance (this folder) + skills/
-.github/workflows/selenium.yml quality gates → API job + UI matrix (chrome, firefox, edge)
+.github/workflows/selenium.yml quality gates → API job + API mock job + UI matrix (chrome, firefox, edge)
 .mvn/wrapper/ mvnw mvnw.cmd    Maven Wrapper (Maven 3.10.3, checksum-pinned)
 run run.ps1                    runner shortcut (menu + arguments), bash and PowerShell twins
 scripts/lint-agents.js         docs lint for .agents/
@@ -56,6 +56,7 @@ src/test/java/io/github/kal9941/saucedemo/
   driver/                      DriverFactory (Chrome/Firefox/Edge), AuthSession (login once, reuse cookie)
   pages/                       UiComponent, BasePage, HeaderComponent, Login, Inventory, Cart, Checkout*
   api/                         UsersApi (Service Object), ExchangeRecorder, Contracts (JSON Schema)
+  api/mocks/                   MockUsersFilter (hermetic /users mock), RecordUsersFixture (fixture recorder)
   context/                     UiSession, ApiSession (PicoContainer, one per scenario)
   steps/                       step definitions + ParameterTypes
   hooks/                       Hooks (browser lifecycle, session reuse, failure artifacts)
@@ -65,6 +66,7 @@ src/test/java/io/github/kal9941/saucedemo/
 src/test/resources/
   features/ui/ features/api/   Gherkin
   schemas/                     JSON Schemas (draft-07, additionalProperties: false)
+  mocks/users.json             recorded JSONPlaceholder users fixture (mock mode)
   diagnostics/dom-probe.js     in-page probe (same logic as the Playwright suite)
   junit-platform.properties    Cucumber plugins and parallelism
 reports/ target/               generated (git-ignored)
@@ -75,6 +77,7 @@ reports/ target/               generated (git-ignored)
 ## 4. Environment variables and configuration
 - Resolution order per key (`config/Env.java`): `-D<lower.dotted>` system property → environment / `.env` → default. Invalid values fail fast.
 - `BASE_URL` (`-Dbase.url`, default `https://www.saucedemo.com`), `API_URL` (`-Dapi.url`, default `https://jsonplaceholder.typicode.com`), `SAUCE_PASSWORD` (default `secret_sauce`).
+- `MOCKS` (`-Dmocks`, strict `true` | `false`, default `false`) — `true` serves `/users` from `MockUsersFilter` with no network (`AGENTS.md` `[R-MOCK]`).
 - `BROWSER` (`-Dbrowser`, `chrome` | `firefox` | `edge`, default `chrome`), `HEADLESS` (`-Dheadless`, default `true`).
 - `SESSION_LABEL` (`-Dsession.label`) — namespaces `reports/failures/` and `reports/trace/` (default `session-pid-<pid>`).
 - Tag selection: `cucumber.filter.tags` (default `not @wip`; profiles `api`/`ui` narrow it). Name filter: `-Dcucumber.filter.name`.
@@ -138,7 +141,7 @@ Unknown or non-numeric id (e.g. `999999`, `abc`), measured 2026-12-10:
 | Cart | §10.3 `cart.feature` | 6 |
 | Checkout | §10.4 `checkout.feature` | 5 |
 | API /users | §10.5 `users.feature` | 7 |
-| Framework self-tests | §10.6 `unit/*Test.java` | 26 |
+| Framework self-tests | §10.6 `unit/*Test.java` | 38 |
 
 ### 10.1 `features/ui/login.feature`
 | # | Line | Scenario | Validates |
@@ -196,3 +199,5 @@ Unknown or non-numeric id (e.g. `999999`, `abc`), measured 2026-12-10:
 | `LocatorFromErrorTest` | 4 | the 3 locator shapes in Selenium errors + no locator |
 | `RefineWithTraceTest` | 4 | hidden element, browser error page, real not-found, other categories untouched |
 | `ContractsTest` | 4 | valid payload, extra field, malformed email, all violations listed |
+| `MockUsersFilterTest` | 10 | every route and the §8 quirks (unknown id, PATCH echo, POST id 11), unknown route fails loudly, no network |
+| `EnvTest` | 2 | `-Dmocks` strict true/false, default false |
