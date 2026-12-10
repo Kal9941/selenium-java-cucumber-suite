@@ -1,0 +1,19 @@
+# Build and reports
+target/
+reports/
+allure-report/
+
+# Local configuration and secrets
+.env
+
+# IDEs
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+
+# OS
+.DS_Store
+Thumbs.db

@@ -1,0 +1,190 @@
+# PROJECT_CONTEXT.md — Architecture and Domain Master Context · selenium-java-cucumber-suite
+
+> **Updated:** 2026-12-10 · Working rules: `AGENTS.md` · Status and backlog: `ROADMAP.md` · History: `LOGS.md`.
+> **How to read:** hot down to `<!-- fim-quente -->` (§1–§5) plus §10.0 `[QUENTE]`; the rest is cold, opened on demand via the **Reading map** below. Numbering preserved.
+
+## Reading map (on demand)
+> **Hot** = §1–§5 + §10.0 (index, `[QUENTE]`). **Cold** = §6–§9 and §10.1+; open with `Grep` (route, title, file).
+
+| Section (cold) | Answers | Read when |
+|---|---|---|
+| §6 Business rules | SauceDemo rules: login, cart, checkout, tax | the task touches that rule; before stating expected behavior |
+| §7 Users and access | which demo user does what | a scenario needs a specific user behavior |
+| §8 Contracts per route | status, fields, quirks measured on JSONPlaceholder | **always** before writing against a route: `Grep` the route |
+| §9 Cross-browser behavior | differences measured between Chrome, Firefox and Edge | a scenario fails on one browser only |
+| §10.1+ Inventory | each scenario with location and what it validates | duplicate check before creating; impact of a change |
+
+---
+
+## 1. Overview and canonical count
+Selenium 4 + Java + Cucumber counterpart of `qa-cypress-portfolio` and `playwright-e2e-portfolio`: Web E2E on [SauceDemo](https://www.saucedemo.com) and REST API on [JSONPlaceholder](https://jsonplaceholder.typicode.com), with the same scenarios (titles match the Playwright tests 1:1) and the same failure tooling.
+
+| Feature / class | Tests | Scope | Notes |
+|---|---|---|---|
+| `features/ui/login.feature` | 12 | authentication, required fields, direct-access guard, 5 security payloads | starts logged out |
+| `features/ui/inventory.feature` | 5 | catalog, 3 sort orders, logout | `@authenticated` |
+| `features/ui/cart.feature` | 6 | add/remove, badge, button state, persistence | `@authenticated` |
+| `features/ui/checkout.feature` | 5 | purchase, totals oracle, 3 required fields | `@authenticated` |
+| `features/api/users.feature` | 7 | GET list/one/404, POST, PUT, PATCH, DELETE with strict contracts | `@api` |
+| `unit/*Test.java` | 26 | classifier (14), locator parsing (4), trace refinement (4), contracts (4) | framework self-tests, no browser |
+| **Total** | **61** | 28 UI × 3 browsers + 7 API + 26 unit = **117 executions** | |
+
+Current exceptions (`@wip`, skipped, intentionally red): see `ROADMAP.md` §1. History: `LOGS.md`.
+
+---
+
+## 2. Tech stack
+- Java 21 (Temurin) · Maven 3.10.3 through the Maven Wrapper · compiler with `-Xlint:all -Werror`.
+- Selenium 4.54 (Selenium Manager resolves drivers; WebDriver BiDi for network/console capture).
+- Cucumber 8.1 on the JUnit Platform 6.1 (Suite engine) · PicoContainer for per-scenario state · JUnit Jupiter for unit tests.
+- REST Assured 7 · networknt json-schema-validator 3 (draft-07) · Jackson 3 · AssertJ · DataFaker 3 · dotenv-java.
+- Reports: Allure 3 (`allure-cucumber8-jvm`), Cucumber HTML + JUnit XML, failure artifacts. CI: GitHub Actions.
+
+---
+
+## 3. Directory structure
+```text
+.agents/                       ACF governance (this folder) + skills/
+.github/workflows/selenium.yml quality gates → API job + UI matrix (chrome, firefox, edge)
+.mvn/wrapper/ mvnw mvnw.cmd    Maven Wrapper (Maven 3.10.3, checksum-pinned)
+scripts/lint-agents.js         docs lint for .agents/
+src/test/java/io/github/kal9941/saucedemo/
+  RunCucumberTest.java         Suite entry point (glue: steps, hooks)
+  config/                      Env (validated configuration), Browser
+  data/                        Users, Product (catalog oracle), Factories (DataFaker), SecurityPayloads
+  driver/                      DriverFactory (Chrome/Firefox/Edge), AuthSession (login once, reuse cookie)
+  pages/                       UiComponent, BasePage, HeaderComponent, Login, Inventory, Cart, Checkout*
+  api/                         UsersApi (Service Object), ExchangeRecorder, Contracts (JSON Schema)
+  context/                     UiSession, ApiSession (PicoContainer, one per scenario)
+  steps/                       step definitions + ParameterTypes
+  hooks/                       Hooks (browser lifecycle, session reuse, failure artifacts)
+  diagnostics/                 classifier, failure trace, BiDi recorder, DOM probe, artifacts, listener, inspector
+  support/                     Money, Eventually
+  unit/                        framework self-tests (Jupiter)
+src/test/resources/
+  features/ui/ features/api/   Gherkin
+  schemas/                     JSON Schemas (draft-07, additionalProperties: false)
+  diagnostics/dom-probe.js     in-page probe (same logic as the Playwright suite)
+  junit-platform.properties    Cucumber plugins and parallelism
+reports/ target/               generated (git-ignored)
+```
+
+---
+
+## 4. Environment variables and configuration
+- Resolution order per key (`config/Env.java`): `-D<lower.dotted>` system property → environment / `.env` → default. Invalid values fail fast.
+- `BASE_URL` (`-Dbase.url`, default `https://www.saucedemo.com`), `API_URL` (`-Dapi.url`, default `https://jsonplaceholder.typicode.com`), `SAUCE_PASSWORD` (default `secret_sauce`).
+- `BROWSER` (`-Dbrowser`, `chrome` | `firefox` | `edge`, default `chrome`), `HEADLESS` (`-Dheadless`, default `true`).
+- `SESSION_LABEL` (`-Dsession.label`) — namespaces `reports/failures/` and `reports/trace/` (default `session-pid-<pid>`).
+- Tag selection: `cucumber.filter.tags` (default `not @wip`; profiles `api`/`ui` narrow it). Name filter: `-Dcucumber.filter.name`.
+- Waits: explicit 10 s per element, page load 15 s, script 10 s, implicit 0; `Eventually` retries value assertions for 5 s.
+
+---
+
+## 5. Architecture
+- **Per-scenario browser:** `@Before("@ui")` starts a fresh driver (1280×720, headless by default, BiDi on); `@After("@ui")` quits it. No state leaks between scenarios.
+- **Session reuse:** `@authenticated` → `AuthSession` logs in through the UI once, caches the `session-username` cookie (renewed after 8 min) and injects it into later scenarios.
+- **State injection:** PicoContainer builds `UiSession`/`ApiSession` per scenario; steps never build drivers, pages or clients.
+- **Failure pipeline:** `FailureListener` keeps the error → `@After` (order 20000) collects the trace, classifies, refines with the trace and writes/attaches artifacts → `FailureListener` consolidates at run end (`AGENTS.md` §5).
+- **Oracles:** expected values come from `data/Product.java` (catalog, prices, tax rate) and the JSON Schemas, never from the screen or response under test.
+
+---
+
+<!-- fim-quente -->
+
+## 6. Business rules (SauceDemo)
+- Login requires username then password, in that order of validation; `locked_out_user` gets "Sorry, this user has been locked out."
+- Protected pages without a session show "You can only access '/<page>' when you are logged in." on the login page.
+- Cart content persists across reloads (localStorage); the badge counts items and disappears at zero.
+- Checkout step one requires first name, last name and postal code, validated in that order.
+- Tax is 8% of the item total, rounded half up to cents; total = item total + tax.
+
+## 7. Users and access
+| User | Behavior | Covered |
+|---|---|---|
+| `standard_user` | baseline | all features |
+| `locked_out_user` | rejected at login | `login.feature` |
+| `problem_user`, `performance_glitch_user`, `error_user`, `visual_user` | known glitches | not yet (`ROADMAP.md` P1-01) |
+
+## 8. Contracts per route (JSONPlaceholder, measured 2026-12-10)
+| Route | Status | Body | Schema |
+|---|---|---|---|
+| `GET /users` | 200 | array of 10 users | `user-list.json` → `user.json` |
+| `GET /users/:id` | 200 / 404 | user / `{}` | `user.json` / `empty-object.json` |
+| `POST /users` | 201 | payload echo + `id` 11 | `mutated-user.json` |
+| `PUT /users/:id` | 200 | payload echo + same `id` | `mutated-user.json` |
+| `PATCH /users/:id` | 200 | full user merged with the patch | `user.json` |
+| `DELETE /users/:id` | 200 | `{}` | `empty-object.json` |
+
+## 9. Cross-browser behavior
+- Chrome 158: `driver.get` to an unreachable URL does not throw with BiDi enabled (`AGENTS.md` §4.2).
+- Firefox and Edge: the 28 UI scenarios pass with the same code, no browser-specific branch (first regression, 2026-12-10). Firefox is the slowest (73 s vs 36 s Chrome, 48 s Edge, 3 in parallel).
+
+## 10. Inventory
+
+### 10.0 Index `[QUENTE]`
+| Area | Location | Count |
+|---|---|---|
+| Authentication | §10.1 `login.feature` | 12 |
+| Inventory | §10.2 `inventory.feature` | 5 |
+| Cart | §10.3 `cart.feature` | 6 |
+| Checkout | §10.4 `checkout.feature` | 5 |
+| API /users | §10.5 `users.feature` | 7 |
+| Framework self-tests | §10.6 `unit/*Test.java` | 26 |
+
+### 10.1 `features/ui/login.feature`
+| # | Line | Scenario | Validates |
+|---|---|---|---|
+| 1 | 8 | Should log in with valid credentials and land on the inventory | title + URL |
+| 2 | 12 | Should reject a locked out user | message + no navigation |
+| 3 | 17 | Should reject invalid credentials | message |
+| 4 | 21 | Should require the username when both fields are empty | field order |
+| 5 | 25 | Should require the password when only the username is provided | message |
+| 6 | 29 | Should require the username when only the password is provided | message |
+| 7 | 33 | Should block direct access to the inventory without a session | guard message |
+| 8–12 | 42 | Should reject `<payload>` without executing or leaking it (5 examples) | message, no navigation, no JS dialog |
+
+### 10.2 `features/ui/inventory.feature`
+| # | Line | Scenario | Validates |
+|---|---|---|---|
+| 1 | 7 | Should list the full product catalog | count + names vs catalog |
+| 2 | 10 | Should sort products by price from low to high | order + completeness |
+| 3 | 15 | Should sort products by price from high to low | order + completeness |
+| 4 | 20 | Should sort products by name from Z to A | order |
+| 5 | 24 | Should log out and return to the login page | session really gone |
+
+### 10.3 `features/ui/cart.feature`
+| # | Line | Scenario | Validates |
+|---|---|---|---|
+| 1 | 7 | Should add an item and show it in the cart | badge + cart content |
+| 2 | 14 | Should remove an item from the cart page and clear the badge | badge gone + empty |
+| 3 | 21 | Should increment the badge for each item added | 1 → 2 |
+| 4 | 27 | Should toggle the product button to "Remove" after adding it | button state |
+| 5 | 32 | Should remove an item from the inventory and restore "Add to cart" | badge + button |
+| 6 | 38 | Should keep the cart after a page reload | persistence |
+
+### 10.4 `features/ui/checkout.feature`
+| # | Line | Scenario | Validates |
+|---|---|---|---|
+| 1 | 11 | Should complete a purchase from cart to order confirmation | confirmation + badge cleared |
+| 2 | 17 | Should calculate item total, 8% tax and grand total correctly | catalog oracle in `BigDecimal` |
+| 3–5 | 23 | Should require `<field>` before continuing (firstName, lastName, postalCode) | message + stays on step one |
+
+### 10.5 `features/api/users.feature`
+| # | Line | Scenario | Validates |
+|---|---|---|---|
+| 1 | 6 | Should list users with a valid contract (GET) | 200, JSON, contract, unique ids |
+| 2 | 13 | Should fetch a single user by id (GET) | 200, contract, id |
+| 3 | 19 | Should return 404 for a user that does not exist (GET) | 404, `{}` |
+| 4 | 24 | Should create a user and echo the payload (POST) | 201, echo + generated id |
+| 5 | 31 | Should replace a user (PUT) | 200, echo + same id |
+| 6 | 38 | Should partially update a user and keep the other fields (PATCH) | 200, full user, new username |
+| 7 | 45 | Should delete a user (DELETE) | 200, `{}` |
+
+### 10.6 Framework self-tests (`src/test/java/.../unit/`)
+| Class | Tests | Validates |
+|---|---|---|
+| `FailureClassifierTest` | 14 | 12 real Selenium/REST Assured messages → category; cause chain; every diagnosis has an action |
+| `LocatorFromErrorTest` | 4 | the 3 locator shapes in Selenium errors + no locator |
+| `RefineWithTraceTest` | 4 | hidden element, browser error page, real not-found, other categories untouched |
+| `ContractsTest` | 4 | valid payload, extra field, malformed email, all violations listed |

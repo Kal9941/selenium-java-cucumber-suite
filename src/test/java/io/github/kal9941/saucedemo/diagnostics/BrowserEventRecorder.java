@@ -1,0 +1,104 @@
+package io.github.kal9941.saucedemo.diagnostics;
+
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentLinkedDeque;
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.bidi.module.LogInspector;
+import org.openqa.selenium.bidi.module.Network;
+
+/**
+ * Buffers what the browser did during a scenario through WebDriver BiDi: completed requests,
+ * failed requests, console warnings/errors and uncaught page errors. Selenium's counterpart of the
+ * Playwright recorder ({@code page.on('request' | 'console' | 'pageerror')}).
+ *
+ * <p>BiDi is best effort: if the browser or driver does not support it, the recorder reports why
+ * in the trace instead of failing the scenario.
+ */
+public final class BrowserEventRecorder implements AutoCloseable {
+
+    private static final int MAX_NETWORK = 80;
+    private static final int MAX_CONSOLE = 60;
+
+    private final Deque<Map<String, Object>> network = new ConcurrentLinkedDeque<>();
+    private final Deque<Map<String, Object>> console = new ConcurrentLinkedDeque<>();
+    private final Deque<Map<String, Object>> pageErrors = new ConcurrentLinkedDeque<>();
+    private LogInspector logInspector;
+    private Network networkModule;
+    private String unavailableReason;
+
+    public static BrowserEventRecorder start(WebDriver driver) {
+        BrowserEventRecorder recorder = new BrowserEventRecorder();
+        try {
+            recorder.logInspector = new LogInspector(driver);
+            recorder.logInspector.onConsoleEntry(entry -> {
+                String level = String.valueOf(entry.getLevel());
+                if (level.equalsIgnoreCase("error") || level.equalsIgnoreCase("warn") || level.equalsIgnoreCase("warning")) {
+                    recorder.push(recorder.console, MAX_CONSOLE, Map.of("level", level, "text", Sanitize.maskSecrets(entry.getText())));
+                }
+            });
+            recorder.logInspector.onJavaScriptException(entry ->
+                    recorder.push(recorder.pageErrors, MAX_CONSOLE, Map.of("text", Sanitize.maskSecrets(entry.getText()))));
+
+            recorder.networkModule = new Network(driver);
+            recorder.networkModule.onResponseCompleted(details -> {
+                Map<String, Object> entry = new LinkedHashMap<>();
+                entry.put("method", details.getRequest().getMethod());
+                entry.put("url", details.getRequest().getUrl());
+                entry.put("status", details.getResponseData().getStatus());
+                entry.put("mimeType", details.getResponseData().getMimeType());
+                recorder.push(recorder.network, MAX_NETWORK, entry);
+            });
+            recorder.networkModule.onFetchError(error -> recorder.push(recorder.network, MAX_NETWORK, Map.of(
+                    "method", error.getRequest().getMethod(),
+                    "url", error.getRequest().getUrl(),
+                    "failure", String.valueOf(error.getErrorText()))));
+        } catch (RuntimeException e) {
+            recorder.unavailableReason = e.getClass().getSimpleName() + ": " + DomProbe.firstLine(e.getMessage());
+        }
+        return recorder;
+    }
+
+    private void push(Deque<Map<String, Object>> buffer, int max, Map<String, Object> entry) {
+        Map<String, Object> stamped = new LinkedHashMap<>(entry);
+        stamped.put("at", java.time.Instant.now().toString());
+        buffer.addLast(stamped);
+        while (buffer.size() > max) {
+            buffer.pollFirst();
+        }
+    }
+
+    public Map<String, Object> snapshot() {
+        Map<String, Object> events = new LinkedHashMap<>();
+        if (unavailableReason != null) {
+            events.put("bidiUnavailable", unavailableReason);
+        }
+        events.put("network", new ArrayList<>(network));
+        events.put("failedRequests", network.stream().filter(e -> e.containsKey("failure")
+                || (e.get("status") instanceof Number status && status.intValue() >= 400)).toList());
+        events.put("console", new ArrayList<>(console));
+        events.put("pageErrors", new ArrayList<>(pageErrors));
+        return events;
+    }
+
+    public List<Map<String, Object>> pageErrors() {
+        return new ArrayList<>(pageErrors);
+    }
+
+    @Override
+    public void close() {
+        try {
+            if (logInspector != null) {
+                logInspector.close();
+            }
+            if (networkModule != null) {
+                networkModule.close();
+            }
+        } catch (RuntimeException ignored) {
+            // the browser may already be gone; closing listeners is best effort
+        }
+    }
+}

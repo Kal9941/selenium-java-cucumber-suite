@@ -1,0 +1,8 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "classpath:schemas/empty-object.json",
+  "title": "Empty JSON object (DELETE /users/:id and unknown ids)",
+  "type": "object",
+  "additionalProperties": false,
+  "maxProperties": 0
+}

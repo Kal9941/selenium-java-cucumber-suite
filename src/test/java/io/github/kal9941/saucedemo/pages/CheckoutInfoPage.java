@@ -1,0 +1,66 @@
+package io.github.kal9941.saucedemo.pages;
+
+import io.github.kal9941.saucedemo.data.Factories.CheckoutCustomer;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Objects;
+import org.openqa.selenium.By;
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebElement;
+
+/** Checkout step one: customer information form. */
+public class CheckoutInfoPage extends BasePage {
+
+    public static final By FIRST_NAME = testId("firstName");
+    public static final By LAST_NAME = testId("lastName");
+    public static final By POSTAL_CODE = testId("postalCode");
+    public static final By CONTINUE_BUTTON = testId("continue");
+    public static final By ERROR = testId("error");
+
+    public CheckoutInfoPage(WebDriver driver) {
+        super(driver);
+    }
+
+    @Override
+    protected String path() {
+        return "/checkout-step-one.html";
+    }
+
+    /**
+     * Fills only the provided fields ({@code null} = left empty), so each required-field rule can be
+     * exercised in isolation, and confirms the form really holds them before returning.
+     *
+     * <p>Ported from the Playwright suite: there, WebKit cleared the first field filled right after
+     * arrival ~7 ms later ({@code .agents/AGENTS.md} §4.1). Re-filling until the form holds every
+     * value makes the scenario assert the validation rule, never that race.
+     */
+    public void fill(CheckoutCustomer customer) {
+        Map<By, String> fields = new LinkedHashMap<>();
+        fields.put(FIRST_NAME, customer.firstName());
+        fields.put(LAST_NAME, customer.lastName());
+        fields.put(POSTAL_CODE, customer.postalCode());
+        fields.values().removeIf(Objects::isNull);
+
+        wait.until(d -> {
+            fields.forEach((by, value) -> {
+                WebElement input = d.findElement(by);
+                if (!value.equals(input.getDomProperty("value"))) {
+                    input.clear();
+                    input.sendKeys(value);
+                }
+            });
+            return fields.entrySet().stream()
+                    .allMatch(field -> field.getValue().equals(d.findElement(field.getKey()).getDomProperty("value")));
+        });
+    }
+
+    public void submit(CheckoutCustomer customer) {
+        visible(FIRST_NAME);
+        fill(customer);
+        click(CONTINUE_BUTTON);
+    }
+
+    public String errorMessage() {
+        return text(ERROR);
+    }
+}

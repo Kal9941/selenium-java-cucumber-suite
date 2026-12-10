@@ -1,0 +1,59 @@
+package io.github.kal9941.saucedemo.config;
+
+import io.github.cdimascio.dotenv.Dotenv;
+import java.net.URI;
+import java.util.Locale;
+
+/**
+ * Validated run configuration. Resolution order for each key: JVM system property
+ * ({@code -Dbase.url=...}, lower case with dots), then environment variable or {@code .env}
+ * entry ({@code BASE_URL}), then the default. An invalid value fails fast at startup instead
+ * of surfacing as a confusing test failure later.
+ */
+public final class Env {
+
+    private static final Dotenv DOTENV = Dotenv.configure().ignoreIfMissing().load();
+
+    public static final String BASE_URL = url("BASE_URL", "https://www.saucedemo.com");
+    public static final String API_URL = url("API_URL", "https://jsonplaceholder.typicode.com");
+    public static final String SAUCE_PASSWORD = required("SAUCE_PASSWORD", "secret_sauce");
+    public static final Browser BROWSER = Browser.parse(get("BROWSER", "chrome"));
+    public static final boolean HEADLESS = Boolean.parseBoolean(get("HEADLESS", "true"));
+
+    private Env() {
+    }
+
+    /** Reads a key with the resolution order described above. */
+    public static String get(String key, String fallback) {
+        String property = System.getProperty(key.toLowerCase(Locale.ROOT).replace('_', '.'));
+        if (property != null && !property.isBlank()) {
+            return property.trim();
+        }
+        String fromEnv = DOTENV.get(key);
+        if (fromEnv != null && !fromEnv.isBlank()) {
+            return fromEnv.trim();
+        }
+        return fallback;
+    }
+
+    private static String required(String key, String fallback) {
+        String value = get(key, fallback);
+        if (value == null || value.isBlank()) {
+            throw new IllegalStateException("Invalid environment: " + key + " must not be empty");
+        }
+        return value;
+    }
+
+    private static String url(String key, String fallback) {
+        String value = required(key, fallback).replaceAll("/+$", "");
+        try {
+            URI uri = URI.create(value);
+            if (!"http".equals(uri.getScheme()) && !"https".equals(uri.getScheme())) {
+                throw new IllegalArgumentException("scheme must be http or https");
+            }
+        } catch (IllegalArgumentException e) {
+            throw new IllegalStateException("Invalid environment: " + key + " must be an http(s) URL, got '" + value + "'", e);
+        }
+        return value;
+    }
+}

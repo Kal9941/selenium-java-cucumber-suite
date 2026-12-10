@@ -1,0 +1,263 @@
+# AGENTS.md — Agent Operating Rules · selenium-java-cucumber-suite
+
+> **Updated:** 2026-12-10 · **Stable anchors:** `[R-*]` = rule, `[F-*]` = flow — cite the anchor, never "item N". · **Always-check list:** §0 `[R-CHECK]`.
+> **One home per fact:** rules and lessons → this file · system, contracts and inventory → `PROJECT_CONTEXT.md` · status and backlog → `ROADMAP.md` · what already happened → `LOGS.md`.
+> **How to read:** hot down to `<!-- fim-quente -->` (the `inicia-contexto-projeto` skill reads only that); the rest is cold, opened on demand via the **Reading map** below. Section numbers are kept on both sides.
+> **Framework:** [Agents Context Framework](https://github.com/Kal9941/agents-context-framework). File names, the `<!-- fim-quente -->` marker and skill names are ACF protocol tokens and stay verbatim. §0 is ported from `cypress-enterprise-suite` through `playwright-e2e-portfolio`; anchor map in §0.2 (cold).
+
+## Reading map (on demand)
+> **Hot** = everything above `<!-- fim-quente -->`. **Cold** = sections below the marker, original numbering; open with `Grep '^### <n>'` → `Read` from that line to the next heading. The "Read when" column is the trigger: no trigger, no read.
+
+| Section (cold) | Answers | Read when |
+|---|---|---|
+| §0.2 Anchor map | which Cypress/Playwright rule each anchor ports, and which were left out | comparing with the sibling suites; a rule seems missing |
+| §1.2.1 Diagnostic techniques | how to measure before assuming (trace, probes, throwaway features) | opening any investigation; `[F-FAIL]` |
+| §1.7 `[R-TOOLS]` | failure trace, inspector, snapshots and run commands | before picking a selector on a new screen; reading any failure |
+| §1.8 `[R-REPO]` | Java/Maven setup, GitHub publishing, CI layout, machine pitfalls | first run on a machine; a push or CI change; a build fails before any test |
+| §2.3 Failure signatures | what each recurring message/symptom means | `[F-FAIL]`, with the failure log at hand |
+| §3.2 `[R-BDD]` | Gherkin and step-definition conventions | writing or reviewing a `.feature` or a step class |
+| §3.4 `[R-SCHEMA]` | contract rules per route | before touching `src/test/resources/schemas/` or an API step |
+| §3.5 `[R-SEL]` | selectors, documented exceptions, explicit waits | before picking a selector; "not found" / "not displayed" errors |
+| §3.6 `[R-AFP]` | assertions that pass without proving anything | writing or reviewing an assertion |
+| §4.x `[R-UI]` | how SauceDemo and the browsers really behave, incl. measured app defects | the task touches that screen; before assuming behavior |
+| §5 `[R-ERR]` | failure categories, trace refinement, artifacts, reporters | reading a failure; changing a plugin or the classifier |
+| `PROJECT_CONTEXT.md` §6+ | business rules, contracts, inventory | see that file's map |
+| `ROADMAP.md` §5 | full body of each backlog item | picking an item from table §2 (`Grep "#### <ID>"`) |
+| `LOGS.md` (Grep by issue/PR/id) | what was validated, how, and what was removed on purpose | operator cites an issue/PR; `[F-CREATE]` step 1; a validated scenario breaks |
+
+---
+
+## 0. Core directives — always check `[R-CHECK]`
+Operating discipline checklist, not testing technique (that is §1–§5). Valid for **every** turn, not only when the operator asks.
+
+| When | Check |
+|---|---|
+| Planning the turn: 2+ tasks, none depending on another's result `[R-AGENTS]` | **Delegate each independent task to a subagent, all in the same message so they run in parallel**, instead of doing them in series. Rules: (1) only independent, non-trivial tasks — what the next action needs, or fits in 1–2 Grep/Read calls, stays in the main conversation; (2) self-contained briefing (goal, files, what was ruled out, narrow scope) — the subagent cannot see the chat; (3) a subagent never decides: `[R-DIAG]`, `[R-PLAN]`, `[R-WIP]` bind it too, and two subagents never edit the same file; (4) its result is input, not truth: verify before stating it to the operator; (5) a run against a real target by a subagent counts in the same `[R-DIAG]` budget; (6) auditing several features: **one subagent per feature**, all in one message. |
+| First action of every session `[R-START]` | **Every session starts by invoking the `inicia-contexto-projeto` skill**, before reading an issue, investigating or editing, even when the operator opens with a direct request. A session that started without it (direct request, resume, compacted context) invokes it in its 1st turn, before acting. |
+| Any mention of a skill (`atualiza-context`, `pre-commit`, `inicia-contexto-projeto`) `[R-SKILL-MANUAL]` | **Never suggest, offer or invoke a skill on your own** — not at the end of a turn, not as "next steps", not as "after your ok I run it": the operator runs skills manually. "validated"/"ok" only authorizes removing `@wip` and syncing docs (`[R-WIP]`, `[R-SYNC]`). Only exception: `[R-START]`. |
+| Answering about an issue `[R-ISSUE]` | First line `Issue <repo>#<n> —`, with the number **the operator stated in the chat**, never inferred from pasted text. No number stated → ask (`[R-ASK]`) before doing anything. |
+| Starting or validating a new story/issue `[R-WIP]` | First step of the turn: `grep -rn "@wip" src/test/resources/features/` on **this session's** files. A `@wip` the operator already validated → remove it now, before adding new ones; never wait for the operator to notice. `@wip` is this suite's `.only`: new scenarios carry it until validated, and the default run excludes it. |
+| Own `@wip` without "validated" `[R-LOCK]` | Locks the session: do not write, change or run another scenario, even for a new issue. New issue → 1st action: `[R-ASK]` with each pending item ("validated" / "still pending"). Never assume validation. |
+| Before writing or mocking a new/changed scenario `[R-REAL]` | **Measure on the real target first** (SauceDemo / JSONPlaceholder, with the failure trace and inspector, §1.7, or `curl` for the API) and only then decide what to assert. Expected values, messages and schemas are **born from the measurement**, never from an assumption or the issue text. |
+| An issue or request lists tests to write `[R-TRIAGE]` | No scenario is written before the `[F-TRIAGE]` triage (§2.6) is approved through `[R-ASK]`. |
+| Reading an issue or PR (link or number) `[R-READ]` | Read the body **and every comment** (`gh issue view <n> --json body,comments`, same for `gh pr view`) and the linked PRs: decisions and measurements live in the comments and change the contract. |
+| A throwaway diagnostic is needed `[R-SCRATCH]` | Write it as `src/test/resources/features/zz-<topic>.feature` (+ `steps/Zz<Topic>Steps.java`) tagged `@zz`, or a script in the session scratch folder, **outside the canonical suite**; delete it in the same turn; a `zz-*` file is never committed. |
+| Needing an operator decision (choice, plan approval, data only they have) `[R-ASK]` | **Always use the question tool (`AskUserQuestion`), never a loose question in the reply text.** 1–4 questions per call, every decision of the turn in the same call; 2–4 options each, recommended first with "(Recommended)"; `multiSelect` when choices do not exclude each other. Covers `[R-PLAN]`, the `[R-DIAG]` check-in, a missing issue number and any "may I proceed?". The tool's answer is the decision. |
+| Before coding | `[R-EVID]`: real trace/DOM/error first, never guess a selector or command; `[R-CRIT]`: assess the operator's technical suggestion before implementing it blindly. |
+| Creating/changing a scenario | `[R-NAME]` ("Should …"), `[R-POM]`, `[R-BDD]`, `[R-WIP]` mandatory on every new scenario, with the delivery footer (§1.3) — never remove the `@wip` without the operator's explicit "ok". |
+| A scenario needs a name, user or value `[R-POM]` | Use the shared modules (`config/Env.java`, `data/Users.java`, `Product.java`, `Factories.java`, `SecurityPayloads.java`), never a hard-coded string in a step body. |
+| A scenario would depend on specific data `[R-TIMELESS]` | **Block and rewrite**: no scenario is tied to a fixed record. Order: (1) **create** the data in the scenario (factories); (2) **discover** it at run time (catalog oracle, list endpoint); (3) prove the **relative rule**, never a boundary measured on one day; (4) no data available → skip with a reason, never red and never a fallback id. Fixed ids only for what never changes (`999_999` as "not found"). |
+| Writing any comment (code, `.agents/`, commit) `[R-LANG]` | **English**, without exception (operator decision, 2026-12-10). |
+| Citing a scenario in a reply, report or doc `[R-TEST-ID]` | Always with its feature: `<file> › <Feature> › <Scenario> [browser|api]`, e.g. `cart.feature › Shopping cart › Should keep the cart after a page reload [firefox]`. Never the title alone. |
+| Writing a commit message or PR description `[R-COMMIT]` | Conventional Commits in English. **Never** an AI attribution (`Co-Authored-By: Claude …`, "Generated with Claude Code"), even if a tool or template suggests it. |
+| Running tests `[R-RUN]` | Isolate: one feature or one scenario on one browser (§1.3). **Never the whole suite or the 3 browsers without the operator's explicit request for a regression.** Flakiness hunt = the isolated scenario in a loop (§1.2.1) with `-Dsession.label=<topic>`. |
+| Fixing a failure | `[R-DIAG]`: same presumed cause 2× in a row or 3 fix attempts on the same scenario → stop and `[R-ASK]`, never insist alone; `[R-CAUSE]`: separate a product bug from a test bug before "fixing". |
+| Closing the turn (any scenario created/changed) | `[R-WHO]` proactive: cite each scenario (`[R-TEST-ID]`) without being asked; `[R-SYNC]` in the same turn: `PROJECT_CONTEXT.md` (§1, §10) + `ROADMAP.md` (§1, §4) + `README.md`; delivery footer (§1.3). |
+| Checking the backlog, or any turn that touches a `ROADMAP.md` item `[R-BACKLOG]` | Keep `ROADMAP.md` true to reality in the same turn: (1) a **done** item leaves §2 and §5 and becomes ≤ 3 lines in `LOGS.md` §2; (2) an **outdated** item is rewritten in place; (3) only what was verified (`gh`, code, `LOGS.md`) is written; (4) table §2 and body §5 change together. |
+| Touching `.env` or run flags | Never edit the operator's `.env` — overrides go on the command line (`-Dbase.url=…`, `-Dbrowser=…`). |
+
+### 0.1 Maintaining this base `[R-DOC]`
+- **Single source of truth = `.agents/`.** Other agent files (`CLAUDE.md`, `.cursorrules`…) are not project policy; on conflict, `.agents/` wins.
+- **Hot × cold:** each file has the `<!-- fim-quente -->` marker. Above it, only what changes the next turn's action for any task; below it, lookup via map/Grep, numbering preserved. A new lesson goes **into the cold section of its topic**, never into the hot part.
+- New lesson = 1 line in the owning section (symptom → cause → rule), dated `YYYY-MM-DD`, with issue/PR. A superseded rule is rewritten in place; never stack "Update (date)".
+- **Short lines:** `node scripts/lint-agents.js` fails on an over-long line, a hot part above its ceiling or a missing marker.
+- Generic tool names (Grep, Read, Bash, `node`, `./mvnw`), never IDE-specific ones.
+
+---
+
+## 1. Agent governance
+
+### 1.1 Conduct `[R-GOV]`
+| Anchor | Rule |
+|---|---|
+| `R-EVID` | Before coding: trace, real error, real code. Never guess. Missing input → `[R-ASK]`. |
+| `R-CRIT` | Critically assess every technical suggestion; if a more robust approach exists, present it before implementing. |
+| `R-PLAN` | Architecture changes only with explicit approval (`[R-ASK]`). Pre-authorized: syncing docs after a change (`[R-SYNC]`). |
+| `R-DELTA` | A fix is the smallest diff; refactoring is a separate proposal, never in the same diff as the fix. |
+| `R-CAUSE` | Separate product defects from test/environment defects; never force a green run. |
+| `R-INCR` | Discovered a behavior, contract or fragility → record it in `.agents/` in the same turn, `[R-DOC]` format. |
+| `R-WHO` | Every turn summary names what was created/changed (file, `[R-TEST-ID]`) without being asked. |
+
+### 1.2 Diagnostic budget `[R-DIAG]`
+| Trigger | Limit | Action when reached |
+|---|---|---|
+| Same presumed root cause | 2 attempts in a row | stop and escalate (`[R-ASK]`) |
+| Fix attempts on the same target | 3, even with new evidence | ask: continue, rescope or declare unfeasible |
+| Expensive investigation (loops, several browsers) | state the estimate up front | proactive check-in when exceeded |
+| Reading/searching without a hypothesis | 5 to 8 calls per turn | stop, report the diagnosis and align |
+- Measurement techniques: **§1.2.1**, on demand. Evidence comes from the failure trace (§1.7) before any hypothesis.
+
+### 1.3 Execution and delivery footer `[R-RUN]`
+- Java 21 is required; `./mvnw` (or `mvnw.cmd`) downloads Maven 3.10.3 on first use. No global Maven.
+- One scenario: `./mvnw test -Pui -Dbrowser=chrome -Dcucumber.filter.name="^Should keep the cart"`. One feature: `-Dcucumber.features=src/test/resources/features/ui/cart.feature` (prints an expected Cucumber warning about discovery selectors).
+- By layer: `./mvnw test -Punit` (framework self-tests, no browser) · `-Papi` · `-Pui -Dbrowser=chrome|firefox|edge`. Watch the browser: add `-Dheadless=false`.
+- **Delivery footer** (every turn that created/changed a scenario): (1) file, line and `[R-TEST-ID]` of each scenario; (2) `grep` result for `@wip` in the touched features; (3) the command for the operator to watch it (`-Dheadless=false`); (4) commit-style summary; (5) issues validated in the session.
+
+### 1.4 Multi-session `[R-MULTI]`
+- Single-operator repository: no locks. Artifacts are namespaced by `SESSION_LABEL` (§5), so two terminals never overwrite each other's `last-failure.*`. Before committing, read `ROADMAP.md` §4.
+
+### 1.5 Documentation sync `[R-SYNC]`
+- Created/changed/removed a scenario → same turn: `PROJECT_CONTEXT.md` §1 (counts) and §10 (inventory); `ROADMAP.md` §1; README test distribution table.
+- Backlog item delivered → leaves `ROADMAP.md` §2/§5 and becomes ≤ 3 lines in `LOGS.md` §2.
+- Change to a skill, hook, plugin, the classifier or the failure tooling → README (architecture section) and §1.7/§5 here, same turn.
+
+---
+
+## 2. Canonical flows
+
+### 2.1 Create or change a scenario `[F-CREATE]`
+0. **Check the map** and open the cold sections of the topic before any step.
+1. **Does it exist?** Grep `PROJECT_CONTEXT.md` §10 and `LOGS.md` (removed on purpose is not recreated).
+2. **Measure on the real target** (`[R-REAL]`): `ui.inspector().element(...)` / `snapshot(...)` (§1.7) or `curl` instead of guessing selectors, texts or payloads.
+3. **Write** following §3: Page Object / Service Object first, then the step, then the Gherkin, tagged `@wip` (`[R-WIP]`).
+4. **Validate** the single scenario (`[R-RUN]`) → `./mvnw test -Punit` → docs `[R-SYNC]` → delivery footer (§1.3).
+
+### 2.2 Fix a failure `[F-FAIL]`
+0. Read the evidence **in this order**: `reports/failures/<label>/last-failure.log` → `reports/trace/last.json` (locator probes, page state, BiDi events) → `last-failure-dom.html` → `last-failure.png` (§5).
+1. Use the category already computed by the classifier (§5); first step per category in §2.3.
+2. Smallest fix `[R-DELTA]` → validate only the target (in a loop if it was intermittent) → report `[R-REPORT]`.
+
+### 2.4 Failure report to the operator `[R-REPORT]`
+Mandatory: (1) category; (2) evidence (artifact path + the decisive field); (3) probable root cause (1 to 3 ranked hypotheses); (4) proposed action; (5) side effects. "It seems that…" is not allowed.
+
+### 2.6 Test triage `[F-TRIAGE]`
+1. List every test the issue/request asks for, one line each.
+2. Classify each: **automate (UI)** · **automate (API)** · **already covered** (Grep §10, cite `[R-TEST-ID]`) · **not reproducible** on the public target (say why) · **manual only**.
+3. Submit the table through `[R-ASK]` (`multiSelect` for the ones to automate). Write only what was approved.
+
+---
+
+## 3. Writing standards
+
+### 3.1 Structure `[R-POM]`
+- Locators and actions live only in `pages/*` (UI) and `api/*` (API). Step classes never call `driver.findElement` or build a `By`.
+- Steps receive state only through PicoContainer (`context/UiSession`, `context/ApiSession`): one instance per scenario, so parallel scenarios never share a driver.
+- Step bodies follow Arrange-Act-Assert; scenario titles start with "Should" (`[R-NAME]`) and match the Playwright suite's test titles 1:1.
+- Authenticated features are tagged `@authenticated` (the hook restores the shared session); only `login.feature` starts logged out.
+
+---
+
+## 6. Project particulars for the skills `[R-SKILL]`
+> The skills in `.agents/skills/` are generic: what is specific to this repository lives here, and each skill reads its subsection before acting.
+
+### 6.1 `inicia-contexto-projeto`
+1. No session registration (single operator). Report the `SESSION_LABEL` in use if the operator set one.
+2. Besides the hot part of the 3 files, read `PROJECT_CONTEXT.md` §10.0 (index, marked `[QUENTE]`).
+3. In the report: measured state (`git status`, `grep -rn "@wip\|@zz" src/test/resources/features/`), leftover `zz-*` files, `java -version`, P0/P1 titles from `ROADMAP.md` §2 only.
+
+### 6.2 `atualiza-context`
+- Counts only in `PROJECT_CONTEXT.md` §1 and `ROADMAP.md` §1; inventory in §10.x; README test distribution table.
+- Validation → `LOGS.md` §1 (1 line). Delivery → `LOGS.md` §2 (≤ 3 lines).
+- Residue: `src/test/resources/features/zz-*.feature`, `steps/Zz*Steps.java`, `reports/snapshots/`, stray `*.log`.
+- Before closing: `./mvnw test -Punit` (compiles everything with `-Werror`); `node scripts/lint-agents.js`.
+
+### 6.3 `pre-commit`
+- Environment flags: none (mock mode is `ROADMAP.md` P1-02).
+- Branch/PR policy: direct commits to `main` allowed while the portfolio is single-maintainer; feature branches for multi-commit work.
+- Message: Conventional Commits, English, no AI attribution (`[R-COMMIT]`); single quotes inside the message.
+- Blocking checks: `node scripts/lint-agents.js` green; `./mvnw test -Punit` green; no `@wip`, no `@zz` and no `zz-*` file.
+
+---
+
+<!-- fim-quente -->
+
+# On-demand sections (cold) — open via the map; original numbering preserved
+
+### 0.2 Anchor map to the sibling suites
+| Here | Playwright suite (`cypress-enterprise-suite`) | Note |
+|---|---|---|
+| `R-AGENTS`, `R-START`, `R-SKILL-MANUAL`, `R-ISSUE`, `R-REAL`, `R-RUN`, `R-DIAG`, `R-BACKLOG`, `R-COMMIT` | same names (`R-AGENTES`, `R-INICIO`, …) | `R-RUN` uses Maven profiles instead of Playwright projects |
+| `R-WIP` | `R-ONLY` | Cucumber has no `.only`: a `@wip` tag excluded by default plays its role |
+| `R-LOCK` · `R-TRIAGE` · `R-READ` · `R-ASK` · `R-TIMELESS` · `R-TEST-ID` · `R-LANG` | same (`R-TRAVA` · `R-TRIAGEM` · `R-LEITURA` · `R-PERGUNTA` · `R-ATEMPORAL` · `R-TESTE-ID` · `R-COMENT`) | `R-LANG` is English by operator decision |
+| `R-SCRATCH` | `R-SCRATCH` (`R-LOCK-ZZ`) | throwaway `zz-*` feature + steps tagged `@zz` |
+| — | `R-MULTI` locks, `R-MONITOR`, `sessions.json` | not applicable: single operator |
+| — | `R-FRONT`, `R-BACKEND`, `R-BANCO` | not applicable: no own frontend, backend or database |
+| — | `R-ENVCHECK` | not applicable until the mock mode exists (`ROADMAP.md` P1-02) |
+
+### 1.2.1 Measurement and diagnostic techniques `[R-DIAG]` (cold)
+- Read `reports/trace/last.json` → `locatorsInError[].samples[].hiddenReasons` and `page.bodyClass` before any hypothesis about a hidden/missing element. (2026-12-10)
+- Real failure messages for a new classifier rule: a throwaway `zz-*` feature that provokes the failure on the real target (`[R-SCRATCH]`); copy the message into `unit/FailureClassifierTest` and delete the feature. (2026-12-10)
+- Intermittent failure: no `--repeat-each` in Cucumber; loop the isolated scenario in the shell (`for i in $(seq 1 30); do ./mvnw -q test -Pui -Dcucumber.filter.name="…" -Dsession.label=<topic> || break; done`). Batch repetitions are backlog `ROADMAP.md` P2-03. (2026-12-10)
+
+### 1.7 Inspection and diagnostic tools `[R-TOOLS]`
+Use them when a new screen appears or an element must be identified without DevTools and without forcing artificial failures.
+| Tool | Use |
+|---|---|
+| `ui.inspector().element(by, "label")` (in a step) | prints and attaches `inspect-<label>.json`: count, Selenium's displayed/enabled verdicts and the DOM probe (data-test, size, display/visibility/opacity, `hiddenReasons`, `coveredBy`, `clippedBy`, attributes) |
+| `ui.inspector().snapshot("id")` | full sanitized document in `reports/snapshots/snapshot_<ts>_<id>.html` |
+| `ui.inspector().html(by, "id")` | outerHTML of one component in `reports/snapshots/element_<ts>_<id>.html` |
+| `reports/trace/last.json` (`diagnostics/FailureTrace.java`) | written on every UI failure: browser and version, page state (url, readyState, focus, body class, reduced motion), BiDi network/console/page errors and, **for each locator quoted in the error**, count, Selenium's verdicts and the DOM probe. One copy per scenario in `reports/trace/<SESSION_LABEL>/` |
+| `reports/failures/<SESSION_LABEL>/` | `last-failure.log/.json/.png`, `last-failure-dom.html`, `entries/`, and `failures.log/.json` consolidated at the end of the run |
+| Allure / Cucumber HTML | the same artifacts attached to the scenario (Allure: "Tear down" of the scenario); `target/cucumber/report.html` |
+| `node scripts/lint-agents.js` | validate `.agents/` against the ACF hot/cold rules |
+- `inspector()` calls are diagnostic: never left in a committed step. (2026-12-10)
+- The DOM probe (`src/test/resources/diagnostics/dom-probe.js`) is the same logic as the Playwright suite's `domProbe.ts`: change both together. (2026-12-10)
+
+### 1.8 Repository, CI and machine setup `[R-REPO]`
+- Java was not installed on the operator's machine: Temurin 21 via `winget install EclipseAdoptium.Temurin.21.JDK` sets the machine `JAVA_HOME`; an already-open shell must export it (`JAVA_HOME="/c/Program Files/Eclipse Adoptium/jdk-21…"`). (2026-12-10)
+- Maven Wrapper 3.3.4 `only-script`: `.mvn/wrapper/maven-wrapper.properties` pins Maven 3.10.3 with `distributionSha256Sum`. `mvnw` is LF + executable, `mvnw.cmd` CRLF (`.gitattributes`). (2026-12-10)
+- The compiler runs with `-Xlint:all -Werror`: any warning breaks the build on purpose. (2026-12-10)
+- Push rejected with `refusing to allow an OAuth App to create or update workflow … without workflow scope` → the operator runs `gh auth refresh -h github.com -s workflow` (interactive, never by the agent). (2026-12-10, sibling suite)
+- CI = `.github/workflows/selenium.yml`: quality gates (unit + docs lint) → API job + UI matrix chrome/firefox/edge on `ubuntu-latest`, which ships the 3 browsers; Selenium Manager fetches the drivers. (2026-12-10)
+
+### 2.3 Failure signatures (Grep the log/error)
+| Symptom | Probable cause |
+|---|---|
+| `ELEMENT_NOT_ACTIONABLE … hidden attribute on div.bm-menu-wrap` | SauceDemo side-menu race (§4.1); `HeaderComponent.openMenu()` must wait for the settled state |
+| `NAVIGATION_NETWORK Page never loaded: … (net::ERR_…)` while the error says "element not found" | `driver.get` does not throw on Chrome with BiDi (§4.2); check `BASE_URL` / connectivity |
+| `ELEMENT_NOT_FOUND` on every `@authenticated` scenario | login in `AuthSession` failed or SauceDemo changed the `session-username` cookie |
+| `Contract violation [GET /users] … additionalProperties` | JSONPlaceholder added a field; schemas are strict on purpose (§3.4) |
+| `DRIVER_SESSION SessionNotCreatedException` | browser/driver mismatch or browser missing; read the Selenium Manager lines in the output |
+| The same feature runs twice in one Maven call | the standalone `cucumber` engine was not excluded in Surefire (`excludeJUnit5Engines`, §5) |
+| Schema violation messages in Portuguese | Surefire `argLine` lost `-Duser.language=en` (§5) |
+
+### 3.2 Gherkin and steps `[R-BDD]`
+- Business language in the feature (product names, user roles, visible option labels); selectors, URLs and payload values stay in Java. (2026-12-10)
+- A value Gherkin cannot carry faithfully (whitespace-only, 1,000 chars) goes to a named data module (`SecurityPayloads`) and the feature references it by name: table cells are trimmed. (2026-12-10)
+- `{product}` parameter type and the product data table resolve names through `Product.byName`, so a typo fails at the step, not as a missing element. (2026-12-10)
+- One step = one intent; no step asserts and acts at once, except confirming the action registered (e.g. the selected sort option). (2026-12-10)
+
+### 3.4 Contract rules per route `[R-SCHEMA]`
+| Route / context | Required — pitfall |
+|---|---|
+| All `/users` schemas | `additionalProperties: false` at every level: an extra field is a contract violation, not noise |
+| Draft-07 with networknt 3 | `format: email` **is asserted** (pinned by `ContractsTest`); every violation is listed, not only the first |
+| `POST /users` | echoes the payload + new `id`; nothing is persisted (fake API) |
+| `PATCH /users/:id` | returns the full user merged with the patch |
+
+### 3.5 Selectors and synchronization `[R-SEL]`
+- Hierarchy: (1) `[data-test=…]` via `UiComponent.testId`; (2) `By.id` when no `data-test` exists (Selenium has no role locator); (3) nothing else. CSS chains and XPath are forbidden.
+- Documented exceptions: `By.id("react-burger-menu-btn")` (no data-test) and `.bm-menu-wrap` (third-party container), both only in `HeaderComponent`. (2026-12-10)
+- Implicit wait is zero; only explicit waits (`WebDriverWait`, 10 s) and `Eventually` for values that update asynchronously. `Thread.sleep` is forbidden in pages and steps.
+- Never keep a `WebElement` across a navigation, reload or React re-render: re-locate (`STALE_ELEMENT`). (2026-12-10)
+
+### 3.6 Anti-false-positive `[R-AFP]`
+- No assertion only inside an `if`; no bare "is displayed" when the content matters — assert text/count/value.
+- Negative paths are asserted explicitly (badge gone, URL without `inventory`), never inferred from the absence of an error.
+- Security payloads also assert that no JavaScript dialog opened: a spy on `alert/confirm/prompt` **and** no native alert present.
+- Money is compared with `BigDecimal.isEqualByComparingTo`, never as floating point. (2026-12-10)
+
+## 4. System heuristics `[R-UI]`
+### 4.1 SauceDemo
+- Session = cookie `session-username`, expires 10 minutes after login; cart = `localStorage['cart-contents']`. `AuthSession` renews the cached cookie after 8 minutes. (2026-12-10)
+- A cookie can only be set for the current domain: `AuthSession` opens `/robots.txt` (200, 67 bytes) before `addCookie`. (2026-12-10)
+- Every SauceDemo user shares the same password; `locked_out_user` is rejected at login with a dedicated message. (2026-12-10)
+- Checkout tax is a flat 8% of the item total, rounded half up to cents. (2026-12-10)
+- **App defect (measured in the Playwright suite):** react-burger-menu applies `hidden` to the closed menu 70–600 ms after load; a click inside that window ends hidden again. `HeaderComponent.openMenu()` waits for the settled state first. (2026-12-10)
+- **App defect (measured in the Playwright suite, WebKit only):** the first checkout field filled right after arrival is cleared ~7 ms later. Selenium does not drive WebKit here; `CheckoutInfoPage.fill()` keeps the re-fill check as cheap insurance. (2026-12-10)
+
+### 4.2 Browsers and drivers
+- With BiDi (`webSocketUrl: true`), `driver.get` to an unreachable URL does **not** throw on Chrome 158: the page becomes the browser error page (`body.neterror`) and the BiDi network log has `net::ERR_…`. The trace refinement turns the next step's not-found into `NAVIGATION_NETWORK`. (2026-12-10)
+- Covering an element with another one yields `ElementClickInterceptedException` naming the receiving element; opening the SauceDemo side menu does **not** cover the inventory buttons. (2026-12-10)
+
+## 5. Reports, runner and diagnostics `[R-ERR]`
+- Runner: JUnit Platform Suite (`RunCucumberTest`) → Cucumber engine, 3 scenarios in parallel, one browser per scenario. The standalone `cucumber` engine is excluded in Surefire so `-Dcucumber.features` never runs a feature twice.
+- Plugins (`junit-platform.properties`): `summary`, Cucumber HTML + JUnit XML in `target/cucumber/`, Allure (`target/allure-results`), and `FailureListener`.
+- Surefire forks the JVM with `-Duser.language=en -Duser.country=US` and UTF-8: library messages and reports read the same on any machine. (2026-12-10)
+- Classifier (`diagnostics/FailureClassifier.java`, 9 categories + UNCLASSIFIED): API_CONTRACT, API_STATUS, DRIVER_SESSION, STALE_ELEMENT, ELEMENT_NOT_ACTIONABLE, ELEMENT_NOT_FOUND, ASSERTION_MISMATCH, NAVIGATION_NETWORK, TIMEOUT. Input: class name + message of the whole cause chain.
+- **Trace refinement** (`FailureArtifacts.refineWithTrace`): an ELEMENT_NOT_FOUND becomes NAVIGATION_NETWORK when the page is the browser error page, or ELEMENT_NOT_ACTIONABLE when the element is in the DOM but not displayed, with the measured reasons in the title.
+- `FailureListener` (Cucumber plugin): cleans this session's namespace at run start, keeps each failed step's `Throwable` (the `Scenario` API does not expose it) and consolidates `failures.json` / `failures.log` at run end.
+- Artifacts (`@After` with order 20000, before the browser closes): `failure-diagnosis.json`, `failure-trace.json`, `dom-snapshot.html`, `screenshot.png`, attached to the scenario and written under `reports/failures/<SESSION_LABEL>/` and `reports/trace/<SESSION_LABEL>/`. API failures include the recorded HTTP exchanges.
+- `last-failure.log` gets a sanity warning when the DOM snapshot is missing or < 5 KB (blank/error page, not the real screen).
+- Secrets (`SAUCE_PASSWORD`, password input values) are masked in every artifact (`diagnostics/Sanitize.java`).
+- A new recurring signature goes into `RULES` in the classifier, into §2.3 above **and** into `unit/FailureClassifierTest` with the real message as fixture.

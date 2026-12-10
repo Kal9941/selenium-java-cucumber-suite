@@ -1,0 +1,8 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "classpath:schemas/user-list.json",
+  "title": "JSONPlaceholder user list (GET /users)",
+  "type": "array",
+  "minItems": 1,
+  "items": { "$ref": "user.json" }
+}

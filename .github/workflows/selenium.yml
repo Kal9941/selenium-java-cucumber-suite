@@ -1,0 +1,97 @@
+name: Selenium Tests Pipeline
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  SESSION_LABEL: ci
+
+jobs:
+  quality-gates:
+    name: Unit tests & docs lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Docs lint (.agents)
+        run: node scripts/lint-agents.js
+      - name: Compile (-Werror) and run framework unit tests
+        run: ./mvnw -B -ntp test -Punit
+
+  api:
+    name: API tests
+    needs: quality-gates
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Run API scenarios
+        run: ./mvnw -B -ntp test -Papi
+      - name: Upload reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: reports-api
+          path: |
+            target/cucumber/
+            target/allure-results/
+            reports/
+          retention-days: 14
+
+  ui:
+    name: UI tests · ${{ matrix.browser }}
+    needs: quality-gates
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chrome, firefox, edge]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Browser versions
+        run: |
+          google-chrome --version || true
+          firefox --version || true
+          microsoft-edge --version || true
+      - name: Run UI scenarios on ${{ matrix.browser }}
+        run: ./mvnw -B -ntp test -Pui -Dbrowser=${{ matrix.browser }}
+      - name: Upload reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: reports-ui-${{ matrix.browser }}
+          path: |
+            target/cucumber/
+            target/allure-results/
+            reports/
+          retention-days: 14

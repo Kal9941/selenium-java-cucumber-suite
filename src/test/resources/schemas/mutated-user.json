@@ -1,0 +1,16 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "classpath:schemas/mutated-user.json",
+  "title": "Echo of POST/PUT /users: the request payload plus the generated id",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "name", "username", "email", "phone", "website"],
+  "properties": {
+    "id": { "type": "integer", "minimum": 1 },
+    "name": { "type": "string" },
+    "username": { "type": "string" },
+    "email": { "type": "string", "format": "email" },
+    "phone": { "type": "string" },
+    "website": { "type": "string" }
+  }
+}

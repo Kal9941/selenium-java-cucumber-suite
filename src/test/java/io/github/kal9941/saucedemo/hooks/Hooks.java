@@ -1,0 +1,55 @@
+package io.github.kal9941.saucedemo.hooks;
+
+import io.cucumber.java.After;
+import io.cucumber.java.Before;
+import io.cucumber.java.Scenario;
+import io.github.kal9941.saucedemo.config.Env;
+import io.github.kal9941.saucedemo.context.ApiSession;
+import io.github.kal9941.saucedemo.context.UiSession;
+import io.github.kal9941.saucedemo.diagnostics.FailureArtifacts;
+import io.github.kal9941.saucedemo.diagnostics.FailureListener;
+import io.github.kal9941.saucedemo.diagnostics.ScenarioRef;
+import io.github.kal9941.saucedemo.driver.AuthSession;
+
+/**
+ * Scenario lifecycle. Order matters: {@code @Before} hooks run from the lowest order up,
+ * {@code @After} hooks from the highest down, so diagnostics always run while the browser is
+ * still open and the driver is the last thing closed.
+ */
+public class Hooks {
+
+    private final UiSession ui;
+    private final ApiSession api;
+
+    public Hooks(UiSession ui, ApiSession api) {
+        this.ui = ui;
+        this.api = api;
+    }
+
+    @Before(value = "@ui", order = 0)
+    public void startBrowser(Scenario scenario) {
+        ui.start(scenario);
+    }
+
+    /** Reuses the shared login session; only the login feature starts logged out. */
+    @Before(value = "@authenticated", order = 1)
+    public void logIn() {
+        AuthSession.establish(ui.driver());
+    }
+
+    @After(order = 20_000)
+    public void recordFailure(Scenario scenario) {
+        Throwable error = FailureListener.takeError(scenario.getId());
+        if (!scenario.isFailed()) {
+            return;
+        }
+        String project = ui.isStarted() ? Env.BROWSER.label() : "api";
+        FailureArtifacts.UiContext uiContext = ui.isStarted() ? new FailureArtifacts.UiContext(ui.driver(), ui.recorder()) : null;
+        FailureArtifacts.record(ScenarioRef.of(scenario, project), error, uiContext, api.recorder(), scenario::attach);
+    }
+
+    @After(value = "@ui", order = 0)
+    public void quitBrowser() {
+        ui.quit();
+    }
+}

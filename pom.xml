@@ -1,0 +1,223 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <groupId>io.github.kal9941</groupId>
+  <artifactId>selenium-java-cucumber-suite</artifactId>
+  <version>1.0.0</version>
+  <name>selenium-java-cucumber-suite</name>
+  <description>Selenium 4 + Cucumber + REST Assured automation portfolio for SauceDemo and JSONPlaceholder</description>
+
+  <properties>
+    <maven.compiler.release>21</maven.compiler.release>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+
+    <selenium.version>4.54.0</selenium.version>
+    <cucumber.version>8.1.0</cucumber.version>
+    <junit.version>6.1.3</junit.version>
+    <rest-assured.version>7.0.0</rest-assured.version>
+    <json-schema-validator.version>3.0.9</json-schema-validator.version>
+    <jackson.version>3.1.8</jackson.version>
+    <assertj.version>3.27.7</assertj.version>
+    <datafaker.version>3.0.0</datafaker.version>
+    <allure.version>3.2.0</allure.version>
+    <dotenv.version>3.2.0</dotenv.version>
+    <slf4j.version>2.0.20</slf4j.version>
+
+    <surefire.version>3.6.1</surefire.version>
+    <compiler-plugin.version>3.16.0</compiler-plugin.version>
+
+    <!-- Run selection: overridden by the unit / api / ui profiles or on the command line. -->
+    <cucumber.filter.tags>not @wip</cucumber.filter.tags>
+  </properties>
+
+  <dependencyManagement>
+    <dependencies>
+      <dependency>
+        <groupId>io.cucumber</groupId>
+        <artifactId>cucumber-bom</artifactId>
+        <version>${cucumber.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+      <dependency>
+        <groupId>org.junit</groupId>
+        <artifactId>junit-bom</artifactId>
+        <version>${junit.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+      <dependency>
+        <groupId>io.qameta.allure</groupId>
+        <artifactId>allure-bom</artifactId>
+        <version>${allure.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+    </dependencies>
+  </dependencyManagement>
+
+  <dependencies>
+    <!-- UI -->
+    <dependency>
+      <groupId>org.seleniumhq.selenium</groupId>
+      <artifactId>selenium-java</artifactId>
+      <version>${selenium.version}</version>
+      <scope>test</scope>
+    </dependency>
+
+    <!-- BDD on the JUnit Platform -->
+    <dependency>
+      <groupId>io.cucumber</groupId>
+      <artifactId>cucumber-java</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>io.cucumber</groupId>
+      <artifactId>cucumber-junit-platform-engine</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>io.cucumber</groupId>
+      <artifactId>cucumber-picocontainer</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.junit.platform</groupId>
+      <artifactId>junit-platform-suite</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <scope>test</scope>
+    </dependency>
+
+    <!-- API and contracts -->
+    <dependency>
+      <groupId>io.rest-assured</groupId>
+      <artifactId>rest-assured</artifactId>
+      <version>${rest-assured.version}</version>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>com.networknt</groupId>
+      <artifactId>json-schema-validator</artifactId>
+      <version>${json-schema-validator.version}</version>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>tools.jackson.core</groupId>
+      <artifactId>jackson-databind</artifactId>
+      <version>${jackson.version}</version>
+      <scope>test</scope>
+    </dependency>
+
+    <!-- Assertions, data, config, reporting -->
+    <dependency>
+      <groupId>org.assertj</groupId>
+      <artifactId>assertj-core</artifactId>
+      <version>${assertj.version}</version>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>net.datafaker</groupId>
+      <artifactId>datafaker</artifactId>
+      <version>${datafaker.version}</version>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>io.github.cdimascio</groupId>
+      <artifactId>dotenv-java</artifactId>
+      <version>${dotenv.version}</version>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>io.qameta.allure</groupId>
+      <artifactId>allure-cucumber8-jvm</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.slf4j</groupId>
+      <artifactId>slf4j-simple</artifactId>
+      <version>${slf4j.version}</version>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <version>${compiler-plugin.version}</version>
+        <configuration>
+          <compilerArgs>
+            <arg>-Xlint:all</arg>
+            <arg>-Werror</arg>
+          </compilerArgs>
+        </configuration>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <version>${surefire.version}</version>
+        <configuration>
+          <!-- Unit tests (Jupiter) and the Cucumber suite both run through the JUnit Platform. -->
+          <includes>
+            <include>**/*Test.java</include>
+          </includes>
+          <failIfNoSpecifiedTests>false</failIfNoSpecifiedTests>
+          <!-- English and UTF-8 everywhere: library messages (e.g. schema violations) and reports must
+               read the same on a pt-BR laptop and on the CI runner. -->
+          <argLine>-Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -Dstderr.encoding=UTF-8</argLine>
+          <!-- Cucumber runs only through RunCucumberTest (Suite engine): with -Dcucumber.features the
+               standalone engine would discover the same scenarios again and run them twice. -->
+          <excludeJUnit5Engines>
+            <excludeJUnit5Engine>cucumber</excludeJUnit5Engine>
+          </excludeJUnit5Engines>
+          <systemPropertyVariables>
+            <allure.results.directory>${project.build.directory}/allure-results</allure.results.directory>
+            <cucumber.filter.tags>${cucumber.filter.tags}</cucumber.filter.tags>
+          </systemPropertyVariables>
+          <!-- Cucumber reports its own scenarios: keep Surefire's XML readable in CI. -->
+          <statelessTestsetReporter implementation="org.apache.maven.plugin.surefire.extensions.junit5.JUnit5Xml30StatelessReporter">
+            <usePhrasedFileName>false</usePhrasedFileName>
+            <usePhrasedTestSuiteClassName>true</usePhrasedTestSuiteClassName>
+            <usePhrasedTestCaseClassName>true</usePhrasedTestCaseClassName>
+            <usePhrasedTestCaseMethodName>true</usePhrasedTestCaseMethodName>
+          </statelessTestsetReporter>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
+
+  <profiles>
+    <!-- Framework self-tests only: no browser, no network. -->
+    <profile>
+      <id>unit</id>
+      <properties>
+        <test>io.github.kal9941.saucedemo.unit.**</test>
+      </properties>
+    </profile>
+    <!-- JSONPlaceholder API scenarios only. -->
+    <profile>
+      <id>api</id>
+      <properties>
+        <test>RunCucumberTest</test>
+        <cucumber.filter.tags>@api and not @wip</cucumber.filter.tags>
+      </properties>
+    </profile>
+    <!-- SauceDemo UI scenarios only, on -Dbrowser=chrome|firefox|edge. -->
+    <profile>
+      <id>ui</id>
+      <properties>
+        <test>RunCucumberTest</test>
+        <cucumber.filter.tags>@ui and not @wip</cucumber.filter.tags>
+      </properties>
+    </profile>
+  </profiles>
+</project>
