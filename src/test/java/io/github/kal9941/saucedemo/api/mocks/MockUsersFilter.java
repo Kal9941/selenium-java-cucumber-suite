@@ -28,6 +28,8 @@ public final class MockUsersFilter implements Filter {
 
     private static final JsonMapper JSON = JsonMapper.builder().build();
     private static final Pattern ROUTE = Pattern.compile("^/users(?:/([^/?#]+))?$");
+    /** No leading zero: the real API answers 404 for /users/01 (measured 2026-12-10). */
+    private static final Pattern NUMERIC_ID = Pattern.compile("[1-9]\\d{0,8}");
     private static final ArrayNode USERS = loadFixture();
 
     @Override
@@ -75,7 +77,7 @@ public final class MockUsersFilter implements Filter {
 
     /** The fixture user with this id, or null when the segment is non-numeric or unknown. */
     private static JsonNode find(String segment) {
-        if (!segment.matches("\\d{1,9}")) {
+        if (!NUMERIC_ID.matcher(segment).matches()) {
             return null;
         }
         int id = Integer.parseInt(segment);
