@@ -2,6 +2,7 @@ package io.github.kal9941.saucedemo.api;
 
 import static io.restassured.RestAssured.given;
 
+import io.github.kal9941.saucedemo.api.mocks.MockUsersFilter;
 import io.github.kal9941.saucedemo.config.Env;
 import io.github.kal9941.saucedemo.data.Factories.UserPayload;
 import io.restassured.http.ContentType;
@@ -22,11 +23,13 @@ public class UsersApi {
     }
 
     private RequestSpecification request() {
-        return given()
+        RequestSpecification spec = given()
                 .baseUri(Env.API_URL)
                 .accept(ContentType.JSON)
                 .contentType(ContentType.JSON)
                 .filter(recorder);
+        // After the recorder, so the recorded exchange is the mocked one.
+        return Env.MOCKS ? spec.filter(new MockUsersFilter()) : spec;
     }
 
     public Response list() {

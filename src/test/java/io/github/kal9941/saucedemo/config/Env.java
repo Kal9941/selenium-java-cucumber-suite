@@ -20,7 +20,22 @@ public final class Env {
     public static final Browser BROWSER = Browser.parse(get("BROWSER", "chrome"));
     public static final boolean HEADLESS = Boolean.parseBoolean(get("HEADLESS", "true"));
 
+    /** Hermetic mode: the users API is answered by an in-process mock instead of the network. */
+    public static final boolean MOCKS = strictBoolean("MOCKS", get("MOCKS", "false"));
+
     private Env() {
+    }
+
+    /** Parses {@code true}/{@code false} (case-insensitive); anything else fails fast. */
+    public static boolean strictBoolean(String key, String value) {
+        String normalized = value == null ? "" : value.trim();
+        if ("true".equalsIgnoreCase(normalized)) {
+            return true;
+        }
+        if ("false".equalsIgnoreCase(normalized)) {
+            return false;
+        }
+        throw new IllegalStateException("Invalid environment: " + key + " must be true or false, got '" + value + "'");
     }
 
     /** Reads a key with the resolution order described above. */
