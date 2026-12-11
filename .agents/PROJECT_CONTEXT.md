@@ -1,6 +1,6 @@
 # PROJECT_CONTEXT.md — Architecture and Domain Master Context · selenium-java-cucumber-suite
 
-> **Updated:** 2026-12-10 · Working rules: `AGENTS.md` · Status and backlog: `ROADMAP.md` · History: `LOGS.md`.
+> **Updated:** 2026-12-11 · Working rules: `AGENTS.md` · Status and backlog: `ROADMAP.md` · History: `LOGS.md`.
 > **How to read:** hot down to `<!-- end-hot -->` (§1–§5) plus §10.0 `[HOT]`; the rest is cold, opened on demand via the **Reading map** below. Numbering preserved.
 
 ## Reading map (on demand)
@@ -25,9 +25,10 @@ Selenium 4 + Java + Cucumber counterpart of `qa-cypress-portfolio` and `playwrig
 | `features/ui/inventory.feature` | 5 | catalog, 3 sort orders, logout | `@authenticated` |
 | `features/ui/cart.feature` | 6 | add/remove, badge, button state, persistence | `@authenticated` |
 | `features/ui/checkout.feature` | 5 | purchase, totals oracle, 3 required fields | `@authenticated` |
+| `features/ui/special-users.feature` | 14 | problem/error/performance glitch/visual users' deliberate glitches with BiDi evidence and geometry | logged out, login per role |
 | `features/api/users.feature` | 7 | GET list/one/404, POST, PUT, PATCH, DELETE with strict contracts | `@api` |
 | `unit/*Test.java` | 38 | classifier (14), locator parsing (4), trace refinement (4), contracts (4), mock filter (10), env (2) | framework self-tests, no browser |
-| **Total** | **73** | 28 UI × 3 browsers + 7 API + 38 unit = **129 executions** | |
+| **Total** | **87** | 42 UI × 3 browsers + 7 API + 38 unit = **171 executions** | |
 
 Current exceptions (`@wip`, skipped, intentionally red): see `ROADMAP.md` §1. History: `LOGS.md`.
 
@@ -108,7 +109,7 @@ reports/ target/               generated (git-ignored)
 |---|---|---|
 | `standard_user` | baseline | all features |
 | `locked_out_user` | rejected at login | `login.feature` |
-| `problem_user`, `performance_glitch_user`, `error_user`, `visual_user` | known glitches | not yet (`ROADMAP.md` P1-01) |
+| `problem_user`, `performance_glitch_user`, `error_user`, `visual_user` | known glitches | `special-users.feature` |
 
 ## 8. Contracts per route (JSONPlaceholder, measured 2026-12-10)
 | Route | Status | Body | Schema |
@@ -130,7 +131,8 @@ Unknown or non-numeric id (e.g. `999999`, `abc`), measured 2026-12-10:
 
 ## 9. Cross-browser behavior
 - Chrome 158: `driver.get` to an unreachable URL does not throw with BiDi enabled (`AGENTS.md` §4.2).
-- Firefox and Edge: the 28 UI scenarios pass with the same code, no browser-specific branch (first regression, 2026-12-10). Firefox is the slowest (73 s vs 36 s Chrome, 48 s Edge, 3 in parallel).
+- Firefox and Edge: the 28 first UI scenarios pass with the same code, no browser-specific branch (first regression, 2026-12-10). Firefox is the slowest (73 s vs 36 s Chrome, 48 s Edge, 3 in parallel).
+- The 14 `special-users.feature` scenarios behave the same on Chrome, Firefox and Edge, no browser-specific branch (2026-12-11).
 
 ## 10. Inventory
 
@@ -142,6 +144,7 @@ Unknown or non-numeric id (e.g. `999999`, `abc`), measured 2026-12-10:
 | Cart | §10.3 `cart.feature` | 6 |
 | Checkout | §10.4 `checkout.feature` | 5 |
 | API /users | §10.5 `users.feature` | 7 |
+| Special users | §10.7 `special-users.feature` | 14 |
 | Framework self-tests | §10.6 `unit/*Test.java` | 38 |
 
 ### 10.1 `features/ui/login.feature`
@@ -202,3 +205,21 @@ Unknown or non-numeric id (e.g. `999999`, `abc`), measured 2026-12-10:
 | `ContractsTest` | 4 | valid payload, extra field, malformed email, all violations listed |
 | `MockUsersFilterTest` | 10 | every route and the §8 quirks (unknown id, PATCH echo, POST id 11), unknown route fails loudly, no network |
 | `EnvTest` | 2 | `-Dmocks` strict true/false, default false |
+
+### 10.7 `features/ui/special-users.feature`
+| # | Scenario | Validates |
+|---|---|---|
+| 1 | Should show the 404 placeholder image for every product to the problem user | every image is the `sl-404` asset, served 200 (BiDi) |
+| 2 | Should ignore every sort order for the problem user without any error | 3 sorts keep A–Z, no dialog, no page error |
+| 3 | Should silently drop the add-to-cart clicks of odd inventory ids for the problem user | badge counts only even ids, odd ones still offer Add to cart, no error |
+| 4 | Should not keep the typed last name of the problem user and block the checkout | empty last name, "Error: Last Name is required", stays on step one |
+| 5 | Should warn that sorting is broken when the error user sorts the products | JS dialog "Sorting is broken!…", selection stays A–Z |
+| 6 | Should raise a page error for every add-to-cart click of an odd inventory id for the error user | one "Failed to add item to the cart." page error per odd id, badge counts even ids |
+| 7 | Should let the error user continue the checkout without a last name | empty last name yet the overview is shown |
+| 8 | Should not complete the order for the error user | Finish stays on the overview, no confirmation, `TypeError` page error |
+| 9 | Should log the performance glitch user in at least 3 seconds slower than the standard user | login time relative to the standard user (≥ 3000 ms longer) |
+| 10 | Should show inventory prices that are not the catalog prices to the visual user | displayed prices differ from the catalog |
+| 11 | Should charge the catalog price at checkout even though the visual user sees another price | item total is the catalog price, not the shown one |
+| 12 | Should show the 404 placeholder image only for the first product to the visual user | only the first image is the `sl-404` asset |
+| 13 | Should misalign the add-to-cart button of the last product for the visual user | last button x differs from its column mate |
+| 14 | Should move the cart icon out of line with the menu button for the visual user | vertical centers differ by more than 2 px |

@@ -14,6 +14,7 @@
 
 ## 2. Executive delivery log (newest first)
 > A delivered backlog item becomes ≤ 3 lines here (date, PR, result, coverage) — `AGENTS.md` `[R-SYNC]`.
+- 2026-12-11 · P1-01 special SauceDemo users · branch `feat/special-users` (PR to be added) · `special-users.feature` 14 scenarios prove the problem, error, performance glitch and visual users' glitches with BiDi evidence and geometry; green on Chrome, Firefox and Edge; operator-validated.
 - 2026-12-10 · P1-02 hermetic API mock mode · PR #1 · `-Dmocks=true` / `./run api --mock` serve `/users` from `MockUsersFilter` (fixture recorded with `-Precord-mocks`); CI job `api-mock`.
 - 2026-12-10 · P0-01 first green CI · commit f729377, run 48618862797 · 5/5 jobs green (gates, API 7, UI 28 on chrome/firefox/edge); repository public at Kal9941/selenium-java-cucumber-suite.
 
