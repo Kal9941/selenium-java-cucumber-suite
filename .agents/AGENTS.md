@@ -22,6 +22,7 @@
 | §3.7 `[R-MOCK]` | how the API mock behaves, how its fixture is refreshed | `-Dmocks=true`; a mock/real API mismatch; touching `api/mocks/` |
 | §4.x `[R-UI]` | how SauceDemo and the browsers really behave, incl. measured app defects | the task touches that screen; before assuming behavior |
 | §5 `[R-ERR]` | failure categories, trace refinement, artifacts, reporters | reading a failure; changing a plugin or the classifier |
+| §7 `[R-README]` | public README standard: title, badges, section order, author, license | before editing `README.md`; a test count, tool version or CI change |
 | `PROJECT_CONTEXT.md` §6+ | business rules, contracts, inventory | see that file's map |
 | `ROADMAP.md` §5 | full body of each backlog item | picking an item from table §2 (`Grep "#### <ID>"`) |
 | `LOGS.md` (Grep by issue/PR/id) | what was validated, how, and what was removed on purpose | operator cites an issue/PR; `[F-CREATE]` step 1; a validated scenario breaks |
@@ -99,7 +100,7 @@ Operating discipline checklist, not testing technique (that is §1–§5). Valid
 - Single-operator repository: no locks. Artifacts are namespaced by `SESSION_LABEL` (§5), so two terminals never overwrite each other's `last-failure.*`. Before committing, read `ROADMAP.md` §4.
 
 ### 1.5 Documentation sync `[R-SYNC]`
-- Created/changed/removed a scenario → same turn: `PROJECT_CONTEXT.md` §1 (counts) and §10 (inventory); `ROADMAP.md` §1; README test distribution table.
+- Created/changed/removed a scenario → same turn: `PROJECT_CONTEXT.md` §1 (counts) and §10 (inventory); `ROADMAP.md` §1; README summary line, Executive Summary and test distribution table, following `[R-README]` (§7).
 - Backlog item delivered → leaves `ROADMAP.md` §2/§5 and becomes ≤ 3 lines in `LOGS.md` §2.
 - Change to a skill, hook, plugin, the classifier or the failure tooling → README (architecture section) and §1.7/§5 here, same turn.
 
@@ -285,3 +286,28 @@ Use them when a new screen appears or an element must be identified without DevT
 - Secrets (`SAUCE_PASSWORD`, password input values) are masked in every artifact (`diagnostics/Sanitize.java`).
 - The artifact's project label (`[chrome]`, `[api]`) comes from the scenario's `@ui` tag, never from whether a driver started: a browser that fails at startup is still a UI failure (CI run 48617899005 labeled 28 Edge failures `[api]`). (2026-12-10)
 - A new recurring signature goes into `RULES` in the classifier, into §2.3 above **and** into `unit/FailureClassifierTest` with the real message as fixture.
+
+---
+
+## 7. Public README standard `[R-README]`
+> Operator decision 2026-12-11. One standard for the 7 portfolio repositories (`cypress-enterprise-suite`, `qa-cypress-portfolio`, `playwright-e2e-portfolio`, `selenium-java-cucumber-suite`, `mobile-appium-cucumber-suite`, `desktop-appium-delphi-suite`, `agents-context-framework`) and the profile README `Kal9941/Kal9941`. Changing the standard means changing it in every repository in the same round of PRs, never in one alone.
+
+- **Language:** the README is in English. A pt-BR codebase gets the one-line "Language Note" right after the summary line.
+- **Title:** `# <emoji> <Project name> — <one-line scope>`. No version in the title: versions live in the Roadmap.
+- **Badges** (`style=for-the-badge`, one per line, in this order): (1) live CI status, `img.shields.io/github/actions/workflow/status/Kal9941/<repo>/<workflow>.yml?branch=main&label=CI`, only when CI runs on GitHub-hosted runners (never a static badge that looks like a status); (2) main tool with the version from `package.json`/`pom.xml`; (3) language or runtime; (4) at most 2 differentiators; (5) `AI Governance-ACF` last, linking to `#-ai-agent-governance-agents` (when `.agents/` exists).
+- **Summary line** under the badges: `> **<N> tests · <M> executions** · <targets> · <one sentence of scope>`. N = canonical count (`PROJECT_CONTEXT.md` §1); M only when the suite runs on more than one browser or device. Never "CI green" in text: the badge shows it.
+- **Sections, fixed order** (optional ones may be absent, never reordered): `⚡ Executive Summary` → `🔍 Code Tour` → `🏗️ Architecture` → `🧪 Test Distribution` → `🩺 Failure Diagnostics` (optional) → `⚙️ Getting Started` → `🔄 CI/CD` → `🤖 AI Agent Governance (`.agents/`)` (when `.agents/` exists) → `🔮 Roadmap` (optional) → `👤 Author`. Anything else goes as a `###` inside the closest section.
+- **Executive Summary:** table `| Capability | Implementation | Result |`, 5 to 8 rows. Result = a measured fact (count, before → after, threshold) whose source is in `.agents/` or in CI. A number without a measurement is not written.
+- **Tone:** facts over adjectives. Never "production-grade", "enterprise-grade", "state-of-the-art", "world-class", "rarest", "comprehensive", "zero <x>", "self-healing", "ROI".
+- **Test Distribution:** one row per spec/feature with its count; the **Total** row equals `PROJECT_CONTEXT.md` §1. The test-by-test inventory stays in `PROJECT_CONTEXT.md`, not in the README.
+- **AI Agent Governance:** one paragraph + the 4-file table (`AGENTS.md`, `PROJECT_CONTEXT.md`, `ROADMAP.md`, `LOGS.md`) + the skills and the docs lint command.
+- **Author** (identical in every repository, character for character):
+  ```
+  **Klismam Monteiro** — QA Automation Engineer
+  * **LinkedIn:** [klismam-monteiro](https://www.linkedin.com/in/klismam-monteiro-17bb37201)
+  * **GitHub:** [@Kal9941](https://github.com/Kal9941)
+  * **Email:** [klismammonteiro1994@gmail.com](mailto:klismammonteiro1994@gmail.com)
+  ```
+  Then one license line: public-target repositories `**License:** distributed under the MIT License — see [LICENSE](LICENSE).`; repositories that test real, licensed systems (`cypress-enterprise-suite`, `mobile-appium-cucumber-suite`, `desktop-appium-delphi-suite`) `**License:** published for portfolio review only; no license is granted to reuse this code.` and no `LICENSE` file.
+- **Privacy:** no company, client or product name of a real system, no real URL, host, credential or personal data, no screenshot with real data.
+- **Sync (`[R-SYNC]`):** a count change updates the summary line, the Executive Summary and the Test Distribution total in the same turn, and the turn summary tells the operator that the "Production Implementations" table of `agents-context-framework` and the profile README `Kal9941/Kal9941` need the new number (other repositories: never edited from here). Tool version bump → badge. CI change → CI/CD section and badge.

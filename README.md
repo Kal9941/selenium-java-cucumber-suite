@@ -1,32 +1,32 @@
-# 🧪 Selenium + Java + Cucumber Automation Suite (v1.0)
+# ☕ Selenium Java Cucumber Suite — Cross-Browser Web & REST API
 
-[![Selenium Tests Pipeline](https://img.shields.io/github/actions/workflow/status/Kal9941/selenium-java-cucumber-suite/selenium.yml?branch=main&label=Selenium%20Tests%20Pipeline&logo=github&style=for-the-badge)](https://github.com/Kal9941/selenium-java-cucumber-suite/actions/workflows/selenium.yml)
+[![CI](https://img.shields.io/github/actions/workflow/status/Kal9941/selenium-java-cucumber-suite/selenium.yml?branch=main&label=CI&logo=github&style=for-the-badge)](https://github.com/Kal9941/selenium-java-cucumber-suite/actions/workflows/selenium.yml)
 ![Selenium](https://img.shields.io/badge/Selenium-4.54-43B02A?style=for-the-badge&logo=selenium&logoColor=white)
 ![Java](https://img.shields.io/badge/Java-21-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)
 ![Cucumber](https://img.shields.io/badge/Cucumber-8.1-23D96C?style=for-the-badge&logo=cucumber&logoColor=white)
 ![REST Assured](https://img.shields.io/badge/API-REST%20Assured%207-1E8CBE?style=for-the-badge)
-[![AI Governance](https://img.shields.io/badge/AI%20Governance-.agents%20Framework-blueviolet?style=for-the-badge)](#-ai-agent-governance-agents)
+[![AI Governance](https://img.shields.io/badge/AI%20Governance-ACF-blueviolet?style=for-the-badge)](#-ai-agent-governance-agents)
 
-> Selenium 4 + Java 21 + Cucumber counterpart of [qa-cypress-portfolio](https://github.com/Kal9941/qa-cypress-portfolio) and [playwright-e2e-portfolio](https://github.com/Kal9941/playwright-e2e-portfolio): the same SauceDemo and JSONPlaceholder scope and the same scenario titles, so the three tools can be compared side by side — with failure classification, failure traces, strict JSON Schema contracts and agent governance.
+> **87 tests · 171 executions** on Chrome, Firefox and Edge · [SauceDemo](https://www.saucedemo.com) (web) and [JSONPlaceholder](https://jsonplaceholder.typicode.com) (REST API) · the Selenium 4 + Java 21 + Cucumber counterpart of [qa-cypress-portfolio](https://github.com/Kal9941/qa-cypress-portfolio) and [playwright-e2e-portfolio](https://github.com/Kal9941/playwright-e2e-portfolio), with the same scenario titles so the three tools can be compared side by side.
 
 ---
 
-## ⚡ Executive Summary & Engineering ROI
+## ⚡ Executive Summary
 
-| Capability / Metric | Technical Implementation | Value Delivered |
+| Capability | Implementation | Result |
 | :--- | :--- | :--- |
-| **Cross-browser coverage** | 42 UI scenarios × Chrome, Firefox, Edge + 7 API + 38 unit tests = **171 executions** | One suite proves behavior on three browsers |
+| **Cross-browser coverage** | 42 UI scenarios × Chrome, Firefox, Edge + 7 API + 38 unit tests | **171 executions** per run |
 | **Business-readable specs** | Cucumber Gherkin with catalog-backed parameter types (`{product}`) | A typo in a product name fails at the step, not as a missing element |
-| **Isolation + speed** | One fresh browser per scenario, 3 in parallel; login done once and the session cookie reused | No state leaks between scenarios, no repeated login in cart/checkout |
-| **Contract stability** | **JSON Schema draft-07** with `additionalProperties: false` at every level | Any field drift fails with the complete list of violations |
-| **Mean Time to Diagnose** | 9-category **failure classifier** + **failure trace** probing every locator quoted in the error, plus BiDi network/console capture | A red scenario arrives with category, cause and next action — not just a stack trace |
-| **Self-tested tooling** | 38 unit tests pin the classifier, locator parsing, trace refinement, contracts and the API mock against **real** Selenium and API behavior | Diagnostics stay trustworthy as signatures are added |
+| **Isolation + speed** | One fresh browser per scenario, 3 in parallel; login done once and the session cookie reused | No state shared between scenarios, no repeated login in cart/checkout |
+| **Contract stability** | **JSON Schema draft-07** with `additionalProperties: false` at every level | An extra, missing or retyped field fails with the full list of violations |
+| **Mean Time to Diagnose** | 9-category **failure classifier** + **failure trace** probing every locator quoted in the error, plus BiDi network/console capture | A red scenario arrives with category, cause and next action |
+| **Self-tested tooling** | 38 unit tests pin the classifier, locator parsing, trace refinement, contracts and the API mock against real Selenium and API behavior | Diagnostics checked without a browser on every CI run |
 | **Independent oracles** | Expected prices, tax and totals computed from the catalog with `BigDecimal` | Checkout math is verified, not copied from the screen |
-| **AI agent governance** | [Agents Context Framework](https://github.com/Kal9941/agents-context-framework) hot/cold memory in `.agents/` | Deterministic agent behavior, auditable decisions |
+| **AI agent governance** | [Agents Context Framework](https://github.com/Kal9941/agents-context-framework) hot/cold memory in `.agents/` | Startup context 44% smaller than the full memory ([measured](https://github.com/Kal9941/agents-context-framework#-measured-on-the-production-projects)) |
 
 ---
 
-## 🔍 Curated Code Tour (Architecture Deep Dive)
+## 🔍 Code Tour
 
 * **[hooks/Hooks.java](src/test/java/io/github/kal9941/saucedemo/hooks/Hooks.java):** scenario lifecycle — fresh browser per `@ui` scenario, session reuse for `@authenticated`, failure artifacts recorded before the browser closes.
 * **[diagnostics/FailureTrace.java](src/test/java/io/github/kal9941/saucedemo/diagnostics/FailureTrace.java) + [dom-probe.js](src/test/resources/diagnostics/dom-probe.js):** on failure, re-locates each locator quoted in the error and reports whether it exists, Selenium's displayed/enabled verdicts, **why it is hidden**, what covers it and which ancestor clips it, plus page state and BiDi events.
@@ -69,7 +69,7 @@ graph TD
 
 ---
 
-## 🧪 Test Suite Distribution
+## 🧪 Test Distribution
 
 | Feature / class | Scope | Scenarios |
 | :--- | :--- | :---: |
@@ -148,7 +148,7 @@ Reports: `target/cucumber/report.html`; Allure with `allure serve target/allure-
 
 ---
 
-## ⚙️ CI/CD Pipeline (GitHub Actions)
+## 🔄 CI/CD
 
 1. **Quality gates:** `.agents` docs lint + compile with `-Werror` + framework unit tests.
 2. **API job**, **API mock job** (`-Dmocks=true`, network unreachable on purpose) and **UI matrix** (Chrome, Firefox, Edge on `ubuntu-latest`), all after the gates. Each job retries the Maven Wrapper download, and the UI job relaxes Ubuntu 24.04's AppArmor user-namespace restriction so Edge starts with its sandbox on.
@@ -158,7 +158,16 @@ Reports: `target/cucumber/report.html`; Allure with `allure serve target/allure-
 
 ## 🤖 AI Agent Governance (`.agents/`)
 
-The repository follows the [Agents Context Framework](https://github.com/Kal9941/agents-context-framework): `AGENTS.md` (rules and lessons), `PROJECT_CONTEXT.md` (architecture, contracts, inventory), `ROADMAP.md` (status and backlog) and `LOGS.md` (what was validated), each split into a hot part read every session and a cold part opened on demand, plus the `init-project-context`, `update-context` and `pre-commit` skills. `node scripts/lint-agents.js` keeps the structure honest in CI.
+AI coding agents work on this repository under the [Agents Context Framework](https://github.com/Kal9941/agents-context-framework): rules, system facts, backlog and history live in four files, each split into a hot part read at every session start and a cold part opened on demand.
+
+| File | Holds |
+| :--- | :--- |
+| [`AGENTS.md`](.agents/AGENTS.md) | operating rules with stable anchors (`[R-*]`): evidence before any fix, a diagnostic budget, isolated runs, the README standard |
+| [`PROJECT_CONTEXT.md`](.agents/PROJECT_CONTEXT.md) | architecture, measured API contracts and the canonical test inventory |
+| [`ROADMAP.md`](.agents/ROADMAP.md) | prioritized backlog (P0–P2) and session coordination |
+| [`LOGS.md`](.agents/LOGS.md) | what was validated and delivered, and what was removed on purpose |
+
+Session skills in `.agents/skills/`: `init-project-context`, `update-context`, `pre-commit`. `node scripts/lint-agents.js` checks the structure in CI.
 
 ---
 
@@ -175,3 +184,6 @@ The repository follows the [Agents Context Framework](https://github.com/Kal9941
 **Klismam Monteiro** — QA Automation Engineer
 * **LinkedIn:** [klismam-monteiro](https://www.linkedin.com/in/klismam-monteiro-17bb37201)
 * **GitHub:** [@Kal9941](https://github.com/Kal9941)
+* **Email:** [klismammonteiro1994@gmail.com](mailto:klismammonteiro1994@gmail.com)
+
+**License:** distributed under the MIT License — see [LICENSE](LICENSE).
