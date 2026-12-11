@@ -6,6 +6,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentLinkedDeque;
+import java.util.concurrent.atomic.AtomicLong;
+import java.util.regex.Pattern;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.bidi.module.LogInspector;
 import org.openqa.selenium.bidi.module.Network;
@@ -29,6 +31,8 @@ public final class BrowserEventRecorder implements AutoCloseable {
     private LogInspector logInspector;
     private Network networkModule;
     private String unavailableReason;
+    private final AtomicLong pageErrorCount = new AtomicLong();
+    private volatile long pageErrorMark;
 
     public static BrowserEventRecorder start(WebDriver driver) {
         BrowserEventRecorder recorder = new BrowserEventRecorder();
@@ -40,8 +44,10 @@ public final class BrowserEventRecorder implements AutoCloseable {
                     recorder.push(recorder.console, MAX_CONSOLE, Map.of("level", level, "text", Sanitize.maskSecrets(entry.getText())));
                 }
             });
-            recorder.logInspector.onJavaScriptException(entry ->
-                    recorder.push(recorder.pageErrors, MAX_CONSOLE, Map.of("text", Sanitize.maskSecrets(entry.getText()))));
+            recorder.logInspector.onJavaScriptException(entry -> {
+                recorder.push(recorder.pageErrors, MAX_CONSOLE, Map.of("text", Sanitize.maskSecrets(entry.getText())));
+                recorder.pageErrorCount.incrementAndGet();
+            });
 
             recorder.networkModule = new Network(driver);
             recorder.networkModule.onResponseCompleted(details -> {
@@ -86,6 +92,33 @@ public final class BrowserEventRecorder implements AutoCloseable {
 
     public List<Map<String, Object>> pageErrors() {
         return new ArrayList<>(pageErrors);
+    }
+
+    /** Fails the scenario when BiDi is unavailable but the scenario needs it as evidence. */
+    public void requireAvailable() {
+        if (unavailableReason != null) {
+            throw new AssertionError("WebDriver BiDi is unavailable on this browser: " + unavailableReason
+                    + "; this scenario needs it as evidence");
+        }
+    }
+
+    /** Remembers how many page errors were recorded so far; see {@link #pageErrorsSinceMark()}. */
+    public void markPageErrors() {
+        pageErrorMark = pageErrorCount.get();
+    }
+
+    /** Texts of the page errors recorded after the last mark (all of them if never marked). */
+    public List<String> pageErrorsSinceMark() {
+        long skip = Math.max(0, pageErrorMark - (pageErrorCount.get() - pageErrors.size()));
+        return pageErrors.stream().skip(skip).map(e -> String.valueOf(e.get("text"))).toList();
+    }
+
+    /** Completed responses whose URL contains a match for the regex. */
+    public List<Map<String, Object>> responsesMatching(String urlRegex) {
+        Pattern pattern = Pattern.compile(urlRegex);
+        return network.stream()
+                .filter(e -> !e.containsKey("failure") && pattern.matcher(String.valueOf(e.get("url"))).find())
+                .toList();
     }
 
     @Override
