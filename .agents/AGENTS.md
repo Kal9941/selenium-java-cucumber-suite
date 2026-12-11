@@ -179,7 +179,7 @@ Mandatory: (1) category; (2) evidence (artifact path + the decisive field); (3) 
 ### 1.2.1 Measurement and diagnostic techniques `[R-DIAG]` (cold)
 - Read `reports/trace/last.json` → `locatorsInError[].samples[].hiddenReasons` and `page.bodyClass` before any hypothesis about a hidden/missing element. (2026-12-10)
 - Real failure messages for a new classifier rule: a throwaway `zz-*` feature that provokes the failure on the real target (`[R-SCRATCH]`); copy the message into `unit/FailureClassifierTest` and delete the feature. (2026-12-10)
-- Intermittent failure: no `--repeat-each` in Cucumber; loop the isolated scenario in the shell (`for i in $(seq 1 30); do ./mvnw -q test -Pui -Dcucumber.filter.name="…" -Dsession.label=<topic> || break; done`). Batch repetitions are backlog `ROADMAP.md` P2-03. (2026-12-10)
+- Intermittent failure: no `--repeat-each` in Cucumber; loop the isolated scenario in the shell (`for i in $(seq 1 30); do ./mvnw -q test -Pui -Dcucumber.filter.name="…" -Dsession.label=<topic> || break; done`). Batch repetitions are backlog `ROADMAP.md` P1-03 (v3). (2026-12-10)
 
 ### 1.7 Inspection and diagnostic tools `[R-TOOLS]`
 Use them when a new screen appears or an element must be identified without DevTools and without forcing artificial failures.
