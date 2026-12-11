@@ -1,6 +1,7 @@
 package io.github.kal9941.saucedemo.pages;
 
 import org.openqa.selenium.By;
+import org.openqa.selenium.Rectangle;
 import org.openqa.selenium.WebDriver;
 
 /** Shared app header (cart badge, cart link and side menu), present on every authenticated page. */
@@ -48,5 +49,13 @@ public class HeaderComponent extends UiComponent {
     public void logout() {
         openMenu();
         click(LOGOUT_LINK);
+    }
+
+    public Rectangle cartLinkRect() {
+        return visible(CART_LINK).getRect();
+    }
+
+    public Rectangle menuButtonRect() {
+        return visible(MENU_BUTTON).getRect();
     }
 }

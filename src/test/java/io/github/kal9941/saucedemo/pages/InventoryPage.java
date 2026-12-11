@@ -7,7 +7,9 @@ import java.time.Duration;
 import java.util.List;
 import org.openqa.selenium.By;
 import org.openqa.selenium.JavascriptExecutor;
+import org.openqa.selenium.Rectangle;
 import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.Select;
 import org.openqa.selenium.support.ui.WebDriverWait;
@@ -18,6 +20,8 @@ public class InventoryPage extends BasePage {
     public static final By ITEMS = testId("inventory-item");
     public static final By ITEM_NAMES = testId("inventory-item-name");
     public static final By ITEM_PRICES = testId("inventory-item-price");
+    /** Each item has exactly one button (Add to cart / Remove). */
+    private static final By ITEM_BUTTONS = By.cssSelector("[data-test=\"inventory-item\"] button");
     public static final By SORT_SELECT = testId("product-sort-container");
 
     private final HeaderComponent header;
@@ -129,5 +133,17 @@ public class InventoryPage extends BasePage {
     /** Clicks "Add to cart" without waiting for the button to toggle to "Remove". */
     public void tryAddToCart(Product product) {
         click(addToCartButton(product));
+    }
+
+    /** Layout rectangle of every inventory item, in list order (geometry only, no CSS classes). */
+    public List<Rectangle> itemRects() {
+        visible(ITEMS);
+        return driver.findElements(ITEMS).stream().map(WebElement::getRect).toList();
+    }
+
+    /** Layout rectangle of every item's cart button, in list order (geometry only, no CSS classes). */
+    public List<Rectangle> cartButtonRects() {
+        visible(ITEMS);
+        return driver.findElements(ITEM_BUTTONS).stream().map(WebElement::getRect).toList();
     }
 }
