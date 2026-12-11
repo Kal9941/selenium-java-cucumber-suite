@@ -3,10 +3,13 @@ package io.github.kal9941.saucedemo.pages;
 import io.github.kal9941.saucedemo.data.Product;
 import io.github.kal9941.saucedemo.support.Money;
 import java.math.BigDecimal;
+import java.time.Duration;
 import java.util.List;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.Select;
+import org.openqa.selenium.support.ui.WebDriverWait;
 
 public class InventoryPage extends BasePage {
 
@@ -34,6 +37,11 @@ public class InventoryPage extends BasePage {
 
     public void waitUntilLoaded() {
         visible(ITEMS);
+    }
+
+    /** Same wait with a custom budget, for users whose inventory renders slowly. */
+    public void waitUntilLoaded(Duration budget) {
+        new WebDriverWait(driver, budget).until(ExpectedConditions.visibilityOfElementLocated(ITEMS));
     }
 
     public String title() {
@@ -89,5 +97,28 @@ public class InventoryPage extends BasePage {
 
     public List<BigDecimal> prices() {
         return texts(ITEM_PRICES).stream().map(Money::parse).toList();
+    }
+
+    /** {@code src} of every product image, in list order. */
+    public List<String> imageSources() {
+        visible(ITEMS);
+        return driver.findElements(By.cssSelector("img.inventory_item_img")).stream()
+                .map(image -> image.getDomProperty("src"))
+                .toList();
+    }
+
+    /** The {@code value} of the selected sort option ({@code az}, {@code za}, {@code lohi}, {@code hilo}). */
+    public String selectedSortValue() {
+        return new Select(visible(SORT_SELECT)).getFirstSelectedOption().getDomProperty("value");
+    }
+
+    /** Selects the option without asserting that the app honored it. */
+    public void trySortBy(String label) {
+        new Select(visible(SORT_SELECT)).selectByVisibleText(label);
+    }
+
+    /** Clicks "Add to cart" without waiting for the button to toggle to "Remove". */
+    public void tryAddToCart(Product product) {
+        click(addToCartButton(product));
     }
 }

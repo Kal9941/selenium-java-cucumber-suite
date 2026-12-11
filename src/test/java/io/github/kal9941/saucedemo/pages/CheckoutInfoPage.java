@@ -54,6 +54,31 @@ public class CheckoutInfoPage extends BasePage {
         });
     }
 
+    /**
+     * Types each provided field exactly once, with no re-fill loop and no submit. For users whose form
+     * loses keystrokes on purpose, where {@link #fill} would wait forever for the values to stick.
+     */
+    public void typeOnce(CheckoutCustomer customer) {
+        typeOnce(FIRST_NAME, customer.firstName());
+        typeOnce(LAST_NAME, customer.lastName());
+        typeOnce(POSTAL_CODE, customer.postalCode());
+    }
+
+    private void typeOnce(By by, String value) {
+        if (value != null) {
+            visible(by).sendKeys(value);
+        }
+    }
+
+    /** DOM {@code value} of {@code firstName}, {@code lastName} or {@code postalCode}. */
+    public String fieldValue(String testId) {
+        return visible(testId(testId)).getDomProperty("value");
+    }
+
+    public void continueCheckout() {
+        click(CONTINUE_BUTTON);
+    }
+
     public void submit(CheckoutCustomer customer) {
         visible(FIRST_NAME);
         fill(customer);
