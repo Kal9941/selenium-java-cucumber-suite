@@ -201,8 +201,10 @@ Use them when a new screen appears or an element must be identified without DevT
 - The compiler runs with `-Xlint:all -Werror`: any warning breaks the build on purpose. (2026-12-10)
 - Push rejected with `refusing to allow an OAuth App to create or update workflow … without workflow scope` → the operator runs `gh auth refresh -h github.com -s workflow` (interactive, never by the agent). (2026-12-10, sibling suite)
 - CI = `.github/workflows/selenium.yml`: quality gates (unit + docs lint) → API job + API mock job (`-Dmocks=true`, unreachable URL) + UI matrix chrome/firefox/edge on `ubuntu-latest`, which ships the 3 browsers; Selenium Manager fetches the drivers. (2026-12-10)
-- CI run 48617899005: the wrapper's Maven download failed once (`wget: Failed to fetch … apache-maven-3.10.3-bin.zip`, 3 jobs downloading at once) → every job warms up `./mvnw -v` with 3 tries first. (2026-12-10)
+- CI run 48617899005: the wrapper's Maven download failed once (`wget: Failed to fetch … apache-maven-3.10.3-bin.zip`, 3 jobs downloading at once) → every job warms up `./mvnw -v` with 3 tries first. It still failed once on run 48714146081 (chrome job, no test ran) → `gh run rerun <id> --failed`, not a code change. (2026-12-10, 2026-12-11)
 - Same run: Edge on Ubuntu 24.04 exited at startup in all 28 scenarios (`SessionNotCreatedException … Chrome instance exited`) → the UI job relaxes `kernel.apparmor_restrict_unprivileged_userns` (keeps the browser sandbox; no `--no-sandbox` in code). (2026-12-10)
+- The workflow triggers only on push/PR to `main`: a PR stacked on another branch, or a base change after the push, runs no CI → `gh workflow run selenium.yml --ref <branch>`; the checks attach to the commit and show on the PR. (2026-12-11, PR #2)
+- PRs merge with `gh pr merge <n> --rebase` (linear `main`, no merge commits). Rebase merge rewrites SHAs: a stacked branch moves with `git rebase --onto origin/main <old-base>` + `--force-with-lease` + `gh pr edit <n> --base main`; deleting merged local branches needs `git branch -D`. (2026-12-11, PRs #1/#2)
 
 ### 2.3 Failure signatures (Grep the log/error)
 | Symptom | Probable cause |

@@ -5,7 +5,7 @@
 ## 1. Status
 - **87 tests** — login 12 · inventory 5 · cart 6 · checkout 5 · special users 14 · API 7 · unit 38 (same source as `PROJECT_CONTEXT.md` §1); 171 executions across 3 browsers + API + unit.
 - Active exceptions (`@wip`, skipped, intentionally red): none.
-- Version: **v1.0** delivered: green locally and on CI on Chrome, Firefox and Edge (run 48618862797); **v2.0** delivered: API mock mode (P1-02, PR #1) and special users (P1-01, branch `feat/special-users`).
+- Version: **v1.0** delivered: green locally and on CI on Chrome, Firefox and Edge (run 48618862797); **v2.0** delivered: API mock mode (P1-02, PR #1) and special users (P1-01, PR #2), both merged to `main` on 2026-12-11; CI 6/6 green (run 48714146081).
 
 ---
 

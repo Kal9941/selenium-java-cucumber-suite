@@ -4,6 +4,7 @@
 
 ## 1. Validation log (newest first)
 > One line per event, newest first: `- <YYYY-MM-DD> (<session>) · <file/ids> · Issue/PR · result`.
+- 2026-12-11 (selenium suit) · `special-users.feature` 14/14 [chrome, firefox, edge] · PR #2 · operator-validated, `@wip` removed; CI run 48714146081 6/6 green after rerunning the chrome job (wrapper download failure, §1.8).
 - 2026-12-10 (selenium suit) · `.agents/` aligned with ACF dce06ec (English framework) · no issue · skills `init-project-context` / `update-context` / `pre-commit` from the templates, marker `<!-- end-hot -->`, tag `[HOT]`, new `lint-agents.js`; lint green.
 - 2026-12-10 (selenium suit) · `run` + `run.ps1` runner shortcut · no issue · bash and PowerShell: menu (UI › feature, API › scenario), titles with quotes/%/parentheses, unknown title refused (exit 2), failure path exit 1 with the label in the summary.
 - 2026-12-10 (initial) · CI run 48617899005 · no issue · gates, API and Firefox green; Chrome never ran (Maven download failed), Edge 28× DRIVER_SESSION (browser exited at startup). Also found: a UI scenario whose browser never started was labeled `[api]` → project now comes from the `@ui` tag.
@@ -14,7 +15,7 @@
 
 ## 2. Executive delivery log (newest first)
 > A delivered backlog item becomes ≤ 3 lines here (date, PR, result, coverage) — `AGENTS.md` `[R-SYNC]`.
-- 2026-12-11 · P1-01 special SauceDemo users · PR #2 (`feat/special-users`, stacked on #1) · `special-users.feature` 14 scenarios prove the problem, error, performance glitch and visual users' glitches with BiDi evidence and geometry; green on Chrome, Firefox and Edge; operator-validated.
+- 2026-12-11 · P1-01 special SauceDemo users · PR #2 (rebase-merged after #1) · `special-users.feature` 14 scenarios prove the problem, error, performance glitch and visual users' glitches with BiDi evidence and geometry; green on Chrome, Firefox and Edge; operator-validated.
 - 2026-12-10 · P1-02 hermetic API mock mode · PR #1 · `-Dmocks=true` / `./run api --mock` serve `/users` from `MockUsersFilter` (fixture recorded with `-Precord-mocks`); CI job `api-mock`.
 - 2026-12-10 · P0-01 first green CI · commit f729377, run 48618862797 · 5/5 jobs green (gates, API 7, UI 28 on chrome/firefox/edge); repository public at Kal9941/selenium-java-cucumber-suite.
 
