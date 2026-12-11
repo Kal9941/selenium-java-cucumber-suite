@@ -21,4 +21,8 @@ public class CheckoutCompletePage extends BasePage {
     public String confirmation() {
         return text(COMPLETE_HEADER);
     }
+
+    public boolean confirmationIsShown() {
+        return isVisible(COMPLETE_HEADER);
+    }
 }
