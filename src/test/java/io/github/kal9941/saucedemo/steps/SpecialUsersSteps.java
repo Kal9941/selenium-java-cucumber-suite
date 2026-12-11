@@ -11,6 +11,7 @@ import io.github.kal9941.saucedemo.data.Factories;
 import io.github.kal9941.saucedemo.data.Product;
 import io.github.kal9941.saucedemo.data.Users;
 import io.github.kal9941.saucedemo.support.Eventually;
+import org.openqa.selenium.JavascriptExecutor;
 import java.time.Duration;
 import java.util.Arrays;
 import java.util.List;
@@ -108,5 +109,49 @@ public class SpecialUsersSteps {
     @Then("the {string} field is empty")
     public void theFieldIsEmpty(String testId) {
         assertThat(ui.checkoutInfo().fieldValue(testId)).as("value of %s", testId).isEmpty();
+    }
+
+    @When("I finish the order trying to complete it")
+    public void iFinishTheOrderTryingToCompleteIt() {
+        ui.recorder().requireAvailable();
+        ui.recorder().markPageErrors();
+        ui.checkoutOverview().finish();
+    }
+
+    @Then("a JavaScript dialog was opened saying {string}")
+    @SuppressWarnings("unchecked")
+    public void aJavaScriptDialogWasOpenedSaying(String message) {
+        Eventually.assertThat(() -> (List<Object>) ((JavascriptExecutor) ui.driver()).executeScript("return window.__dialogs || [];"),
+                dialogs -> assertThat(dialogs).as("JavaScript dialogs opened by the page").anySatisfy(d -> assertThat(String.valueOf(d)).contains(message)));
+    }
+
+    @Then("the page raised as many {string} errors as there are products with an odd inventory id")
+    public void thePageRaisedAsManyErrorsAsOddProducts(String text) {
+        long expected = Arrays.stream(Product.values()).filter(p -> p.inventoryId() % 2 != 0).count();
+        ui.recorder().requireAvailable();
+        Eventually.assertThat(() -> ui.recorder().pageErrorsSinceMark().stream().filter(e -> e.contains(text)).count(),
+                found -> assertThat(found).as("page errors containing '%s'", text).isEqualTo(expected));
+    }
+
+    @Then("the page raised a {string} error")
+    public void thePageRaisedAnError(String type) {
+        ui.recorder().requireAvailable();
+        Eventually.assertThat(() -> ui.recorder().pageErrorsSinceMark(),
+                errors -> assertThat(errors).as("page errors").anySatisfy(e -> assertThat(e).contains(type)));
+    }
+
+    @Then("the order overview is shown")
+    public void theOrderOverviewIsShown() {
+        Eventually.assertThat(() -> ui.checkoutOverview().currentUrl(), url -> assertThat(url).endsWith("/checkout-step-two.html"));
+    }
+
+    @Then("I am still on the order overview")
+    public void iAmStillOnTheOrderOverview() {
+        assertThat(ui.checkoutOverview().currentUrl()).endsWith("/checkout-step-two.html");
+    }
+
+    @Then("no order confirmation is shown")
+    public void noOrderConfirmationIsShown() {
+        assertThat(ui.checkoutComplete().confirmationIsShown()).as("order confirmation visible").isFalse();
     }
 }
