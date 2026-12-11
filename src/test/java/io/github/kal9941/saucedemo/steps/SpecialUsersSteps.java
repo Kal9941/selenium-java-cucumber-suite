@@ -28,6 +28,7 @@ public class SpecialUsersSteps {
     private static final Duration LOGIN_BUDGET = Duration.ofSeconds(30);
 
     private final UiSession ui;
+    private final Map<Product, BigDecimal> shownPrices = new HashMap<>();
     private final Map<String, Duration> loginTimes = new HashMap<>();
 
     public SpecialUsersSteps(UiSession ui) {
@@ -180,6 +181,17 @@ public class SpecialUsersSteps {
         assertThat(ui.inventory().prices()).as("inventory prices in A-Z order").isNotEqualTo(catalog);
     }
 
+    @When("I note the price the inventory shows for {product}")
+    public void iNoteThePriceTheInventoryShowsFor(Product product) {
+        shownPrices.put(product, ui.inventory().shownPrice(product));
+    }
+
+    @Then("the item total is not the price the inventory showed for {product}")
+    public void theItemTotalIsNotThePriceTheInventoryShowedFor(Product product) {
+        assertThat(ui.checkoutOverview().summary().itemTotal()).as("item total vs the price shown for %s", product.displayName())
+                .isNotEqualByComparingTo(shownPrices.get(product));
+    }
+
     @Then("the item total is the catalog price of {product}")
     public void theItemTotalIsTheCatalogPriceOf(Product product) {
         assertThat(ui.checkoutOverview().summary().itemTotal()).isEqualByComparingTo(product.price());
@@ -201,7 +213,8 @@ public class SpecialUsersSteps {
         int column = items.get(last).x;
         // The other button in the column: the one of the item sharing the last item's x.
         Rectangle mate = java.util.stream.IntStream.range(0, last).filter(i -> items.get(i).x == column)
-                .mapToObj(buttons::get).findFirst().orElseThrow();
+                .mapToObj(buttons::get).findFirst()
+                .orElseThrow(() -> new AssertionError("Nothing to compare, expected that another item shares the last item's column (x=" + column + ")"));
         assertThat(buttons.get(last).x).as("x of the last button vs the other button of its column").isNotEqualTo(mate.x);
     }
 

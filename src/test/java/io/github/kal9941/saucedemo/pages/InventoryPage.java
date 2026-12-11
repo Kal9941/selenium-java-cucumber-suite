@@ -146,4 +146,14 @@ public class InventoryPage extends BasePage {
         visible(ITEMS);
         return driver.findElements(ITEM_BUTTONS).stream().map(WebElement::getRect).toList();
     }
+
+    /** The price the inventory currently shows for the product. */
+    public BigDecimal shownPrice(Product product) {
+        visible(ITEMS);
+        return driver.findElements(ITEMS).stream()
+                .filter(item -> item.findElement(ITEM_NAMES).getText().equals(product.displayName()))
+                .findFirst()
+                .map(item -> Money.parse(item.findElement(ITEM_PRICES).getText()))
+                .orElseThrow(() -> new IllegalStateException("The inventory does not list " + product.displayName()));
+    }
 }
