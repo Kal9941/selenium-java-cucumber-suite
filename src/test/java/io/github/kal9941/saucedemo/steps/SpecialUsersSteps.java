@@ -78,9 +78,11 @@ public class SpecialUsersSteps {
     @Then("the 404 placeholder image was served with status 200")
     public void the404PlaceholderImageWasServedWithStatus200() {
         ui.recorder().requireAvailable();
-        List<Map<String, Object>> responses = ui.recorder().responsesMatching("sl-404");
-        assertThat(responses).as("responses for the placeholder image").isNotEmpty()
-                .anySatisfy(response -> assertThat(response.get("status")).isEqualTo(200));
+        ui.inventory().waitUntilImagesLoaded();
+        // The BiDi event can reach the buffer a moment after the image is loaded.
+        Eventually.assertThat(() -> ui.recorder().responsesMatching("sl-404"), responses ->
+                assertThat(responses).as("responses for the placeholder image").isNotEmpty()
+                        .anySatisfy(response -> assertThat(response.get("status")).isEqualTo(200)));
     }
 
     @Then("the sort selection is still {string}")

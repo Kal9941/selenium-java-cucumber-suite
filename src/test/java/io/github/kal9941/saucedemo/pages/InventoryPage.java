@@ -6,6 +6,7 @@ import java.math.BigDecimal;
 import java.time.Duration;
 import java.util.List;
 import org.openqa.selenium.By;
+import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.Select;
@@ -97,6 +98,14 @@ public class InventoryPage extends BasePage {
 
     public List<BigDecimal> prices() {
         return texts(ITEM_PRICES).stream().map(Money::parse).toList();
+    }
+
+    /** Waits until every product image has really finished loading ({@code img.complete}). */
+    public void waitUntilImagesLoaded() {
+        visible(ITEMS);
+        wait.until(d -> Boolean.TRUE.equals(((JavascriptExecutor) d).executeScript(
+                "var imgs = document.querySelectorAll('img.inventory_item_img');"
+                        + "return imgs.length > 0 && Array.prototype.every.call(imgs, function (i) { return i.complete; });")));
     }
 
     /** {@code src} of every product image, in list order. */
