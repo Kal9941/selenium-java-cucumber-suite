@@ -268,6 +268,7 @@ Use them when a new screen appears or an element must be identified without DevT
 
 ### 4.2 Browsers and drivers
 - With BiDi (`webSocketUrl: true`), `driver.get` to an unreachable URL does **not** throw on Chrome 158: the page becomes the browser error page (`body.neterror`) and the BiDi network log has `net::ERR_…`. The trace refinement turns the next step's not-found into `NAVIGATION_NETWORK`. (2026-12-10)
+- BiDi `responseCompleted` can arrive after the DOM already shows the element: wait on the page condition first (e.g. `img.complete`), then read BiDi evidence inside `Eventually`. (2026-12-11)
 - Covering an element with another one yields `ElementClickInterceptedException` naming the receiving element; opening the SauceDemo side menu does **not** cover the inventory buttons. (2026-12-10)
 
 ## 5. Reports, runner and diagnostics `[R-ERR]`

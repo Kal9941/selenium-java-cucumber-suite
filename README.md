@@ -15,7 +15,7 @@
 
 | Capability / Metric | Technical Implementation | Value Delivered |
 | :--- | :--- | :--- |
-| **Cross-browser coverage** | 28 UI scenarios × Chrome, Firefox, Edge + 7 API + 38 unit tests = **129 executions** | One suite proves behavior on three browsers |
+| **Cross-browser coverage** | 42 UI scenarios × Chrome, Firefox, Edge + 7 API + 38 unit tests = **171 executions** | One suite proves behavior on three browsers |
 | **Business-readable specs** | Cucumber Gherkin with catalog-backed parameter types (`{product}`) | A typo in a product name fails at the step, not as a missing element |
 | **Isolation + speed** | One fresh browser per scenario, 3 in parallel; login done once and the session cookie reused | No state leaks between scenarios, no repeated login in cart/checkout |
 | **Contract stability** | **JSON Schema draft-07** with `additionalProperties: false` at every level | Any field drift fails with the complete list of violations |
@@ -77,9 +77,10 @@ graph TD
 | `features/ui/inventory.feature` | full catalog, 3 sort orders, logout that really ends the session | 5 |
 | `features/ui/cart.feature` | add/remove from both pages, badge, button state, persistence after reload | 6 |
 | `features/ui/checkout.feature` | full purchase, item total + 8% tax + grand total oracle, 3 required fields | 5 |
+| `features/ui/special-users.feature` | problem, error, performance glitch and visual users: deliberate glitches proven with BiDi evidence and geometry | 14 |
 | `features/api/users.feature` | GET list/one/404, POST, PUT, PATCH, DELETE with strict contracts | 7 |
 | `unit/*Test.java` | classifier (14), locator parsing (4), trace refinement (4), contracts (4), API mock (10), env (2) — no browser | 38 |
-| **Total** | **28 UI × 3 browsers + 7 API + 38 unit** | **73** |
+| **Total** | **42 UI × 3 browsers + 7 API + 38 unit** | **87** |
 
 ### 🐞 App behavior handled by this suite
 
@@ -164,7 +165,7 @@ The repository follows the [Agents Context Framework](https://github.com/Kal9941
 ## 🔮 Roadmap
 
 * [x] **v1.0 — Foundation:** POM + Cucumber, 4 UI domains, strict API contracts, failure tooling, cross-browser CI.
-* [ ] **v2.0 — Hermetic mode:** API mock mode (`-Dmocks=true`); special SauceDemo users.
+* [x] **v2.0 — Hermetic mode:** API mock mode (`-Dmocks=true`); special SauceDemo users.
 * [ ] **v3.0 — Scale & quality:** Selenium Grid on Docker, accessibility (axe-core) and visual checks, published Allure report.
 
 ---
