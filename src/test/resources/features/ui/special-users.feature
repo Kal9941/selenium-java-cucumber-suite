@@ -66,9 +66,9 @@ Feature: Special SauceDemo users
     And I type a full customer information once
     And I continue the customer information form
     And I finish the order trying to complete it
-    Then I am still on the order overview
+    Then the page raised a "TypeError" error
+    And I am still on the order overview
     And no order confirmation is shown
-    And the page raised a "TypeError" error
 
   Scenario: Should log the performance glitch user in at least 3 seconds slower than the standard user
     When I time the login of the "standard" user

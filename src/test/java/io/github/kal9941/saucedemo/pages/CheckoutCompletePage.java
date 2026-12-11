@@ -23,6 +23,6 @@ public class CheckoutCompletePage extends BasePage {
     }
 
     public boolean confirmationIsShown() {
-        return isVisible(COMPLETE_HEADER);
+        return !isGone(COMPLETE_HEADER);
     }
 }
