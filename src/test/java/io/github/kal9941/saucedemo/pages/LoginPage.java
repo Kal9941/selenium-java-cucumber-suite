@@ -1,7 +1,10 @@
 package io.github.kal9941.saucedemo.pages;
 
+import java.time.Duration;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.WebDriverWait;
 
 public class LoginPage extends BasePage {
 
@@ -9,6 +12,7 @@ public class LoginPage extends BasePage {
     public static final By PASSWORD = testId("password");
     public static final By LOGIN_BUTTON = testId("login-button");
     public static final By ERROR = testId("error");
+    private static final By INVENTORY_LIST = testId("inventory-list");
 
     public LoginPage(WebDriver driver) {
         super(driver);
@@ -28,6 +32,19 @@ public class LoginPage extends BasePage {
             type(PASSWORD, password);
         }
         click(LOGIN_BUTTON);
+    }
+
+    /**
+     * Fills the credentials, clicks Login and measures the time until the inventory list is visible.
+     * The timer starts at the click, so typing time is not part of the measurement.
+     */
+    public Duration loginAndWaitForInventory(String username, String password, Duration budget) {
+        type(USERNAME, username);
+        type(PASSWORD, password);
+        long start = System.nanoTime();
+        click(LOGIN_BUTTON);
+        new WebDriverWait(driver, budget).until(ExpectedConditions.visibilityOfElementLocated(INVENTORY_LIST));
+        return Duration.ofNanos(System.nanoTime() - start);
     }
 
     public String errorMessage() {

@@ -11,7 +11,11 @@ import io.github.kal9941.saucedemo.data.Factories;
 import io.github.kal9941.saucedemo.data.Product;
 import io.github.kal9941.saucedemo.data.Users;
 import io.github.kal9941.saucedemo.support.Eventually;
+import java.math.BigDecimal;
+import java.util.Comparator;
+import java.util.HashMap;
 import org.openqa.selenium.JavascriptExecutor;
+import org.openqa.selenium.Rectangle;
 import java.time.Duration;
 import java.util.Arrays;
 import java.util.List;
@@ -24,6 +28,7 @@ public class SpecialUsersSteps {
     private static final Duration LOGIN_BUDGET = Duration.ofSeconds(30);
 
     private final UiSession ui;
+    private final Map<String, Duration> loginTimes = new HashMap<>();
 
     public SpecialUsersSteps(UiSession ui) {
         this.ui = ui;
@@ -155,5 +160,56 @@ public class SpecialUsersSteps {
     @Then("no order confirmation is shown")
     public void noOrderConfirmationIsShown() {
         assertThat(ui.checkoutComplete().confirmationIsShown()).as("order confirmation visible").isFalse();
+    }
+
+    @When("I time the login of the {string} user")
+    public void iTimeTheLoginOfTheUser(String role) {
+        ui.login().open();
+        loginTimes.put(role, ui.login().loginAndWaitForInventory(Users.byRole(role), Env.SAUCE_PASSWORD, LOGIN_BUDGET));
+    }
+
+    @Then("the login of the {string} user took at least {int} ms longer than the one of the {string} user")
+    public void theLoginTookAtLeastLongerThan(String slow, int millis, String fast) {
+        long difference = loginTimes.get(slow).toMillis() - loginTimes.get(fast).toMillis();
+        assertThat(difference).as("login of %s minus login of %s (ms)", slow, fast).isGreaterThanOrEqualTo(millis);
+    }
+
+    @Then("the inventory prices are not the catalog prices")
+    public void theInventoryPricesAreNotTheCatalogPrices() {
+        List<BigDecimal> catalog = Arrays.stream(Product.values()).sorted(Comparator.comparing(Product::displayName)).map(Product::price).toList();
+        assertThat(ui.inventory().prices()).as("inventory prices in A-Z order").isNotEqualTo(catalog);
+    }
+
+    @Then("the item total is the catalog price of {product}")
+    public void theItemTotalIsTheCatalogPriceOf(Product product) {
+        assertThat(ui.checkoutOverview().summary().itemTotal()).isEqualByComparingTo(product.price());
+    }
+
+    @Then("only the first product image is the 404 placeholder")
+    public void onlyTheFirstProductImageIsThe404Placeholder() {
+        List<String> sources = ui.inventory().imageSources();
+        assertThat(sources).as("product image sources").hasSize(Product.values().length);
+        assertThat(sources.get(0)).contains("sl-404");
+        assertThat(sources.subList(1, sources.size())).allSatisfy(src -> assertThat(src).doesNotContain("sl-404"));
+    }
+
+    @Then("the add-to-cart button of the last product is out of line with the other button in its column")
+    public void theLastButtonIsOutOfLineWithItsColumn() {
+        List<Rectangle> items = ui.inventory().itemRects();
+        List<Rectangle> buttons = ui.inventory().cartButtonRects();
+        int last = items.size() - 1;
+        int column = items.get(last).x;
+        // The other button in the column: the one of the item sharing the last item's x.
+        Rectangle mate = java.util.stream.IntStream.range(0, last).filter(i -> items.get(i).x == column)
+                .mapToObj(buttons::get).findFirst().orElseThrow();
+        assertThat(buttons.get(last).x).as("x of the last button vs the other button of its column").isNotEqualTo(mate.x);
+    }
+
+    @Then("the cart icon is more than {int} px away from the vertical center of the menu button")
+    public void theCartIconIsOutOfLineWithTheMenuButton(int tolerance) {
+        Rectangle cart = ui.header().cartLinkRect();
+        Rectangle menu = ui.header().menuButtonRect();
+        int distance = Math.abs((cart.y + cart.height / 2) - (menu.y + menu.height / 2));
+        assertThat(distance).as("vertical center distance between cart link and menu button").isGreaterThan(tolerance);
     }
 }
