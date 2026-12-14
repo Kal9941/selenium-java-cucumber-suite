@@ -5,7 +5,7 @@ description: "Prepares the repository for a commit: multi-session coordination, 
 
 You are a QA Lead and Release Manager. Prepare the repository for a commit rigorously: environment integrity, documentation in sync, a standardized message and delivery according to the project's branch/PR policy.
 
-This skill is generic. What is project-specific — `env` flags, protected branch/PR policy, message language and attribution, lint, README sections to check — is in `.agents/AGENTS.md` › "Project specifics for the skills" (`[R-SKILL]`) › this skill's subsection. **Read it first**, together with `[R-COMMIT]`/`[R-COMMENT]`/`[R-MULTI]` from the hot part (legacy pt-BR projects: `[R-COMENT]`). If the project has no such section, apply only what is here.
+This skill is generic. What is project-specific — `env` flags, protected branch/PR policy, message language and attribution, lint, README sections to check — is in `.agents/AGENTS.md` › "Project specifics for the skills" (`[R-SKILL]`) › this skill's subsection (`Grep '^### 6.3'`, it lives in the cold part). **Read it first**, together with `[R-COMMIT]`/`[R-COMMENT]`/`[R-MULTI]` from the hot part (legacy pt-BR projects: `[R-COMENT]`). If the project has no such section, apply only what is here.
 
 > Typical flow: runs right after `/update-context`. When that already happened in this session, the `.agents/` docs are already synced and leftovers cleaned — do not repeat it; only confirm (step 4).
 
@@ -21,11 +21,11 @@ This skill is generic. What is project-specific — `env` flags, protected branc
 
 ## 3. Documentation
 - If `/update-context` already ran, treat `.agents/` as the correct source and check the README against it (counts, inventory, new commands/scripts) — do not re-derive from the diff.
-- Otherwise, derive from the diff (`git diff HEAD`): canonical count only from static `it()` blocks (never `describe`/`context` nor a runtime count), inventory suite → context, new commands/scripts.
+- Otherwise, derive from the diff (`git diff HEAD`): canonical count per `[R-COUNT]` (static blocks such as `it()`, never `describe`/`context` nor a runtime count), inventory suite → context, new commands/scripts.
 - Run the docs lint (`node scripts/lint-agents.js`). **Blocking:** do not proceed with a red lint.
 
 ## 4. Isolation (mandatory even after `/update-context`)
-- `grep -n "it\.only\|context\.only\|describe\.only"` in the specs — **blocking**; an `.only` awaiting the operator's approval prevents the commit, warn about it.
+- `grep -n "it\.only\|context\.only\|describe\.only"` in the specs (or the isolation marks `[R-ONLY]` defines) — **blocking**; an `.only` awaiting the operator's approval prevents the commit, warn about it.
 - Leftovers: if `/update-context` ran, only confirm nothing new appeared; otherwise, full sweep (dumps, temporary files, throwaway specs).
 
 ## 5. Commit message

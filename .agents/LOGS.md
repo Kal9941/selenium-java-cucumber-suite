@@ -1,6 +1,7 @@
 # LOGS.md — Validation, Delivery and Removal History · selenium-java-cucumber-suite
 
 > Write-only log, never read whole: look up by `Grep` (scenario title, issue, PR, backlog id). Rules live in `AGENTS.md`; status in `ROADMAP.md`.
+> **What goes where:** §1 = one line per event (validation, sign-off, revalidation, closed request, fix or rule change outside the backlog) · §2 = only delivered **backlog items** (≤ 3 lines; detail stays in the PR/commit) · §3 = undated or pre-ACF history. Every §1/§2 entry starts with `- YYYY-MM-DD`, newest first; lines ≤ 600 characters (the lint checks all of it).
 
 ## 1. Validation log (newest first)
 > One line per event, newest first: `- <YYYY-MM-DD> (<session>) · <file/ids> · Issue/PR · result`.

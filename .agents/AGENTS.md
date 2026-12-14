@@ -1,16 +1,16 @@
 # AGENTS.md — Agent Operating Rules · selenium-java-cucumber-suite
 
-> **Updated:** 2026-12-10 · **Stable anchors:** `[R-*]` = rule, `[F-*]` = flow — cite the anchor, never "item N". · **Always-check list:** §0 `[R-CHECK]`.
+> **Updated:** 2026-12-14 · **ACF template:** v2.2.0, QA profile · **Stable anchors:** `[R-*]` = rule, `[F-*]` = flow — cite the anchor, never "item N". · **Always-check list:** §0 `[R-CHECK]`.
 > **One home per fact:** rules and lessons → this file · system, contracts and inventory → `PROJECT_CONTEXT.md` · status and backlog → `ROADMAP.md` · what already happened → `LOGS.md`.
 > **How to read:** hot down to `<!-- end-hot -->` (the `init-project-context` skill reads only that); the rest is cold, opened on demand via the **Reading map** below. Section numbers are kept on both sides.
-> **Framework:** [Agents Context Framework](https://github.com/Kal9941/agents-context-framework). File names, the `<!-- end-hot -->` marker and skill names are ACF protocol tokens and stay verbatim. §0 is ported from `cypress-enterprise-suite` through `playwright-e2e-portfolio`; anchor map in §0.2 (cold).
+> **Framework:** [Agents Context Framework](https://github.com/Kal9941/agents-context-framework). File names, the `<!-- end-hot -->` marker and skill names are ACF protocol tokens and stay verbatim. §0 is ported from `cypress-enterprise-suite` through `playwright-e2e-portfolio`; anchor map in §0.4 (cold).
 
 ## Reading map (on demand)
 > **Hot** = everything above `<!-- end-hot -->`. **Cold** = sections below the marker, original numbering; open with `Grep '^### <n>'` → `Read` from that line to the next heading. The "Read when" column is the trigger: no trigger, no read.
 
 | Section (cold) | Answers | Read when |
 |---|---|---|
-| §0.2 Anchor map | which Cypress/Playwright rule each anchor ports, and which were left out | comparing with the sibling suites; a rule seems missing |
+| §0.4 Anchor map | which Cypress/Playwright rule each anchor ports, and which were left out | comparing with the sibling suites; a rule seems missing |
 | §1.2.1 Diagnostic techniques | how to measure before assuming (trace, probes, throwaway features) | opening any investigation; `[F-FAIL]` |
 | §1.7 `[R-TOOLS]` | failure trace, inspector, snapshots and run commands | before picking a selector on a new screen; reading any failure |
 | §1.8 `[R-REPO]` | Java/Maven setup, GitHub publishing, CI layout, machine pitfalls | first run on a machine; a push or CI change; a build fails before any test |
@@ -25,6 +25,7 @@
 | §7 `[R-README]` | public README standard: title, badges, section order, author, license | before editing `README.md`; a test count, tool version or CI change |
 | `PROJECT_CONTEXT.md` §6+ | business rules, contracts, inventory | see that file's map |
 | `ROADMAP.md` §5 | full body of each backlog item | picking an item from table §2 (`Grep "#### <ID>"`) |
+| §6.2–§6.3 `[R-SKILL]` | project specifics of `update-context` and `pre-commit` | when that skill runs (it opens its own subsection with `Grep '^### 6.2'` / `'^### 6.3'`) |
 | `LOGS.md` (Grep by issue/PR/id) | what was validated, how, and what was removed on purpose | operator cites an issue/PR; `[F-CREATE]` step 1; a validated scenario breaks |
 
 ---
@@ -38,21 +39,11 @@ Operating discipline checklist, not testing technique (that is §1–§5). Valid
 | First action of every session `[R-START]` | **Every session starts by invoking the `init-project-context` skill**, before reading an issue, investigating or editing, even when the operator opens with a direct request. A session that started without it (direct request, resume, compacted context) invokes it in its 1st turn, before acting. |
 | Any mention of a skill (`update-context`, `pre-commit`, `init-project-context`) `[R-SKILL-MANUAL]` | **Never suggest, offer or invoke a skill on your own** — not at the end of a turn, not as "next steps", not as "after your ok I run it": the operator runs skills manually. "validated"/"ok" only authorizes removing `@wip` and syncing docs (`[R-WIP]`, `[R-SYNC]`). Only exception: `[R-START]`. |
 | Answering about an issue `[R-ISSUE]` | First line `Issue <repo>#<n> —`, with the number **the operator stated in the chat**, never inferred from pasted text. No number stated → ask (`[R-ASK]`) before doing anything. |
-| Starting or validating a new story/issue `[R-WIP]` | First step of the turn: `grep -rn "@wip" src/test/resources/features/` on **this session's** files. A `@wip` the operator already validated → remove it now, before adding new ones; never wait for the operator to notice. `@wip` is this suite's `.only`: new scenarios carry it until validated, and the default run excludes it. |
-| Own `@wip` without "validated" `[R-LOCK]` | Locks the session: do not write, change or run another scenario, even for a new issue. New issue → 1st action: `[R-ASK]` with each pending item ("validated" / "still pending"). Never assume validation. |
-| Before writing or mocking a new/changed scenario `[R-REAL]` | **Measure on the real target first** (SauceDemo / JSONPlaceholder, with the failure trace and inspector, §1.7, or `curl` for the API) and only then decide what to assert. Expected values, messages and schemas are **born from the measurement**, never from an assumption or the issue text. |
-| An issue or request lists tests to write `[R-TRIAGE]` | No scenario is written before the `[F-TRIAGE]` triage (§2.6) is approved through `[R-ASK]`. |
 | Reading an issue or PR (link or number) `[R-READ]` | Read the body **and every comment** (`gh issue view <n> --json body,comments`, same for `gh pr view`) and the linked PRs: decisions and measurements live in the comments and change the contract. |
-| A throwaway diagnostic is needed `[R-SCRATCH]` | Write it as `src/test/resources/features/zz-<topic>.feature` (+ `steps/Zz<Topic>Steps.java`) tagged `@zz`, or a script in the session scratch folder, **outside the canonical suite**; delete it in the same turn; a `zz-*` file is never committed. |
 | Needing an operator decision (choice, plan approval, data only they have) `[R-ASK]` | **Always use the question tool (`AskUserQuestion`), never a loose question in the reply text.** 1–4 questions per call, every decision of the turn in the same call; 2–4 options each, recommended first with "(Recommended)"; `multiSelect` when choices do not exclude each other. Covers `[R-PLAN]`, the `[R-DIAG]` check-in, a missing issue number and any "may I proceed?". The tool's answer is the decision. |
 | Before coding | `[R-EVID]`: real trace/DOM/error first, never guess a selector or command; `[R-CRIT]`: assess the operator's technical suggestion before implementing it blindly. |
-| Creating/changing a scenario | `[R-NAME]` ("Should …"), `[R-POM]`, `[R-BDD]`, `[R-WIP]` mandatory on every new scenario, with the delivery footer (§1.3) — never remove the `@wip` without the operator's explicit "ok". |
-| A scenario needs a name, user or value `[R-POM]` | Use the shared modules (`config/Env.java`, `data/Users.java`, `Product.java`, `Factories.java`, `SecurityPayloads.java`), never a hard-coded string in a step body. |
-| A scenario would depend on specific data `[R-TIMELESS]` | **Block and rewrite**: no scenario is tied to a fixed record. Order: (1) **create** the data in the scenario (factories); (2) **discover** it at run time (catalog oracle, list endpoint); (3) prove the **relative rule**, never a boundary measured on one day; (4) no data available → skip with a reason, never red and never a fallback id. Fixed ids only for what never changes (`999_999` as "not found"). |
 | Writing any comment (code, `.agents/`, commit) `[R-LANG]` | **English**, without exception (operator decision, 2026-12-10). |
-| Citing a scenario in a reply, report or doc `[R-TEST-ID]` | Always with its feature: `<file> › <Feature> › <Scenario> [browser|api]`, e.g. `cart.feature › Shopping cart › Should keep the cart after a page reload [firefox]`. Never the title alone. |
 | Writing a commit message or PR description `[R-COMMIT]` | Conventional Commits in English. **Never** an AI attribution (`Co-Authored-By: Claude …`, "Generated with Claude Code"), even if a tool or template suggests it. |
-| Running tests `[R-RUN]` | Isolate: one feature or one scenario on one browser (§1.3). **Never the whole suite or the 3 browsers without the operator's explicit request for a regression.** Flakiness hunt = the isolated scenario in a loop (§1.2.1) with `-Dsession.label=<topic>`. |
 | Fixing a failure | `[R-DIAG]`: same presumed cause 2× in a row or 3 fix attempts on the same scenario → stop and `[R-ASK]`, never insist alone; `[R-CAUSE]`: separate a product bug from a test bug before "fixing". |
 | Closing the turn (any scenario created/changed) | `[R-WHO]` proactive: cite each scenario (`[R-TEST-ID]`) without being asked; `[R-SYNC]` in the same turn: `PROJECT_CONTEXT.md` (§1, §10) + `ROADMAP.md` (§1, §4) + `README.md`; delivery footer (§1.3). |
 | Checking the backlog, or any turn that touches a `ROADMAP.md` item `[R-BACKLOG]` | Keep `ROADMAP.md` true to reality in the same turn: (1) a **done** item leaves §2 and §5 and becomes ≤ 3 lines in `LOGS.md` §2; (2) an **outdated** item is rewritten in place; (3) only what was verified (`gh`, code, `LOGS.md`) is written; (4) table §2 and body §5 change together. |
@@ -64,6 +55,27 @@ Operating discipline checklist, not testing technique (that is §1–§5). Valid
 - New lesson = 1 line in the owning section (symptom → cause → rule), dated `YYYY-MM-DD`, with issue/PR. A superseded rule is rewritten in place; never stack "Update (date)".
 - **Short lines:** `node scripts/lint-agents.js` fails on an over-long line, a hot part above its ceiling or a missing marker.
 - Generic tool names (Grep, Read, Bash, `node`, `./mvnw`), never IDE-specific ones.
+- **Profiles (ACF 2.2.0):** §0 holds the rules of every turn; the `<!-- QA -->` blocks (§0.2, §3.3–§3.6) are for test suites, the `<!-- DEV -->` blocks (§0.3, §3.7) for code that ships. This project is QA.
+- **`LOGS.md`:** §1 = one dated line per event (validation, sign-off, closed request, fix or rule change outside the backlog); §2 = only delivered backlog items, ≤ 3 lines each; §3 = undated or pre-ACF history. Newest first; the lint checks dates, order, size and that a delivered item left the backlog table.
+
+<!-- QA -->
+### 0.2 QA profile — always check `[R-CHECK-QA]`
+| When | Check |
+|---|---|
+| Starting or validating a new story/issue `[R-WIP]` | First step of the turn: `grep -rn "@wip" src/test/resources/features/` on **this session's** files. A `@wip` the operator already validated → remove it now, before adding new ones; never wait for the operator to notice. `@wip` is this suite's `.only`: new scenarios carry it until validated, and the default run excludes it. |
+| Own `@wip` without "validated" `[R-LOCK]` | Locks the session: do not write, change or run another scenario, even for a new issue. New issue → 1st action: `[R-ASK]` with each pending item ("validated" / "still pending"). Never assume validation. |
+| Before writing or mocking a new/changed scenario `[R-REAL]` | **Measure on the real target first** (SauceDemo / JSONPlaceholder, with the failure trace and inspector, §1.7, or `curl` for the API) and only then decide what to assert. Expected values, messages and schemas are **born from the measurement**, never from an assumption or the issue text. |
+| An issue or request lists tests to write `[R-TRIAGE]` | No scenario is written before the `[F-TRIAGE]` triage (§2.6) is approved through `[R-ASK]`. |
+| A throwaway diagnostic is needed `[R-SCRATCH]` | Write it as `src/test/resources/features/zz-<topic>.feature` (+ `steps/Zz<Topic>Steps.java`) tagged `@zz`, or a script in the session scratch folder, **outside the canonical suite**; delete it in the same turn; a `zz-*` file is never committed. |
+| Creating/changing a scenario | `[R-NAME]` ("Should …"), `[R-POM]`, `[R-BDD]`, `[R-WIP]` mandatory on every new scenario, with the delivery footer (§1.3) — never remove the `@wip` without the operator's explicit "ok". |
+| A scenario needs a name, user or value `[R-POM]` | Use the shared modules (`config/Env.java`, `data/Users.java`, `Product.java`, `Factories.java`, `SecurityPayloads.java`), never a hard-coded string in a step body. |
+| A scenario would depend on specific data `[R-TIMELESS]` | **Block and rewrite**: no scenario is tied to a fixed record. Order: (1) **create** the data in the scenario (factories); (2) **discover** it at run time (catalog oracle, list endpoint); (3) prove the **relative rule**, never a boundary measured on one day; (4) no data available → skip with a reason, never red and never a fallback id. Fixed ids only for what never changes (`999_999` as "not found"). |
+| Citing a scenario in a reply, report or doc `[R-TEST-ID]` | Always with its feature: `<file> › <Feature> › <Scenario> [browser|api]`, e.g. `cart.feature › Shopping cart › Should keep the cart after a page reload [firefox]`. Never the title alone. |
+| Running tests `[R-RUN]` | Isolate: one feature or one scenario on one browser (§1.3). **Never the whole suite or the 3 browsers without the operator's explicit request for a regression.** Flakiness hunt = the isolated scenario in a loop (§1.2.1) with `-Dsession.label=<topic>`. |
+| Choosing a selector | `[R-SEL]` (§3.5): follow the selector hierarchy there; never a static wait |
+| Writing an assertion | `[R-AFP]` (§3.6): it must be able to fail; no main assertion only inside an `if` |
+| A test finds a product defect | `[R-CAUSE]`: report it with evidence (`[R-REPORT]`); never bend the test to the bug or skip it to go green |
+<!-- /QA -->
 
 ---
 
@@ -147,18 +159,7 @@ Mandatory: (1) category; (2) evidence (artifact path + the decisive field); (3) 
 1. No session registration (single operator). Report the `SESSION_LABEL` in use if the operator set one.
 2. Besides the hot part of the 3 files, read `PROJECT_CONTEXT.md` §10.0 (index, marked `[HOT]`).
 3. In the report: measured state (`git status`, `grep -rn "@wip\|@zz" src/test/resources/features/`), leftover `zz-*` files, `java -version`, P0/P1 titles from `ROADMAP.md` §2 only.
-
-### 6.2 `update-context`
-- Counts only in `PROJECT_CONTEXT.md` §1 and `ROADMAP.md` §1; inventory in §10.x; README test distribution table.
-- Validation → `LOGS.md` §1 (1 line). Delivery → `LOGS.md` §2 (≤ 3 lines).
-- Residue: `src/test/resources/features/zz-*.feature`, `steps/Zz*Steps.java`, `reports/snapshots/`, stray `*.log`.
-- Before closing: `./mvnw test -Punit` (compiles everything with `-Werror`); `node scripts/lint-agents.js`.
-
-### 6.3 `pre-commit`
-- Environment flags: `MOCKS=true` makes the API layer hermetic; confirm it is not set by accident (`[R-MOCK]`).
-- Branch/PR policy: direct commits to `main` allowed while the portfolio is single-maintainer; feature branches for multi-commit work.
-- Message: Conventional Commits, English, no AI attribution (`[R-COMMIT]`); single quotes inside the message.
-- Blocking checks: `node scripts/lint-agents.js` green; `./mvnw test -Punit` green; no `@wip`, no `@zz` and no `zz-*` file.
+- §6.2 and §6.3 live in the cold part: only their skill reads them.
 
 ---
 
@@ -166,7 +167,19 @@ Mandatory: (1) category; (2) evidence (artifact path + the decisive field); (3) 
 
 # On-demand sections (cold) — open via the map; original numbering preserved
 
-### 0.2 Anchor map to the sibling suites
+### 6.2 `update-context` (cold: read by the skill itself)
+- Counts only in `PROJECT_CONTEXT.md` §1 and `ROADMAP.md` §1; inventory in §10.x; README test distribution table.
+- Validation → `LOGS.md` §1 (1 line). Delivery → `LOGS.md` §2 (≤ 3 lines).
+- Residue: `src/test/resources/features/zz-*.feature`, `steps/Zz*Steps.java`, `reports/snapshots/`, stray `*.log`.
+- Before closing: `./mvnw test -Punit` (compiles everything with `-Werror`); `node scripts/lint-agents.js`.
+
+### 6.3 `pre-commit` (cold: read by the skill itself)
+- Environment flags: `MOCKS=true` makes the API layer hermetic; confirm it is not set by accident (`[R-MOCK]`).
+- Branch/PR policy: direct commits to `main` allowed while the portfolio is single-maintainer; feature branches for multi-commit work.
+- Message: Conventional Commits, English, no AI attribution (`[R-COMMIT]`); single quotes inside the message.
+- Blocking checks: `node scripts/lint-agents.js` green; `./mvnw test -Punit` green; no `@wip`, no `@zz` and no `zz-*` file.
+
+### 0.4 Anchor map to the sibling suites
 | Here | Playwright suite (`cypress-enterprise-suite`) | Note |
 |---|---|---|
 | `R-AGENTS`, `R-START`, `R-SKILL-MANUAL`, `R-ISSUE`, `R-REAL`, `R-RUN`, `R-DIAG`, `R-BACKLOG`, `R-COMMIT` | same names (`R-AGENTES`, `R-INICIO`, …) | `R-RUN` uses Maven profiles instead of Playwright projects |
