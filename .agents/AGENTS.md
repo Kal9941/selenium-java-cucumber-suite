@@ -1,6 +1,6 @@
 # AGENTS.md — Agent Operating Rules · selenium-java-cucumber-suite
 
-> **Updated:** 2026-12-14 · **ACF template:** v2.3.0, QA profile · **Stable anchors:** `[R-*]` = rule, `[F-*]` = flow — cite the anchor, never "item N". · **Always-check list:** §0 `[R-CHECK]`.
+> **Updated:** 2026-12-21 · **ACF template:** v2.3.0, QA profile · **Stable anchors:** `[R-*]` = rule, `[F-*]` = flow — cite the anchor, never "item N". · **Always-check list:** §0 `[R-CHECK]`.
 > **One home per fact:** rules and lessons → this file · system, contracts and inventory → `PROJECT_CONTEXT.md` · status and backlog → `ROADMAP.md` · what already happened → `LOGS.md`.
 > **How to read:** hot down to `<!-- end-hot -->` (the `init-project-context` skill reads only that); the rest is cold, opened on demand via the **Reading map** below. Section numbers are kept on both sides.
 > **Framework:** [Agents Context Framework](https://github.com/Kal9941/agents-context-framework). File names, the `<!-- end-hot -->` marker and skill names are ACF protocol tokens and stay verbatim. §0 is ported from `cypress-enterprise-suite` through `playwright-e2e-portfolio`; anchor map in §0.4 (cold).
@@ -107,7 +107,7 @@ Operating discipline checklist, not testing technique (that is §1–§5). Valid
 
 ### 1.3 Execution and delivery footer `[R-RUN]`
 - Java 21 is required; `./mvnw` (or `mvnw.cmd`) downloads Maven 3.10.3 on first use. No global Maven.
-- Operator shortcut: `./run` (bash) / `.\run` (PowerShell) — menu or `./run ui firefox cart`, `./run ui "<title>" --show`; it prints the Maven command. `./run all` / `all all` are regressions: same `[R-RUN]` limit. Change both scripts together.
+- Operator shortcut: `./run` (bash) / `.\run` (PowerShell) — menu or `./run ui firefox cart`, `./run ui "<title>" --show`, `--repeat N` (§1.2.1); it prints the Maven command. `./run all` / `all all` are regressions: same `[R-RUN]` limit. Change both scripts together.
 - One scenario: `./mvnw test -Pui -Dbrowser=chrome -Dcucumber.filter.name="^Should keep the cart"`. One feature: `-Dcucumber.features=src/test/resources/features/ui/cart.feature` (prints an expected Cucumber warning about discovery selectors).
 - By layer: `./mvnw test -Punit` (framework self-tests, no browser) · `-Papi` (`-Dmocks=true` / `./run api --mock`: no network, `[R-MOCK]` · fixture: `-Precord-mocks`) · `-Pui -Dbrowser=chrome|firefox|edge`. Watch the browser: add `-Dheadless=false`.
 - **Delivery footer** (every turn that created/changed a scenario): (1) file, line and `[R-TEST-ID]` of each scenario; (2) `grep` result for `@wip` in the touched features; (3) the command for the operator to watch it (`-Dheadless=false`); (4) commit-style summary; (5) issues validated in the session.
@@ -197,7 +197,9 @@ Mandatory: (1) category; (2) evidence (artifact path + the decisive field); (3) 
 ### 1.2.1 Measurement and diagnostic techniques `[R-DIAG]` (cold)
 - Read `reports/trace/last.json` → `locatorsInError[].samples[].hiddenReasons` and `page.bodyClass` before any hypothesis about a hidden/missing element. (2026-12-10)
 - Real failure messages for a new classifier rule: a throwaway `zz-*` feature that provokes the failure on the real target (`[R-SCRATCH]`); copy the message into `unit/FailureClassifierTest` and delete the feature. (2026-12-10)
-- Intermittent failure: no `--repeat-each` in Cucumber; loop the isolated scenario in the shell (`for i in $(seq 1 30); do ./mvnw -q test -Pui -Dcucumber.filter.name="…" -Dsession.label=<topic> || break; done`). Batch repetitions are backlog `ROADMAP.md` P1-03 (v3). (2026-12-10)
+- Intermittent failure: `./run ui <browser> "<title>" --repeat 30` (or `./mvnw test -Prepeat -Drepeat=30 -Dcucumber.filter.name="…"`): one JVM, one repetition at a time, login cache cleared per repetition, artifacts in `<label>-rNN`, reports in `target/cucumber/rNN/`, tally at the end. Needs a title or a feature. (2026-12-21, P1-03)
+- A name filter that matches nothing still counts scenarios as "found" on the JUnit Platform: judge a run by tests **started** (`RepeatPlan.verdict`). (2026-12-21)
+- `[R-SCRATCH]` cleanup includes `target/test-classes/`: deleted `zz-*` sources leave their compiled feature behind, and it runs on the next `@zz` selection. (2026-12-21)
 
 ### 1.7 Inspection and diagnostic tools `[R-TOOLS]`
 Use them when a new screen appears or an element must be identified without DevTools and without forcing artificial failures.
@@ -209,6 +211,8 @@ Use them when a new screen appears or an element must be identified without DevT
 | `reports/trace/last.json` (`diagnostics/FailureTrace.java`) | written on every UI failure: browser and version, page state (url, readyState, focus, body class, reduced motion), BiDi network/console/page errors and, **for each locator quoted in the error**, count, Selenium's verdicts and the DOM probe. One copy per scenario in `reports/trace/<SESSION_LABEL>/` |
 | `reports/failures/<SESSION_LABEL>/` | `last-failure.log/.json/.png`, `last-failure-dom.html`, `entries/`, and `failures.log/.json` consolidated at the end of the run |
 | Allure / Cucumber HTML | the same artifacts attached to the scenario (Allure: "Tear down" of the scenario); `target/cucumber/report.html` |
+| `reports/failures/<SESSION_LABEL>/last-failure.log` → `Last commands:` (`diagnostics/CommandLog.java`) | the last 50 WebDriver commands of a failed UI scenario (locator, duration, result; repeated polls collapsed `×N`, also cycles of up to 3 commands such as findElement + isDisplayed; passwords and text typed into a field whose type cannot be read `***`); also in `failure-diagnosis.json` (`commands`) and attached as `commands.log` |
+| `./run … --repeat N` / `-Prepeat` (`RepeatScenario`) | one scenario or feature N times in one JVM; tally `repeat N: passed … · failed … → rNN` |
 | `node scripts/lint-agents.js` | validate `.agents/` against the ACF hot/cold rules |
 - `inspector()` calls are diagnostic: never left in a committed step. (2026-12-10)
 - The DOM probe (`src/test/resources/diagnostics/dom-probe.js`) is the same logic as the Playwright suite's `domProbe.ts`: change both together. (2026-12-10)
@@ -289,6 +293,7 @@ Use them when a new screen appears or an element must be identified without DevT
 ### 4.2 Browsers and drivers
 - With BiDi (`webSocketUrl: true`), `driver.get` to an unreachable URL does **not** throw on Chrome 158: the page becomes the browser error page (`body.neterror`) and the BiDi network log has `net::ERR_…`. The trace refinement turns the next step's not-found into `NAVIGATION_NETWORK`. (2026-12-10)
 - BiDi `responseCompleted` can arrive after the DOM already shows the element: wait on the page condition first (e.g. `img.complete`), then read BiDi evidence inside `Eventually`. (2026-12-11)
+- `EventFiringDecorator` (measured 2026-12-21, P1-03, chrome/firefox/edge): the proxy keeps `JavascriptExecutor`, `TakesScreenshot`, `HasBiDi` (a `LogInspector` on it works), `Interactive` and `HasCapabilities`; BiDi capture keeps working on the raw driver; overhead +5.6 % (`cart.feature` on chrome, median of 5 alternating pairs, 8.34 → 8.80 s). The listener receives a different object for the same element than the find returned: key element maps by equality (browser id), never identity. Exceptions then name the ByteBuddy proxy in "Driver info". Diagnostics use `UiSession.rawDriver()` so they never enter the command log.
 - Covering an element with another one yields `ElementClickInterceptedException` naming the receiving element; opening the SauceDemo side menu does **not** cover the inventory buttons. (2026-12-10)
 
 ## 5. Reports, runner and diagnostics `[R-ERR]`
@@ -298,7 +303,7 @@ Use them when a new screen appears or an element must be identified without DevT
 - Classifier (`diagnostics/FailureClassifier.java`, 9 categories + UNCLASSIFIED): API_CONTRACT, API_STATUS, DRIVER_SESSION, STALE_ELEMENT, ELEMENT_NOT_ACTIONABLE, ELEMENT_NOT_FOUND, ASSERTION_MISMATCH, NAVIGATION_NETWORK, TIMEOUT. Input: class name + message of the whole cause chain.
 - **Trace refinement** (`FailureArtifacts.refineWithTrace`): an ELEMENT_NOT_FOUND becomes NAVIGATION_NETWORK when the page is the browser error page, or ELEMENT_NOT_ACTIONABLE when the element is in the DOM but not displayed, with the measured reasons in the title.
 - `FailureListener` (Cucumber plugin): cleans this session's namespace at run start, keeps each failed step's `Throwable` (the `Scenario` API does not expose it) and consolidates `failures.json` / `failures.log` at run end.
-- Artifacts (`@After` with order 20000, before the browser closes): `failure-diagnosis.json`, `failure-trace.json`, `dom-snapshot.html`, `screenshot.png`, attached to the scenario and written under `reports/failures/<SESSION_LABEL>/` and `reports/trace/<SESSION_LABEL>/`. API failures include the recorded HTTP exchanges.
+- Artifacts (`@After` with order 20000, before the browser closes): `failure-diagnosis.json`, `failure-trace.json`, `dom-snapshot.html`, `screenshot.png`, `commands.log` (UI, `CommandLog`), attached to the scenario and written under `reports/failures/<SESSION_LABEL>/` and `reports/trace/<SESSION_LABEL>/`. API failures include the recorded HTTP exchanges.
 - `last-failure.log` gets a sanity warning when the DOM snapshot is missing or < 5 KB (blank/error page, not the real screen).
 - Secrets (`SAUCE_PASSWORD`, password input values) are masked in every artifact (`diagnostics/Sanitize.java`).
 - The artifact's project label (`[chrome]`, `[api]`) comes from the scenario's `@ui` tag, never from whether a driver started: a browser that fails at startup is still a UI failure (CI run 48617899005 labeled 28 Edge failures `[api]`). (2026-12-10)
