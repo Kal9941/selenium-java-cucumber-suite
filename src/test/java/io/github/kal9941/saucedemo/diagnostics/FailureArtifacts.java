@@ -92,8 +92,12 @@ public final class FailureArtifacts {
         return diagnosis;
     }
 
-    /** UI side of a failure: the live driver and what the browser recorded. */
-    public record UiContext(WebDriver driver, BrowserEventRecorder recorder) {
+    /**
+     * UI side of a failure: the live driver, what the browser recorded and the scenario's command
+     * log. {@code driver} is the undecorated driver, so collecting diagnostics never adds lines to
+     * the command log.
+     */
+    public record UiContext(WebDriver driver, BrowserEventRecorder recorder, CommandLog commands) {
     }
 
     public static Map<String, Object> record(ScenarioRef scenario, Throwable error, UiContext ui, ExchangeRecorder api, Attacher attacher) {
@@ -128,6 +132,11 @@ public final class FailureArtifacts {
         record.put("artifacts", artifacts);
         if (api != null && !api.exchanges().isEmpty()) {
             record.put("httpExchanges", api.exchanges());
+        }
+        List<String> commands = ui == null || ui.commands() == null ? List.of() : ui.commands().lastLines();
+        if (!commands.isEmpty()) {
+            record.put("commands", commands);
+            attacher.attach(String.join("\n", commands).getBytes(StandardCharsets.UTF_8), "text/plain", "commands.log");
         }
 
         if (trace != null) {
@@ -177,6 +186,10 @@ public final class FailureArtifacts {
             log.append("URL:      ").append(record.get("pageUrl")).append('\n');
         }
         log.append("Action:   ").append(record.get("recommendedAction")).append('\n');
+        if (record.get("commands") instanceof List<?> commands && !commands.isEmpty()) {
+            log.append("Last commands:\n");
+            commands.forEach(line -> log.append("  ").append(line).append('\n'));
+        }
         artifacts.forEach((name, path) -> log.append(String.format("%-12s", name + ":")).append(path).append('\n'));
         if (record.get("httpExchanges") instanceof List<?> exchanges && !exchanges.isEmpty()) {
             Map<String, Object> last = (Map<String, Object>) exchanges.getLast();

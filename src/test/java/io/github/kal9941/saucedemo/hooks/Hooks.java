@@ -61,7 +61,7 @@ public class Hooks {
         }
         // From the tags, not from the driver: a browser that failed to start is still a UI scenario.
         String project = scenario.getSourceTagNames().contains("@ui") ? Env.BROWSER.label() : "api";
-        FailureArtifacts.UiContext uiContext = ui.isStarted() ? new FailureArtifacts.UiContext(ui.driver(), ui.recorder()) : null;
+        FailureArtifacts.UiContext uiContext = ui.isStarted() ? new FailureArtifacts.UiContext(ui.rawDriver(), ui.recorder(), ui.commands()) : null;
         FailureArtifacts.record(ScenarioRef.of(scenario, project), error, uiContext, api.recorder(), scenario::attach);
     }
 

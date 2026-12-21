@@ -4,6 +4,7 @@ import io.cucumber.java.Scenario;
 import io.github.kal9941.saucedemo.config.Env;
 import io.github.kal9941.saucedemo.data.Product;
 import io.github.kal9941.saucedemo.diagnostics.BrowserEventRecorder;
+import io.github.kal9941.saucedemo.diagnostics.CommandLog;
 import io.github.kal9941.saucedemo.diagnostics.Inspector;
 import io.github.kal9941.saucedemo.driver.DriverFactory;
 import io.github.kal9941.saucedemo.pages.CartPage;
@@ -16,6 +17,7 @@ import io.github.kal9941.saucedemo.pages.LoginPage;
 import java.util.ArrayList;
 import java.util.List;
 import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.support.events.EventFiringDecorator;
 
 /**
  * Browser state of one scenario. PicoContainer creates one instance per scenario and injects it
@@ -25,15 +27,21 @@ import org.openqa.selenium.WebDriver;
  */
 public class UiSession {
 
+    private WebDriver raw;
     private WebDriver driver;
+    private CommandLog commands;
     private BrowserEventRecorder recorder;
     private Scenario scenario;
     private final List<Product> cart = new ArrayList<>();
 
     public void start(Scenario scenario) {
         this.scenario = scenario;
-        this.driver = DriverFactory.create(Env.BROWSER, Env.HEADLESS);
-        this.recorder = BrowserEventRecorder.start(driver);
+        this.raw = DriverFactory.create(Env.BROWSER, Env.HEADLESS);
+        this.recorder = BrowserEventRecorder.start(raw);
+        // Every command the scenario sends goes through the decorator into its own command log;
+        // diagnostics use the raw driver so they never show up in it (P1-03).
+        this.commands = new CommandLog();
+        this.driver = new EventFiringDecorator<>(WebDriver.class, commands).decorate(raw);
     }
 
     public boolean isStarted() {
@@ -47,6 +55,17 @@ public class UiSession {
         return driver;
     }
 
+    /** The undecorated driver, for diagnostics only: its commands are not logged. */
+    public WebDriver rawDriver() {
+        driver();
+        return raw;
+    }
+
+    /** Every WebDriver command this scenario sent, shown when it fails. */
+    public CommandLog commands() {
+        return commands;
+    }
+
     public BrowserEventRecorder recorder() {
         return recorder;
     }
@@ -55,8 +74,9 @@ public class UiSession {
         if (recorder != null) {
             recorder.close();
         }
-        if (driver != null) {
-            driver.quit();
+        if (raw != null) {
+            raw.quit();
+            raw = null;
             driver = null;
         }
     }
