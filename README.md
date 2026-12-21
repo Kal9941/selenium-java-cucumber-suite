@@ -7,7 +7,7 @@
 ![REST Assured](https://img.shields.io/badge/API-REST%20Assured%207-1E8CBE?style=for-the-badge)
 [![AI Governance](https://img.shields.io/badge/AI%20Governance-ACF-blueviolet?style=for-the-badge)](#-ai-agent-governance-agents)
 
-> **87 tests · 171 executions** on Chrome, Firefox and Edge · [SauceDemo](https://www.saucedemo.com) (web) and [JSONPlaceholder](https://jsonplaceholder.typicode.com) (REST API) · the Selenium 4 + Java 21 + Cucumber counterpart of [qa-cypress-portfolio](https://github.com/Kal9941/qa-cypress-portfolio) and [playwright-e2e-portfolio](https://github.com/Kal9941/playwright-e2e-portfolio), with the same scenario titles so the three tools can be compared side by side.
+> **109 tests · 193 executions** on Chrome, Firefox and Edge · [SauceDemo](https://www.saucedemo.com) (web) and [JSONPlaceholder](https://jsonplaceholder.typicode.com) (REST API) · the Selenium 4 + Java 21 + Cucumber counterpart of [qa-cypress-portfolio](https://github.com/Kal9941/qa-cypress-portfolio) and [playwright-e2e-portfolio](https://github.com/Kal9941/playwright-e2e-portfolio), with the same scenario titles so the three tools can be compared side by side.
 
 ---
 
@@ -15,12 +15,12 @@
 
 | Capability | Implementation | Result |
 | :--- | :--- | :--- |
-| **Cross-browser coverage** | 42 UI scenarios × Chrome, Firefox, Edge + 7 API + 38 unit tests | **171 executions** per run |
+| **Cross-browser coverage** | 42 UI scenarios × Chrome, Firefox, Edge + 7 API + 60 unit tests | **193 executions** per run |
 | **Business-readable specs** | Cucumber Gherkin with catalog-backed parameter types (`{product}`) | A typo in a product name fails at the step, not as a missing element |
 | **Isolation + speed** | One fresh browser per scenario, 3 in parallel; login done once and the session cookie reused | No state shared between scenarios, no repeated login in cart/checkout |
 | **Contract stability** | **JSON Schema draft-07** with `additionalProperties: false` at every level | An extra, missing or retyped field fails with the full list of violations |
-| **Mean Time to Diagnose** | 9-category **failure classifier** + **failure trace** probing every locator quoted in the error, plus BiDi network/console capture | A red scenario arrives with category, cause and next action |
-| **Self-tested tooling** | 38 unit tests pin the classifier, locator parsing, trace refinement, contracts and the API mock against real Selenium and API behavior | Diagnostics checked without a browser on every CI run |
+| **Mean Time to Diagnose** | 9-category **failure classifier** + **failure trace** probing every locator quoted in the error, BiDi network/console capture, and the last 50 WebDriver commands (`EventFiringDecorator`) | A red scenario arrives with category, cause, next action and the commands that led to it |
+| **Self-tested tooling** | 60 unit tests pin the classifier, locator parsing, trace refinement, contracts, the API mock, the command log and the repetition harness against real Selenium and API behavior | Diagnostics checked without a browser on every CI run |
 | **Independent oracles** | Expected prices, tax and totals computed from the catalog with `BigDecimal` | Checkout math is verified, not copied from the screen |
 | **AI agent governance** | [Agents Context Framework](https://github.com/Kal9941/agents-context-framework) hot/cold memory in `.agents/` | Startup context 44% smaller than the full memory ([measured](https://github.com/Kal9941/agents-context-framework#-measured-on-the-production-projects)) |
 
@@ -31,6 +31,8 @@
 * **[hooks/Hooks.java](src/test/java/io/github/kal9941/saucedemo/hooks/Hooks.java):** scenario lifecycle — fresh browser per `@ui` scenario, session reuse for `@authenticated`, failure artifacts recorded before the browser closes.
 * **[diagnostics/FailureTrace.java](src/test/java/io/github/kal9941/saucedemo/diagnostics/FailureTrace.java) + [dom-probe.js](src/test/resources/diagnostics/dom-probe.js):** on failure, re-locates each locator quoted in the error and reports whether it exists, Selenium's displayed/enabled verdicts, **why it is hidden**, what covers it and which ancestor clips it, plus page state and BiDi events.
 * **[diagnostics/FailureClassifier.java](src/test/java/io/github/kal9941/saucedemo/diagnostics/FailureClassifier.java) + [FailureArtifacts.java](src/test/java/io/github/kal9941/saucedemo/diagnostics/FailureArtifacts.java):** classifies into 9 root causes, refines "not found" into "hidden" or "page never loaded" using the trace, masks secrets and writes per-session artifacts.
+* **[diagnostics/CommandLog.java](src/test/java/io/github/kal9941/saucedemo/diagnostics/CommandLog.java):** a `WebDriverListener` attached through Selenium's `EventFiringDecorator` — every command of the scenario with its locator, duration and result; waits that poll (one command or a cycle such as findElement + isDisplayed) collapse into one line, passwords are masked, and the last 50 commands land in the failure artifacts.
+* **[RepeatScenario.java](src/test/java/io/github/kal9941/saucedemo/RepeatScenario.java):** repetition harness (`-Prepeat`, `./run … --repeat N`) — one scenario N times in one JVM, one at a time, each repetition with its own artifacts and report, then a pass/fail tally.
 * **[driver/AuthSession.java](src/test/java/io/github/kal9941/saucedemo/driver/AuthSession.java):** Selenium's counterpart of Playwright's `storageState` — log in once, reuse the cookie, renew before it expires.
 * **[api/mocks/MockUsersFilter.java](src/test/java/io/github/kal9941/saucedemo/api/mocks/MockUsersFilter.java) + [mocks/users.json](src/test/resources/mocks/users.json):** hermetic API mode (`-Dmocks=true`) — a REST Assured filter that reproduces the measured behavior of the real API from a recorded fixture, never touching the network; unknown routes fail loudly.
 * **[api/Contracts.java](src/test/java/io/github/kal9941/saucedemo/api/Contracts.java) + [schemas/](src/test/resources/schemas):** strict runtime contracts, every violation listed.
@@ -45,8 +47,10 @@
 graph TD
     subgraph "Execution"
         MVN[./mvnw -Punit / -Papi / -Pui] --> SUITE[RunCucumberTest · JUnit Platform Suite]
+        REP[./mvnw -Prepeat] --> RS[RepeatScenario · N launcher runs, one at a time] --> CUC
         SUITE --> CUC[Cucumber engine · 3 scenarios in parallel]
         CUC --> HOOKS[Hooks: browser per scenario · session reuse]
+        HOOKS --> DEC[EventFiringDecorator · CommandLog]
     end
 
     subgraph "Test layer"
@@ -62,6 +66,7 @@ graph TD
         LIS[FailureListener plugin] -->|error per scenario| ART[FailureArtifacts]
         HOOKS -->|@After, browser still open| ART
         ART --> TRACE[FailureTrace · DOM probe · BiDi events]
+        DEC -->|last 50 commands| ART
         ART --> CLS[FailureClassifier · refineWithTrace]
         ART --> OUT[reports/failures · reports/trace · Allure · Cucumber HTML]
     end
@@ -79,8 +84,8 @@ graph TD
 | `features/ui/checkout.feature` | full purchase, item total + 8% tax + grand total oracle, 3 required fields | 5 |
 | `features/ui/special-users.feature` | problem, error, performance glitch and visual users: deliberate glitches proven with BiDi evidence and geometry | 14 |
 | `features/api/users.feature` | GET list/one/404, POST, PUT, PATCH, DELETE with strict contracts | 7 |
-| `unit/*Test.java` | classifier (14), locator parsing (4), trace refinement (4), contracts (4), API mock (10), env (2) — no browser | 38 |
-| **Total** | **42 UI × 3 browsers + 7 API + 38 unit** | **87** |
+| `unit/*Test.java` | classifier (14), locator parsing (4), trace refinement (4), contracts (4), API mock (10), env (2), command log (12), failure log (2), repetition harness (8) — no browser | 60 |
+| **Total** | **42 UI × 3 browsers + 7 API + 60 unit** | **109** |
 
 ### 🐞 App behavior handled by this suite
 
@@ -97,11 +102,11 @@ Every failed scenario produces, per `SESSION_LABEL` (so parallel terminals never
 
 | Artifact | Content |
 | :--- | :--- |
-| `reports/failures/<label>/last-failure.log` | category, title, recommended action, artifact paths and the error |
+| `reports/failures/<label>/last-failure.log` | category, title, recommended action, the last 50 WebDriver commands (`Last commands:`), artifact paths and the error |
 | `reports/trace/last.json` | browser/version, page state, BiDi network/console/page errors, and a DOM probe of **each locator quoted in the error** (`hiddenReasons`, `coveredBy`, `clippedBy`) |
 | `last-failure-dom.html` · `last-failure.png` | sanitized DOM and screenshot at the moment of failure |
 | `failures.log` / `failures.json` | the whole run consolidated, with a per-category summary |
-| Allure / Cucumber HTML | the same artifacts attached to the scenario |
+| Allure / Cucumber HTML | the same artifacts attached to the scenario, plus `commands.log` |
 
 Categories: `API_CONTRACT`, `API_STATUS`, `DRIVER_SESSION`, `STALE_ELEMENT`, `ELEMENT_NOT_ACTIONABLE`, `ELEMENT_NOT_FOUND`, `ASSERTION_MISMATCH`, `NAVIGATION_NETWORK`, `TIMEOUT`.
 
@@ -127,6 +132,7 @@ With no arguments it opens a menu: layer → browser → all / one feature / one
 | `./run ui firefox` · `./run ui all` | UI on one browser · on Chrome, Firefox and Edge in sequence |
 | `./run ui edge cart` | one feature (`login`, `inventory`, `cart`, `checkout`, `users`) |
 | `./run ui "Should keep the cart" --show` | one scenario by the start of its title, browser visible; an unknown title is refused instead of running 0 scenarios |
+| `./run ui chrome "Should keep the cart" --repeat 30` | one scenario (or feature) 30 times in one JVM, one at a time: per-repetition artifacts (`<label>-rNN`) and reports (`target/cucumber/rNN/`), then `repeat 30: passed … · failed …` |
 | `./run all` · `./run all all` | unit + API + UI on Chrome · full regression on the 3 browsers |
 | `--label <name>` · `--report` · `-- <maven args>` | `SESSION_LABEL` for the artifacts · open the HTML report · pass anything to Maven |
 
@@ -141,6 +147,7 @@ PowerShell blocks the script? `powershell -ExecutionPolicy Bypass -File .\run.ps
 | `./mvnw test -Precord-mocks` | re-record `src/test/resources/mocks/users.json` from the real API (contract checked first) |
 | `./mvnw test -Pui -Dbrowser=firefox` | UI scenarios on `chrome`, `firefox` or `edge` |
 | `./mvnw test -Pui -Dcucumber.filter.name="^Should keep the cart"` | one scenario by title |
+| `./mvnw test -Prepeat -Drepeat=30 -Dcucumber.filter.name="^Should keep the cart"` | repetition harness (needs a title or `-Dcucumber.features`) |
 | `./mvnw test -Pui -Dheadless=false` | watch the browser |
 | `./mvnw test -Pui -Dsession.label=my-topic` | namespace the failure artifacts |
 
