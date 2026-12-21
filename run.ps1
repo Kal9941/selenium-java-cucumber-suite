@@ -7,6 +7,7 @@
 #   .\run ui chrome "Should keep the cart"   one scenario by (the start of) its title
 #   options: --show (watch the browser)  --label <name> (SESSION_LABEL)  --report (open the HTML report)
 #   .\run api --mock                         API layer on the in-memory mock, no network (api layer only)
+#   .\run ui chrome "Should keep the cart" --repeat 30   one scenario or feature N times, one at a time
 #   anything after -- goes straight to Maven: .\run ui -- -X
 # Script blocked by the execution policy? powershell -ExecutionPolicy Bypass -File .\run.ps1 ...
 $ErrorActionPreference = 'Stop'
@@ -18,7 +19,7 @@ $Browsers = @('chrome', 'firefox', 'edge')
 function Stop-Run([string]$Message) { Write-Host "error: $Message" -ForegroundColor Red; exit 2 }
 
 function Show-Usage {
-    Get-Content -LiteralPath $PSCommandPath -TotalCount 11 |
+    Get-Content -LiteralPath $PSCommandPath -TotalCount 12 |
         ForEach-Object { $_ -replace '^# ?', '' }
     exit 0
 }
@@ -61,7 +62,7 @@ function Select-Option([string]$Prompt, [string[]]$Options) {
 }
 
 # ---- arguments -------------------------------------------------------------------------------
-$layer = ''; $browser = ''; $feature = ''; $scenario = ''; $show = $false; $label = ''; $report = $false; $mock = $false
+$layer = ''; $browser = ''; $feature = ''; $scenario = ''; $show = $false; $label = ''; $report = $false; $mock = $false; $repeat = ''
 $extra = @()
 $cliArgs = @($args)
 for ($i = 0; $i -lt $cliArgs.Count; $i++) {
@@ -74,6 +75,10 @@ for ($i = 0; $i -lt $cliArgs.Count; $i++) {
         '^--label$' {
             if ($i + 1 -ge $cliArgs.Count) { Stop-Run '--label needs a value' }
             $i++; $label = [string]$cliArgs[$i]; continue
+        }
+        '^--repeat$' {
+            if ($i + 1 -ge $cliArgs.Count) { Stop-Run '--repeat needs a number' }
+            $i++; $repeat = [string]$cliArgs[$i]; continue
         }
         '^--$' { $extra = @($cliArgs | Select-Object -Skip ($i + 1)); $i = $cliArgs.Count; continue }
         '^all$' { if ($layer) { $browser = 'all' } else { $layer = 'all' }; continue } # 2nd "all" = the 3 browsers
@@ -131,6 +136,12 @@ if (-not $layer) {
 # ---- build the Maven runs --------------------------------------------------------------------
 if (-not $layer) { Stop-Run 'nothing to run' }
 if ($mock -and $layer -ne 'api') { Stop-Run '--mock applies to the API layer: .\run api --mock' }
+if ($repeat) {
+    if ($repeat -notmatch '^[1-9][0-9]*$') { Stop-Run "--repeat needs a positive number, got '$repeat'" }
+    if ($layer -ne 'ui' -and $layer -ne 'api') { Stop-Run '--repeat applies to one ui or api scenario: .\run ui chrome "<title>" --repeat 30' }
+    if (-not ($feature -or $scenario)) { Stop-Run '--repeat needs a scenario title or a feature (never the whole suite)' }
+    if ($browser -eq 'all') { Stop-Run '--repeat runs on one browser: pick chrome, firefox or edge' }
+}
 if ($layer -eq 'unit' -and ($feature -or $scenario -or $browser)) { Write-Host 'note: unit tests ignore browser/feature/scenario' }
 if ($layer -eq 'all' -and ($feature -or $scenario)) { Stop-Run 'a feature or scenario needs its layer: .\run ui|api <feature|title>' }
 if ($feature) {
@@ -189,6 +200,11 @@ foreach ($step in $steps) {
     $mvnArgs = if ($step.Profile -eq 'unit') { @('-B', '-ntp', '-Punit') } else { $common + "-P$($step.Profile)" }
     if ($step.Browser) { $mvnArgs += "-Dbrowser=$($step.Browser)" }
     if ($step.Profile -eq 'api' -and $mock) { $mvnArgs += '-Dmocks=true', '-Dapi.url=http://127.0.0.1:9' }
+    if ($repeat) {
+        # Same selection, run by the repetition harness (RepeatScenario) instead of the suite.
+        if ($step.Profile -eq 'api') { $mvnArgs += '-Dcucumber.filter.tags=@api and not @wip' }
+        $mvnArgs = @($mvnArgs | ForEach-Object { if ($_ -eq "-P$($step.Profile)") { '-Prepeat' } else { $_ } }) + "-Drepeat=$repeat"
+    }
     $mvnArgs += $extra
     $stepLabel = $label
     if ($label -and $runBrowsers.Count -gt 1 -and $step.Browser) { $stepLabel = "$label-$($step.Browser)" }
@@ -209,6 +225,8 @@ Write-Host ''
 Write-Host "-------- summary ($([int]((Get-Date) - $started).TotalSeconds)s)"
 $results | ForEach-Object { Write-Host "  $_" -ForegroundColor $(if ($_ -match 'FAILED') { 'Red' } else { 'Green' }) }
 if ($failed) { Write-Host "  failure details: reports/failures/$(if ($label) { $label } else { '<SESSION_LABEL>' })*/last-failure.log" }
-if ($layer -ne 'unit') { Write-Host '  report: target/cucumber/report.html' }
-if ($report -and (Test-Path -LiteralPath 'target/cucumber/report.html')) { Invoke-Item 'target/cucumber/report.html' }
+$html = if ($repeat) { 'target/cucumber/r{0:d2}/report.html' -f [int]$repeat } else { 'target/cucumber/report.html' } # last repetition
+if ($repeat) { Write-Host ('  reports: target/cucumber/r01 .. r{0:d2}/report.html' -f [int]$repeat) }
+elseif ($layer -ne 'unit') { Write-Host '  report: target/cucumber/report.html' }
+if ($report -and (Test-Path -LiteralPath $html)) { Invoke-Item $html }
 exit $(if ($failed) { 1 } else { 0 })

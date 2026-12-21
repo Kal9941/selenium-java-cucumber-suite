@@ -219,6 +219,15 @@
         <cucumber.filter.tags>@ui and not @wip</cucumber.filter.tags>
       </properties>
     </profile>
+    <!-- Repetition harness: one scenario or feature, repeated N times in one JVM, one at a time
+         (needs a scenario name or a feature filter). The run scripts map their repeat option here. -->
+    <profile>
+      <id>repeat</id>
+      <properties>
+        <test>RepeatScenario</test>
+        <cucumber.filter.tags>@ui and not @wip</cucumber.filter.tags>
+      </properties>
+    </profile>
     <!-- Refreshes the mock-mode fixture from the real API (contract checked before writing). -->
     <profile>
       <id>record-mocks</id>
