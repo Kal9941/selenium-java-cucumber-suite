@@ -20,6 +20,7 @@
 | P1-07 | v3 · Selenium capabilities feature | selenium.dev test pages: Shadow DOM, iframes, drag and drop, upload/download, virtual authenticator | §5 P1-07 |
 | P1-08 | v3 · Accessibility and visual checks | axe-core for Selenium + screenshot baselines (was P2-02) | §5 P1-08 |
 | P1-09 | v3 · Published Allure report | Allure HTML with history on GitHub Pages, linked from README (was P2-04) | §5 P1-09 |
+| P2-06 | P1-03 follow-ups | stale `rNN` outputs, `--report` target, a vacuous test, `Actions` lines, `run.ps1 api --repeat` | §5 P2-06 |
 
 ---
 
@@ -78,3 +79,11 @@
 - Generate the Allure HTML from `target/allure-results` in CI and publish it with history on GitHub Pages; link it from the README (was P2-04). Last item: it shows the command logs, PDFs and screenshots of P1-03..P1-08.
 
 ### 🟢 P2 — Continuous improvement
+
+#### P2-06 · P1-03 follow-ups
+- Minor findings of the PR #4 final review (2026-12-21), deferred on purpose:
+  - a longer earlier run leaves stale `target/cucumber/rNN` and `reports/failures/<label>-rNN`: clear `r*` before repetition 1;
+  - `--report` with `--repeat` opens the last repetition: open the first failed `rNN`;
+  - `RepeatPlanTest.shouldForgetTheCachedLogin` passes without a cached login: rename it or seed the cache;
+  - `Actions.perform` lines render `Sequence@hash` and never collapse: render collections as `[n actions]`;
+  - `.\run.ps1 api … --repeat` not run live yet.

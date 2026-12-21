@@ -226,6 +226,8 @@ Use them when a new screen appears or an element must be identified without DevT
 - CI run 48617899005: the wrapper's Maven download failed once (`wget: Failed to fetch … apache-maven-3.10.3-bin.zip`, 3 jobs downloading at once) → every job warms up `./mvnw -v` with 3 tries first. It still failed once on run 48714146081 (chrome job, no test ran) → `gh run rerun <id> --failed`, not a code change. (2026-12-10, 2026-12-11)
 - Same run: Edge on Ubuntu 24.04 exited at startup in all 28 scenarios (`SessionNotCreatedException … Chrome instance exited`) → the UI job relaxes `kernel.apparmor_restrict_unprivileged_userns` (keeps the browser sandbox; no `--no-sandbox` in code). (2026-12-10)
 - The workflow triggers only on push/PR to `main`: a PR stacked on another branch, or a base change after the push, runs no CI → `gh workflow run selenium.yml --ref <branch>`; the checks attach to the commit and show on the PR. (2026-12-11, PR #2)
+- `-DargLine=…` on the Maven command line is ignored: the pom sets `<argLine>` explicitly. A per-run value for the forked JVM goes as a `-D` user property (Surefire forwards it) or an environment variable. An XML comment in `pom.xml` cannot contain `--` (the POM stops parsing). (2026-12-21, P1-03)
+- `run.ps1` stays ASCII-only: it has no BOM and Windows PowerShell 5.1 reads it as ANSI. (2026-12-21, P1-03)
 - PRs merge with `gh pr merge <n> --rebase` (linear `main`, no merge commits). Rebase merge rewrites SHAs: a stacked branch moves with `git rebase --onto origin/main <old-base>` + `--force-with-lease` + `gh pr edit <n> --base main`; deleting merged local branches needs `git branch -D`. (2026-12-11, PRs #1/#2)
 
 ### 2.3 Failure signatures (Grep the log/error)
@@ -292,6 +294,7 @@ Use them when a new screen appears or an element must be identified without DevT
 
 ### 4.2 Browsers and drivers
 - With BiDi (`webSocketUrl: true`), `driver.get` to an unreachable URL does **not** throw on Chrome 158: the page becomes the browser error page (`body.neterror`) and the BiDi network log has `net::ERR_…`. The trace refinement turns the next step's not-found into `NAVIGATION_NETWORK`. (2026-12-10)
+- `HasBiDi.getBiDi()` / `maybeGetBiDi()` are deprecated for removal in Selenium 4.54, so `-Werror` fails the build: use the BiDi module classes (`LogInspector`, `Network`) on the driver. (2026-12-21, P1-03)
 - BiDi `responseCompleted` can arrive after the DOM already shows the element: wait on the page condition first (e.g. `img.complete`), then read BiDi evidence inside `Eventually`. (2026-12-11)
 - `EventFiringDecorator` (measured 2026-12-21, P1-03, chrome/firefox/edge): the proxy keeps `JavascriptExecutor`, `TakesScreenshot`, `HasBiDi` (a `LogInspector` on it works), `Interactive` and `HasCapabilities`; BiDi capture keeps working on the raw driver; overhead +5.6 % (`cart.feature` on chrome, median of 5 alternating pairs, 8.34 → 8.80 s). The listener receives a different object for the same element than the find returned: key element maps by equality (browser id), never identity. Exceptions then name the ByteBuddy proxy in "Driver info". Diagnostics use `UiSession.rawDriver()` so they never enter the command log.
 - Covering an element with another one yields `ElementClickInterceptedException` naming the receiving element; opening the SauceDemo side menu does **not** cover the inventory buttons. (2026-12-10)
