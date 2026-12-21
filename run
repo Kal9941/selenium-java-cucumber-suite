@@ -8,6 +8,7 @@
 #   ./run ui chrome "Should keep the cart"  one scenario by (the start of) its title
 #   options: --show (watch the browser)  --label <name> (SESSION_LABEL)  --report (open the HTML report)
 #   ./run api --mock                        API layer on the in-memory mock, no network (api layer only)
+#   ./run ui chrome "Should keep the cart" --repeat 30   one scenario or feature N times, one at a time
 #   anything after -- goes straight to Maven: ./run ui -- -X
 set -uo pipefail
 cd "$(dirname "$0")"
@@ -16,7 +17,7 @@ FEATURES_DIR=src/test/resources/features
 BROWSERS=(chrome firefox edge)
 
 die() { echo "error: $*" >&2; exit 2; }
-usage() { sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//'; exit "${1:-0}"; }
+usage() { sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'; exit "${1:-0}"; }
 
 feature_path() { # name -> path of the .feature file, empty if unknown
   local f
@@ -53,7 +54,7 @@ pick() { # pick <prompt> <options...> -> echoes the chosen option
 }
 
 # ---- arguments -------------------------------------------------------------------------------
-layer="" browser="" feature="" scenario="" show=false label="" report=false mock=false extra=()
+layer="" browser="" feature="" scenario="" show=false label="" report=false mock=false repeat="" extra=()
 while [ $# -gt 0 ]; do
   case "$1" in
     -h|--help) usage ;;
@@ -61,6 +62,7 @@ while [ $# -gt 0 ]; do
     --report) report=true ;;
     --mock) mock=true ;;
     --label) [ $# -ge 2 ] || die "--label needs a value"; label=$2; shift ;;
+    --repeat) [ $# -ge 2 ] || die "--repeat needs a number"; repeat=$2; shift ;;
     --) shift; extra=("$@"); break ;;
     all) if [ -z "$layer" ]; then layer=all; else browser=all; fi ;; # 2nd "all" = the 3 browsers
     unit|api|ui) [ -z "$layer" ] || die "two layers given: $layer and $1"; layer=$1 ;;
@@ -113,6 +115,12 @@ fi
 # ---- build the Maven runs --------------------------------------------------------------------
 [ -n "$layer" ] || die "nothing to run"
 $mock && [ "$layer" != "api" ] && die "--mock applies to the API layer: ./run api --mock"
+if [ -n "$repeat" ]; then
+  [[ "$repeat" =~ ^[1-9][0-9]*$ ]] || die "--repeat needs a positive number, got '$repeat'"
+  [ "$layer" = "ui" ] || [ "$layer" = "api" ] || die "--repeat applies to one ui or api scenario: ./run ui chrome \"<title>\" --repeat 30"
+  [ -n "$feature$scenario" ] || die "--repeat needs a scenario title or a feature (never the whole suite)"
+  [ "$browser" = "all" ] && die "--repeat runs on one browser: pick chrome, firefox or edge"
+fi
 [ "$layer" = "unit" ] && { [ -n "$feature$scenario$browser" ] && echo "note: unit tests ignore browser/feature/scenario"; }
 [ "$layer" = "all" ] && [ -n "$feature$scenario" ] && die "a feature or scenario needs its layer: ./run ui|api <feature|title>"
 if [ -n "$feature" ]; then
@@ -171,6 +179,11 @@ for step in "${steps[@]}"; do
   [ "$profile" = "unit" ] && args=(-B -ntp -Punit)
   [ -n "$b" ] && args+=("-Dbrowser=$b")
   [ "$profile" = "api" ] && $mock && args+=(-Dmocks=true -Dapi.url=http://127.0.0.1:9)
+  if [ -n "$repeat" ]; then
+    # Same selection, run by the repetition harness (RepeatScenario) instead of the suite.
+    [ "$profile" = "api" ] && args+=("-Dcucumber.filter.tags=@api and not @wip")
+    args=("${args[@]/#-P$profile/-Prepeat}" "-Drepeat=$repeat")
+  fi
   step_label=$label
   [ -n "$label" ] && [ ${#run_browsers[@]} -gt 1 ] && [ -n "$b" ] && step_label="$label-$b"
   echo
@@ -187,12 +200,15 @@ echo
 echo "──────── summary ($(( $(date +%s) - started ))s)"
 printf '  %s\n' "${results[@]}"
 [ $failed -eq 1 ] && echo "  failure details: reports/failures/${label:-<SESSION_LABEL>}*/last-failure.log"
-[ "$layer" != "unit" ] && echo "  report: target/cucumber/report.html"
-if $report && [ -f target/cucumber/report.html ]; then
+if [ -n "$repeat" ]; then echo "  reports: target/cucumber/r01 … r$(printf '%02d' "$repeat")/report.html"
+elif [ "$layer" != "unit" ]; then echo "  report: target/cucumber/report.html"; fi
+html=target/cucumber/report.html
+[ -n "$repeat" ] && html=target/cucumber/r$(printf "%02d" "$repeat")/report.html # the last repetition
+if $report && [ -f "$html" ]; then
   case "$(uname -s)" in
-    MINGW*|MSYS*|CYGWIN*) start "" target/cucumber/report.html ;;
-    Darwin) open target/cucumber/report.html ;;
-    *) xdg-open target/cucumber/report.html >/dev/null 2>&1 || true ;;
+    MINGW*|MSYS*|CYGWIN*) start "" "$html" ;;
+    Darwin) open "$html" ;;
+    *) xdg-open "$html" >/dev/null 2>&1 || true ;;
   esac
 fi
 exit $failed

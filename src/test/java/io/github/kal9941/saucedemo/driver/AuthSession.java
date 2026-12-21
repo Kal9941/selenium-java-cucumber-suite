@@ -28,6 +28,20 @@ public final class AuthSession {
     private AuthSession() {
     }
 
+    /**
+     * Forgets the cached login, so the next scenario logs in through the UI. Called by the
+     * repetition harness before each repetition: every repetition replays a fresh run.
+     */
+    public static synchronized void reset() {
+        cached = null;
+        capturedAt = Instant.EPOCH;
+    }
+
+    /** Whether a login cookie is cached (whatever its age). */
+    public static synchronized boolean hasCachedSession() {
+        return cached != null;
+    }
+
     /** Leaves {@code driver} logged in as the standard user, on the inventory page. */
     public static void establish(WebDriver driver) {
         Cookie session = sessionCookie(driver);

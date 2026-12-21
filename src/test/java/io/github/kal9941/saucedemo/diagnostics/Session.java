@@ -14,6 +14,8 @@ public final class Session {
 
     public static final Path REPORTS_DIR = Path.of("reports");
     private static final String LABEL = resolveLabel();
+    /** Repetition number of the repetition harness ({@code -Prepeat}); 0 outside it. */
+    private static volatile int repetition;
 
     private Session() {
     }
@@ -23,16 +25,23 @@ public final class Session {
         return raw.replaceAll("[^a-zA-Z0-9_-]", "-");
     }
 
+    /** The label, suffixed with {@code -rNN} while the repetition harness runs repetition NN. */
     public static String label() {
-        return LABEL;
+        int current = repetition;
+        return current > 0 ? LABEL + "-r%02d".formatted(current) : LABEL;
+    }
+
+    /** Sets the current repetition (1-based) of the repetition harness; 0 restores the plain label. */
+    public static void setRepetition(int n) {
+        repetition = Math.max(0, n);
     }
 
     public static Path failuresDir() {
-        return REPORTS_DIR.resolve("failures").resolve(LABEL);
+        return REPORTS_DIR.resolve("failures").resolve(label());
     }
 
     public static Path traceDir() {
-        return REPORTS_DIR.resolve("trace").resolve(LABEL);
+        return REPORTS_DIR.resolve("trace").resolve(label());
     }
 
     public static Path snapshotsDir() {
