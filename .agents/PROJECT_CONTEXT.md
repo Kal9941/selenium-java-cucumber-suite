@@ -17,7 +17,7 @@
 ---
 
 ## 1. Overview and canonical count
-Selenium 4 + Java + Cucumber counterpart of `qa-cypress-portfolio` and `playwright-e2e-portfolio`: Web E2E on [SauceDemo](https://www.saucedemo.com) and REST API on [JSONPlaceholder](https://jsonplaceholder.typicode.com), with the same scenarios (titles match the Playwright tests 1:1) and the same failure tooling.
+Selenium 4 + Java + Cucumber counterpart of `cypress-bdd-suite` and `playwright-e2e-suite`: Web E2E on [SauceDemo](https://www.saucedemo.com) and REST API on [JSONPlaceholder](https://jsonplaceholder.typicode.com), with the same scenarios (titles match the Playwright tests 1:1) and the same failure tooling.
 
 | Feature / class | Tests | Scope | Notes |
 |---|---|---|---|
