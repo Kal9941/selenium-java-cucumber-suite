@@ -1,6 +1,6 @@
 /*
  * In-page DOM probe used by the failure trace (FailureTrace.java) and the Inspector.
- * Same logic as playwright-e2e-portfolio src/support/domProbe.ts (port of traceFalha.js from
+ * Same logic as playwright-e2e-suite src/support/domProbe.ts (port of traceFalha.js from
  * cypress-enterprise-suite): why an element is hidden, what covers it and what clips it.
  * Runs through executeScript, so it must be self-contained: no imports, no outer scope.
  */
