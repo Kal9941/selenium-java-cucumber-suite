@@ -1,6 +1,6 @@
 # PROJECT_CONTEXT.md — Architecture and Domain Master Context · selenium-java-cucumber-suite
 
-> **Updated:** 2026-12-21 · Working rules: `AGENTS.md` · Status and backlog: `ROADMAP.md` · History: `LOGS.md`.
+> **Updated:** 2026-12-22 · Working rules: `AGENTS.md` · Status and backlog: `ROADMAP.md` · History: `LOGS.md`.
 > **How to read:** hot down to `<!-- end-hot -->` (§1–§5) plus §10.0 `[HOT]`; the rest is cold, opened on demand via the **Reading map** below. Numbering preserved.
 
 ## Reading map (on demand)
@@ -50,6 +50,7 @@ Current exceptions (`@wip`, skipped, intentionally red): see `ROADMAP.md` §1. H
 .mvn/wrapper/ mvnw mvnw.cmd    Maven Wrapper (Maven 3.10.3, checksum-pinned)
 run run.ps1                    runner shortcut (menu + arguments), bash and PowerShell twins
 scripts/lint-agents.js         docs lint for .agents/
+scripts/ci-warm-up-maven.sh    CI only: installs the wrapper's Maven, with a mirror as fallback
 src/test/java/io/github/kal9941/saucedemo/
   RunCucumberTest.java         Suite entry point (glue: steps, hooks)
   RepeatScenario.java          repetition harness (-Prepeat): N launcher runs, one at a time
