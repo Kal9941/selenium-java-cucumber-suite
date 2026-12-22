@@ -4,6 +4,7 @@ import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.Deque;
 import java.util.HashMap;
@@ -15,6 +16,7 @@ import java.util.stream.Collectors;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.WrapsElement;
+import org.openqa.selenium.interactions.Sequence;
 import org.openqa.selenium.support.events.WebDriverListener;
 
 /**
@@ -221,11 +223,22 @@ public final class CommandLog implements WebDriverListener {
                 for (CharSequence key : keys) {
                     parts.add(String.valueOf(key));
                 }
+            } else if (arg instanceof Collection<?> gesture && !gesture.isEmpty()
+                    && gesture.stream().allMatch(Sequence.class::isInstance)) {
+                parts.add("[" + countActions(gesture) + " actions]");
             } else if (!(arg instanceof Object[])) {
                 parts.add(String.valueOf(arg));
             }
         }
         return parts.isEmpty() ? null : String.join(", ", parts);
+    }
+
+    /** Input actions of an {@code Actions} gesture, without the pauses that keep its devices in step. */
+    private static long countActions(Collection<?> gesture) {
+        return gesture.stream()
+                .flatMap(sequence -> ((Collection<?>) ((Sequence) sequence).encode().get("actions")).stream())
+                .filter(action -> !"pause".equals(((Map<?, ?>) action).get("type")))
+                .count();
     }
 
     /** The {@code type} attribute, {@code ""} when absent, {@code null} when it cannot be read. */

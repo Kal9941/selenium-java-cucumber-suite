@@ -69,8 +69,13 @@ public final class AuthSession {
             throw new IllegalStateException("Login succeeded but the '" + COOKIE + "' cookie is missing: SauceDemo changed its session");
         }
         // Keep only what addCookie needs; the expiry is reapplied by the browser from this value.
-        cached = new Cookie.Builder(cookie.getName(), cookie.getValue()).path("/").expiresOn(cookie.getExpiry()).build();
-        capturedAt = Instant.now();
+        remember(new Cookie.Builder(cookie.getName(), cookie.getValue()).path("/").expiresOn(cookie.getExpiry()).build());
         return null;
+    }
+
+    /** Caches a login cookie for the next scenarios. */
+    public static synchronized void remember(Cookie session) {
+        cached = session;
+        capturedAt = Instant.now();
     }
 }

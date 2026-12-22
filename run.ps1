@@ -195,6 +195,8 @@ Resolve-Java
 # ---- run -------------------------------------------------------------------------------------
 $ErrorActionPreference = 'Continue'
 $results = @(); $failed = $false; $started = Get-Date
+$repeatReport = 'target/cucumber/repeat-report.txt' # written by RepeatScenario
+if (Test-Path -LiteralPath $repeatReport) { Remove-Item -LiteralPath $repeatReport }
 $previousLabel = $env:SESSION_LABEL
 foreach ($step in $steps) {
     $mvnArgs = if ($step.Profile -eq 'unit') { @('-B', '-ntp', '-Punit') } else { $common + "-P$($step.Profile)" }
@@ -225,8 +227,11 @@ Write-Host ''
 Write-Host "-------- summary ($([int]((Get-Date) - $started).TotalSeconds)s)"
 $results | ForEach-Object { Write-Host "  $_" -ForegroundColor $(if ($_ -match 'FAILED') { 'Red' } else { 'Green' }) }
 if ($failed) { Write-Host "  failure details: reports/failures/$(if ($label) { $label } else { '<SESSION_LABEL>' })*/last-failure.log" }
-$html = if ($repeat) { 'target/cucumber/r{0:d2}/report.html' -f [int]$repeat } else { 'target/cucumber/report.html' } # last repetition
+$html = 'target/cucumber/report.html'
+if ($repeat) { # first failed repetition, else the last one
+    $html = if (Test-Path -LiteralPath $repeatReport) { (Get-Content -LiteralPath $repeatReport -Raw).Trim() } else { '' }
+}
 if ($repeat) { Write-Host ('  reports: target/cucumber/r01 .. r{0:d2}/report.html' -f [int]$repeat) }
 elseif ($layer -ne 'unit') { Write-Host '  report: target/cucumber/report.html' }
-if ($report -and (Test-Path -LiteralPath $html)) { Invoke-Item $html }
+if ($report -and $html -and (Test-Path -LiteralPath $html)) { Invoke-Item $html }
 exit $(if ($failed) { 1 } else { 0 })

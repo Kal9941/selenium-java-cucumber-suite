@@ -6,11 +6,11 @@ import io.cucumber.plugin.event.Status;
 import io.cucumber.plugin.event.TestRunFinished;
 import io.cucumber.plugin.event.TestRunStarted;
 import io.cucumber.plugin.event.TestStepFinished;
+import io.github.kal9941.saucedemo.support.FileTrees;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -52,8 +52,8 @@ public class FailureListener implements ConcurrentEventListener {
     }
 
     private static void clean() {
-        deleteTree(Session.failuresDir());
-        deleteTree(Session.traceDir());
+        FileTrees.delete(Session.failuresDir());
+        FileTrees.delete(Session.traceDir());
     }
 
     private static void consolidate() {
@@ -81,22 +81,5 @@ public class FailureListener implements ConcurrentEventListener {
         Json.write(dir.resolve("failures.log"), summary + separator
                 + records.stream().map(FailureArtifacts::format).collect(Collectors.joining(separator)));
         System.out.println("\n⚠️  " + summary + "\n    → " + dir.resolve("failures.log"));
-    }
-
-    private static void deleteTree(Path root) {
-        if (!Files.exists(root)) {
-            return;
-        }
-        try (Stream<Path> paths = Files.walk(root)) {
-            paths.sorted(Comparator.reverseOrder()).forEach(path -> {
-                try {
-                    Files.deleteIfExists(path);
-                } catch (IOException e) {
-                    throw new UncheckedIOException(e);
-                }
-            });
-        } catch (IOException e) {
-            throw new UncheckedIOException(e);
-        }
     }
 }

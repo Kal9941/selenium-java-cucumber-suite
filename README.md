@@ -7,7 +7,7 @@
 ![REST Assured](https://img.shields.io/badge/API-REST%20Assured%207-1E8CBE?style=for-the-badge)
 [![AI Governance](https://img.shields.io/badge/AI%20Governance-ACF-blueviolet?style=for-the-badge)](#-ai-agent-governance-agents)
 
-> **109 tests · 193 executions** on Chrome, Firefox and Edge · [SauceDemo](https://www.saucedemo.com) (web) and [JSONPlaceholder](https://jsonplaceholder.typicode.com) (REST API) · the Selenium 4 + Java 21 + Cucumber counterpart of [cypress-bdd-suite](https://github.com/Kal9941/cypress-bdd-suite) and [playwright-e2e-suite](https://github.com/Kal9941/playwright-e2e-suite), with the same scenario titles so the three tools can be compared side by side.
+> **112 tests · 196 executions** on Chrome, Firefox and Edge · [SauceDemo](https://www.saucedemo.com) (web) and [JSONPlaceholder](https://jsonplaceholder.typicode.com) (REST API) · the Selenium 4 + Java 21 + Cucumber counterpart of [cypress-bdd-suite](https://github.com/Kal9941/cypress-bdd-suite) and [playwright-e2e-suite](https://github.com/Kal9941/playwright-e2e-suite), with the same scenario titles so the three tools can be compared side by side.
 
 ---
 
@@ -15,12 +15,12 @@
 
 | Capability | Implementation | Result |
 | :--- | :--- | :--- |
-| **Cross-browser coverage** | 42 UI scenarios × Chrome, Firefox, Edge + 7 API + 60 unit tests | **193 executions** per run |
+| **Cross-browser coverage** | 42 UI scenarios × Chrome, Firefox, Edge + 7 API + 63 unit tests | **196 executions** per run |
 | **Business-readable specs** | Cucumber Gherkin with catalog-backed parameter types (`{product}`) | A typo in a product name fails at the step, not as a missing element |
 | **Isolation + speed** | One fresh browser per scenario, 3 in parallel; login done once and the session cookie reused | No state shared between scenarios, no repeated login in cart/checkout |
 | **Contract stability** | **JSON Schema draft-07** with `additionalProperties: false` at every level | An extra, missing or retyped field fails with the full list of violations |
 | **Mean Time to Diagnose** | 9-category **failure classifier** + **failure trace** probing every locator quoted in the error, BiDi network/console capture, and the last 50 WebDriver commands (`EventFiringDecorator`) | A red scenario arrives with category, cause, next action and the commands that led to it |
-| **Self-tested tooling** | 60 unit tests pin the classifier, locator parsing, trace refinement, contracts, the API mock, the command log and the repetition harness against real Selenium and API behavior | Diagnostics checked without a browser on every CI run |
+| **Self-tested tooling** | 63 unit tests pin the classifier, locator parsing, trace refinement, contracts, the API mock, the command log and the repetition harness against real Selenium and API behavior | Diagnostics checked without a browser on every CI run |
 | **Independent oracles** | Expected prices, tax and totals computed from the catalog with `BigDecimal` | Checkout math is verified, not copied from the screen |
 | **AI agent governance** | [Agents Context Framework](https://github.com/Kal9941/agents-context-framework) hot/cold memory in `.agents/` | Rules, status and history linted on every pull request |
 
@@ -84,8 +84,8 @@ graph TD
 | `features/ui/checkout.feature` | full purchase, item total + 8% tax + grand total oracle, 3 required fields | 5 |
 | `features/ui/special-users.feature` | problem, error, performance glitch and visual users: deliberate glitches proven with BiDi evidence and geometry | 14 |
 | `features/api/users.feature` | GET list/one/404, POST, PUT, PATCH, DELETE with strict contracts | 7 |
-| `unit/*Test.java` | classifier (14), locator parsing (4), trace refinement (4), contracts (4), API mock (10), env (2), command log (12), failure log (2), repetition harness (8) — no browser | 60 |
-| **Total** | **42 UI × 3 browsers + 7 API + 60 unit** | **109** |
+| `unit/*Test.java` | classifier (14), locator parsing (4), trace refinement (4), contracts (4), API mock (10), env (2), command log (13), failure log (2), repetition harness (10) — no browser | 63 |
+| **Total** | **42 UI × 3 browsers + 7 API + 63 unit** | **112** |
 
 ### 🐞 App behavior handled by this suite
 
@@ -134,7 +134,7 @@ With no arguments it opens a menu: layer → browser → all / one feature / one
 | `./run ui "Should keep the cart" --show` | one scenario by the start of its title, browser visible; an unknown title is refused instead of running 0 scenarios |
 | `./run ui chrome "Should keep the cart" --repeat 30` | one scenario (or feature) 30 times in one JVM, one at a time: per-repetition artifacts (`<label>-rNN`) and reports (`target/cucumber/rNN/`), then `repeat 30: passed … · failed …` |
 | `./run all` · `./run all all` | unit + API + UI on Chrome · full regression on the 3 browsers |
-| `--label <name>` · `--report` · `-- <maven args>` | `SESSION_LABEL` for the artifacts · open the HTML report · pass anything to Maven |
+| `--label <name>` · `--report` · `-- <maven args>` | `SESSION_LABEL` for the artifacts · open the HTML report (with `--repeat`, the first failed repetition) · pass anything to Maven |
 
 PowerShell blocks the script? `powershell -ExecutionPolicy Bypass -File .\run.ps1 …`.
 

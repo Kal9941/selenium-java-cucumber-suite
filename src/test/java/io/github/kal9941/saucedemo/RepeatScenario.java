@@ -7,7 +7,10 @@ import static org.junit.platform.launcher.EngineFilter.includeEngines;
 
 import io.github.kal9941.saucedemo.diagnostics.Session;
 import io.github.kal9941.saucedemo.driver.AuthSession;
+import java.io.IOException;
 import java.io.PrintWriter;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -32,9 +35,16 @@ import org.junit.platform.launcher.listeners.TestExecutionSummary;
  */
 class RepeatScenario {
 
+    private static final Path CUCUMBER_DIR = Path.of("target/cucumber");
+    /** Tells the run scripts which report {@code --report} opens. */
+    private static final Path REPORT_POINTER = CUCUMBER_DIR.resolve("repeat-report.txt");
+
     @Test
-    void repeat() {
+    void repeat() throws IOException {
         RepeatPlan plan = RepeatPlan.from(systemProperties());
+        Session.clearRepetitions(CUCUMBER_DIR, "");
+        Session.clearRepetitions(Session.failuresDir().getParent(), Session.label() + "-");
+        Session.clearRepetitions(Session.traceDir().getParent(), Session.label() + "-");
         Launcher launcher = LauncherFactory.create();
         List<Integer> failed = new ArrayList<>();
         try {
@@ -59,6 +69,7 @@ class RepeatScenario {
         }
         String tally = RepeatPlan.tally(plan.times(), failed, n -> failuresFolder(n));
         System.out.println("\n" + tally);
+        Files.writeString(REPORT_POINTER, plan.reportToOpen(failed));
         assertThat(failed).as(tally).isEmpty();
     }
 

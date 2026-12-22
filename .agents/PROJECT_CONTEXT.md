@@ -27,8 +27,8 @@ Selenium 4 + Java + Cucumber counterpart of `cypress-bdd-suite` and `playwright-
 | `features/ui/checkout.feature` | 5 | purchase, totals oracle, 3 required fields | `@authenticated` |
 | `features/ui/special-users.feature` | 14 | problem/error/performance glitch/visual users' deliberate glitches with BiDi evidence and geometry | logged out, login per role |
 | `features/api/users.feature` | 7 | GET list/one/404, POST, PUT, PATCH, DELETE with strict contracts | `@api` |
-| `unit/*Test.java` | 60 | classifier (14), locator parsing (4), trace refinement (4), contracts (4), mock filter (10), env (2), command log (12), failure log (2), repetition harness (8) | framework self-tests, no browser |
-| **Total** | **109** | 42 UI × 3 browsers + 7 API + 60 unit = **193 executions** | |
+| `unit/*Test.java` | 63 | classifier (14), locator parsing (4), trace refinement (4), contracts (4), mock filter (10), env (2), command log (13), failure log (2), repetition harness (10) | framework self-tests, no browser |
+| **Total** | **112** | 42 UI × 3 browsers + 7 API + 63 unit = **196 executions** | |
 
 Current exceptions (`@wip`, skipped, intentionally red): see `ROADMAP.md` §1. History: `LOGS.md`.
 
@@ -66,7 +66,7 @@ src/test/java/io/github/kal9941/saucedemo/
   hooks/                       Hooks (browser lifecycle, session reuse, failure artifacts)
   diagnostics/                 classifier, failure trace, BiDi recorder, DOM probe, artifacts, listener,
                                inspector, CommandLog (WebDriverListener via EventFiringDecorator)
-  support/                     Money, Eventually
+  support/                     Money, Eventually, FileTrees
   unit/                        framework self-tests (Jupiter)
 src/test/resources/
   features/ui/ features/api/   Gherkin
@@ -148,7 +148,7 @@ Unknown or non-numeric id (e.g. `999999`, `abc`), measured 2026-12-10:
 | Cart | §10.3 `cart.feature` | 6 |
 | Checkout | §10.4 `checkout.feature` | 5 |
 | API /users | §10.5 `users.feature` | 7 |
-| Framework self-tests | §10.6 `unit/*Test.java` | 60 |
+| Framework self-tests | §10.6 `unit/*Test.java` | 63 |
 | Special users | §10.7 `special-users.feature` | 14 |
 
 ### 10.1 `features/ui/login.feature`
@@ -209,9 +209,9 @@ Unknown or non-numeric id (e.g. `999999`, `abc`), measured 2026-12-10:
 | `ContractsTest` | 4 | valid payload, extra field, malformed email, all violations listed |
 | `MockUsersFilterTest` | 10 | every route and the §8 quirks (unknown id, PATCH echo, POST id 11), unknown route fails loudly, no network |
 | `EnvTest` | 2 | `-Dmocks` strict true/false, default false |
-| `CommandLogTest` | 12 | line format, collapsed repeats and poll cycles (find + isDisplayed [+ isEnabled]), a non-repeating pair kept, masked secrets (known secret, unreadable field type), untyped field shown, last 50 of 200, error by simple name, locator of found/unknown elements, isolation |
+| `CommandLogTest` | 13 | line format, collapsed repeats and poll cycles (find + isDisplayed [+ isEnabled]), a non-repeating pair kept, masked secrets (known secret, unreadable field type), untyped field shown, last 50 of 200, error by simple name, locator of found/unknown elements, `Actions` gestures as `[n actions]`, isolation |
 | `FailureLogFormatTest` | 2 | `Last commands:` block in `last-failure.log`, absent without commands |
-| `RepeatPlanTest` | 8 | refuses no filter / < 1, per-repetition reports, verdict by started tests, engine failure vs no match, tally, `-rNN` label, login cache reset |
+| `RepeatPlanTest` | 10 | refuses no filter / < 1, per-repetition reports, verdict by started tests, engine failure vs no match, tally, `-rNN` label, login cache reset (seeded first), report to open, earlier repetitions cleared |
 
 ### 10.7 `features/ui/special-users.feature`
 | # | Line | Scenario | Validates |
