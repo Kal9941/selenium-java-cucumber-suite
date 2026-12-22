@@ -6,14 +6,20 @@ import io.github.kal9941.saucedemo.config.Env;
 import io.github.kal9941.saucedemo.diagnostics.CommandLog;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
+import java.util.Collection;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicLong;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.openqa.selenium.By;
+import org.openqa.selenium.Keys;
 import org.openqa.selenium.StaleElementReferenceException;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
+import org.openqa.selenium.interactions.Interactive;
+import org.openqa.selenium.interactions.KeyInput;
+import org.openqa.selenium.interactions.PointerInput;
+import org.openqa.selenium.interactions.Sequence;
 import org.openqa.selenium.remote.RemoteWebElement;
 
 /** Per-scenario WebDriver command log (P1-03): format, collapsing, masking and bounds. */
@@ -180,6 +186,23 @@ class CommandLogTest {
         log.afterAnyCall(untyped, sendKeys, args, null);
 
         assertThat(log.render()).contains("\"Ada\"");
+    }
+
+    @Test
+    @DisplayName("Should count the input actions of a gesture, so repeated gestures collapse")
+    void shouldCountTheActionsOfAGesture() throws NoSuchMethodException {
+        Method perform = Interactive.class.getMethod("perform", Collection.class);
+
+        for (int i = 0; i < 3; i++) {
+            // A pause only keeps the devices in step: it is not something the scenario did.
+            Sequence keys = new Sequence(new KeyInput("keyboard"), 0)
+                    .addAction(new KeyInput("keyboard").createKeyDown(Keys.TAB.getCodePoint()))
+                    .addAction(new KeyInput("keyboard").createKeyUp(Keys.TAB.getCodePoint()));
+            Sequence mouse = new Sequence(new PointerInput(PointerInput.Kind.MOUSE, "mouse"), 2);
+            log.afterAnyCall(null, perform, new Object[]{List.of(keys, mouse)}, null);
+        }
+
+        assertThat(log.lastLines()).containsExactly("#001 +0ms perform [2 actions] ×3 0ms OK");
     }
 
     @Test

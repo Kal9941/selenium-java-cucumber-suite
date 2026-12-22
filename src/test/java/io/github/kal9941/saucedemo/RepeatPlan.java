@@ -93,6 +93,11 @@ public record RepeatPlan(int times, String nameFilter, String features) {
         return properties.getProperty(PLUGIN_KEY, "");
     }
 
+    /** The report {@code --report} opens: the first failed repetition, or the last one when all passed. */
+    public String reportToOpen(List<Integer> failed) {
+        return reportDir(failed.isEmpty() ? times : failed.getFirst()) + "/report.html";
+    }
+
     /** Outcome of one repetition. */
     public enum Verdict { PASSED, FAILED, NO_MATCH, ENGINE_FAILED }
 

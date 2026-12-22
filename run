@@ -173,6 +173,8 @@ resolve_java
 
 # ---- run -------------------------------------------------------------------------------------
 results=() failed=0 started=$(date +%s)
+repeat_report=target/cucumber/repeat-report.txt # written by RepeatScenario
+rm -f "$repeat_report"
 for step in "${steps[@]}"; do
   desc=${step%%;;*}; rest=${step#*;;}; profile=${rest%%;;*}; b=${rest#*;;}
   args=("${common[@]}" "-P$profile")
@@ -203,7 +205,7 @@ printf '  %s\n' "${results[@]}"
 if [ -n "$repeat" ]; then echo "  reports: target/cucumber/r01 … r$(printf '%02d' "$repeat")/report.html"
 elif [ "$layer" != "unit" ]; then echo "  report: target/cucumber/report.html"; fi
 html=target/cucumber/report.html
-[ -n "$repeat" ] && html=target/cucumber/r$(printf "%02d" "$repeat")/report.html # the last repetition
+[ -n "$repeat" ] && html=$(cat "$repeat_report" 2>/dev/null) # first failed repetition, else the last one
 if $report && [ -f "$html" ]; then
   case "$(uname -s)" in
     MINGW*|MSYS*|CYGWIN*) start "" "$html" ;;

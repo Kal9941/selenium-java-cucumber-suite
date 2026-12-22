@@ -1,8 +1,15 @@
 package io.github.kal9941.saucedemo.diagnostics;
 
 import io.github.kal9941.saucedemo.config.Env;
+import io.github.kal9941.saucedemo.support.FileTrees;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Instant;
+import java.util.List;
+import java.util.regex.Pattern;
+import java.util.stream.Stream;
 
 /**
  * Session label used to namespace diagnostic artifacts, so two runs on the same machine (two
@@ -34,6 +41,24 @@ public final class Session {
     /** Sets the current repetition (1-based) of the repetition harness; 0 restores the plain label. */
     public static void setRepetition(int n) {
         repetition = Math.max(0, n);
+    }
+
+    /**
+     * Deletes the {@code <prefix>rNN} folders of {@code parent}: a longer earlier run would leave
+     * repetitions behind that this run never writes.
+     */
+    public static void clearRepetitions(Path parent, String prefix) {
+        if (!Files.isDirectory(parent)) {
+            return;
+        }
+        Pattern repetition = Pattern.compile(Pattern.quote(prefix) + "r\\d{2,}");
+        List<Path> stale;
+        try (Stream<Path> folders = Files.list(parent)) {
+            stale = folders.filter(folder -> repetition.matcher(folder.getFileName().toString()).matches()).toList();
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+        stale.forEach(FileTrees::delete);
     }
 
     public static Path failuresDir() {

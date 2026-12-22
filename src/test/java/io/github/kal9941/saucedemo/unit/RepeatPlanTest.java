@@ -6,11 +6,17 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import io.github.kal9941.saucedemo.RepeatPlan;
 import io.github.kal9941.saucedemo.diagnostics.Session;
 import io.github.kal9941.saucedemo.driver.AuthSession;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.openqa.selenium.Cookie;
 
 /** Repetition harness (P1-03): selection rules, per-repetition outputs and the tally. */
 class RepeatPlanTest {
@@ -82,6 +88,32 @@ class RepeatPlanTest {
     }
 
     @Test
+    @DisplayName("Should open the report of the first failed repetition, or of the last one when all passed")
+    void shouldChooseTheReportToOpen() {
+        RepeatPlan plan = RepeatPlan.from(Map.of("repeat", "30", "cucumber.filter.name", NAME));
+
+        assertThat(plan.reportToOpen(List.of(7, 19))).isEqualTo("target/cucumber/r07/report.html");
+        assertThat(plan.reportToOpen(List.of())).isEqualTo("target/cucumber/r30/report.html");
+    }
+
+    @Test
+    @DisplayName("Should clear the repetitions of an earlier run and keep every other folder")
+    void shouldClearEarlierRepetitions(@TempDir Path parent) throws IOException {
+        for (String folder : List.of("topic-r01", "topic-r120", "topic", "topic-retry", "other-r01")) {
+            Files.createDirectories(parent.resolve(folder).resolve("entries"));
+            Files.writeString(parent.resolve(folder).resolve("entries/last-failure.log"), "x");
+        }
+
+        Session.clearRepetitions(parent, "topic-");
+        Session.clearRepetitions(parent.resolve("missing"), "");
+
+        try (Stream<Path> left = Files.list(parent)) {
+            assertThat(left.map(path -> path.getFileName().toString()))
+                    .containsExactlyInAnyOrder("topic", "topic-retry", "other-r01");
+        }
+    }
+
+    @Test
     @DisplayName("Should suffix the session label with the repetition number and restore it afterwards")
     void shouldSuffixTheSessionLabel() {
         String base = Session.label();
@@ -97,6 +129,9 @@ class RepeatPlanTest {
     @Test
     @DisplayName("Should forget the cached login so the next repetition logs in through the UI")
     void shouldForgetTheCachedLogin() {
+        AuthSession.remember(new Cookie("session-username", "standard_user"));
+        assertThat(AuthSession.hasCachedSession()).isTrue();
+
         AuthSession.reset();
 
         assertThat(AuthSession.hasCachedSession()).isFalse();

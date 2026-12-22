@@ -3,7 +3,7 @@
 > **Updated:** 2026-12-22 · **How to read:** hot down to `<!-- end-hot -->` — §1 numbers, §2 backlog table (title + 1 line), §3 pointer, §4 multi-session. Cold: §5 body of each item (`Grep "#### P1-04"`). Validation and delivery history: `LOGS.md`.
 
 ## 1. Status
-- **109 tests** — login 12 · inventory 5 · cart 6 · checkout 5 · special users 14 · API 7 · unit 60 (same source as `PROJECT_CONTEXT.md` §1); 193 executions across 3 browsers + API + unit.
+- **112 tests** — login 12 · inventory 5 · cart 6 · checkout 5 · special users 14 · API 7 · unit 63 (same source as `PROJECT_CONTEXT.md` §1); 196 executions across 3 browsers + API + unit.
 - Active exceptions (`@wip`, skipped, intentionally red): none.
 - Version: **v1.0** delivered: green locally and on CI on Chrome, Firefox and Edge (run 48618862797); **v2.0** delivered: API mock mode (P1-02, PR #1) and special users (P1-01, PR #2), both merged to `main` on 2026-12-11; CI 6/6 green (run 48714146081); release v2.0.0. **v3.0** in progress: "extract the most from Selenium", P1-03..P1-09 in order, one PR each; plan in §5 "v3.0 plan". P1-03 delivered (PR #4, 2026-12-21); next P1-04.
 
@@ -20,7 +20,6 @@
 | P1-07 | v3 · Selenium capabilities feature | selenium.dev test pages: Shadow DOM, iframes, drag and drop, upload/download, virtual authenticator | §5 P1-07 |
 | P1-08 | v3 · Accessibility and visual checks | axe-core for Selenium + screenshot baselines (was P2-02) | §5 P1-08 |
 | P1-09 | v3 · Published Allure report | Allure HTML with history on GitHub Pages, linked from README (was P2-04) | §5 P1-09 |
-| P2-06 | P1-03 follow-ups | stale `rNN` outputs, `--report` target, a vacuous test, `Actions` lines, `run.ps1 api --repeat` | §5 P2-06 |
 
 ---
 
@@ -79,11 +78,3 @@
 - Generate the Allure HTML from `target/allure-results` in CI and publish it with history on GitHub Pages; link it from the README (was P2-04). Last item: it shows the command logs, PDFs and screenshots of P1-03..P1-08.
 
 ### 🟢 P2 — Continuous improvement
-
-#### P2-06 · P1-03 follow-ups
-- Minor findings of the PR #4 final review (2026-12-21), deferred on purpose:
-  - a longer earlier run leaves stale `target/cucumber/rNN` and `reports/failures/<label>-rNN`: clear `r*` before repetition 1;
-  - `--report` with `--repeat` opens the last repetition: open the first failed `rNN`;
-  - `RepeatPlanTest.shouldForgetTheCachedLogin` passes without a cached login: rename it or seed the cache;
-  - `Actions.perform` lines render `Sequence@hash` and never collapse: render collections as `[n actions]`;
-  - `.\run.ps1 api … --repeat` not run live yet.
