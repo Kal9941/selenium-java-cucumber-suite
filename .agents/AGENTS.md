@@ -1,6 +1,6 @@
 # AGENTS.md — Agent Operating Rules · selenium-java-cucumber-suite
 
-> **Updated:** 2026-12-21 · **ACF template:** v2.3.0, QA profile · **Stable anchors:** `[R-*]` = rule, `[F-*]` = flow — cite the anchor, never "item N". · **Always-check list:** §0 `[R-CHECK]`.
+> **Updated:** 2026-12-21 · **ACF template:** v2.5.0, QA profile · **Stable anchors:** `[R-*]` = rule, `[F-*]` = flow — cite the anchor, never "item N". · **Always-check list:** §0 `[R-CHECK]`.
 > **One home per fact:** rules and lessons → this file · system, contracts and inventory → `PROJECT_CONTEXT.md` · status and backlog → `ROADMAP.md` · what already happened → `LOGS.md`.
 > **How to read:** hot down to `<!-- end-hot -->` (the `init-project-context` skill reads only that); the rest is cold, opened on demand via the **Reading map** below. Section numbers are kept on both sides.
 > **Framework:** [Agents Context Framework](https://github.com/Kal9941/agents-context-framework). File names, the `<!-- end-hot -->` marker and skill names are ACF protocol tokens and stay verbatim. §0 is ported from `cypress-enterprise-suite` through `playwright-e2e-portfolio`; anchor map in §0.4 (cold).
@@ -48,6 +48,7 @@ Operating discipline checklist, not testing technique (that is §1–§5). Valid
 | Closing the turn (any scenario created/changed) | `[R-WHO]` proactive: cite each scenario (`[R-TEST-ID]`) without being asked; `[R-SYNC]` in the same turn: `PROJECT_CONTEXT.md` (§1, §10) + `ROADMAP.md` (§1, §4) + `README.md`; delivery footer (§1.3). |
 | Checking the backlog, or any turn that touches a `ROADMAP.md` item `[R-BACKLOG]` | Keep `ROADMAP.md` true to reality in the same turn: (1) a **done** item leaves §2 and §5 and becomes ≤ 3 lines in `LOGS.md` §2; (2) an **outdated** item is rewritten in place; (3) only what was verified (`gh`, code, `LOGS.md`) is written; (4) table §2 and body §5 change together. |
 | Touching `.env` or run flags | Never edit the operator's `.env` — overrides go on the command line (`-Dbase.url=…`, `-Dbrowser=…`). |
+| Closing a turn that changed a status, a session row or a file copied from ACF | `[R-FRESH]`: no fact outlives its source. (1) `ROADMAP.md` §1 and the backlog text match what `LOGS.md` just received, then the `Updated` date changes; (2) a §4 row leaves in the commit that carries its files; (3) linter, skills and the ACF version in this header change together. The docs lint blocks on each of them |
 | Operator asks for status or a checklist | `[R-CHECKLIST]`: re-read `ROADMAP.md` on disk, never answer from conversation memory |
 | Any `git commit` or push | `[R-COMMITOK]`: only with the operator's express approval for that commit; branch + PR per §6.3, merge stays manual |
 | Before every commit | `[R-PRIVATE]`: no `.env`, credential, token or personal data tracked or staged (`git status` + `.gitignore`) |
@@ -56,7 +57,8 @@ Operating discipline checklist, not testing technique (that is §1–§5). Valid
 - **Single source of truth = `.agents/`.** Other agent files (`CLAUDE.md`, `.cursorrules`…) are not project policy; on conflict, `.agents/` wins.
 - **Hot × cold:** each file has the `<!-- end-hot -->` marker. Above it, only what changes the next turn's action for any task; below it, lookup via map/Grep, numbering preserved. A new lesson goes **into the cold section of its topic**, never into the hot part.
 - New lesson = 1 line in the owning section (symptom → cause → rule), dated `YYYY-MM-DD`, with issue/PR. A superseded rule is rewritten in place; never stack "Update (date)".
-- **Short lines:** `node scripts/lint-agents.js` fails on an over-long line, a hot part above its ceiling or a missing marker.
+- **Short lines:** `node scripts/lint-agents.js` fails on an over-long line, a hot part above its ceiling, a missing marker or drift (`[R-FRESH]`).
+- **Upgrading ACF:** read the framework's `CHANGELOG.md` above this file's version, copy `lint-agents.js` and `skills/`, then change the version in this header, all in the same commit.
 - Generic tool names (Grep, Read, Bash, `node`, `./mvnw`), never IDE-specific ones.
 - **Profiles (ACF 2.2.0):** §0 holds the rules of every turn; the `<!-- QA -->` blocks (§0.2, §3.3–§3.6) are for test suites, the `<!-- DEV -->` blocks (§0.3, §3.7) for code that ships. This project is QA.
 - **`LOGS.md`:** §1 = one dated line per event (validation, sign-off, closed request, fix or rule change outside the backlog); §2 = only delivered backlog items, ≤ 3 lines each; §3 = undated or pre-ACF history. Newest first; the lint checks dates, order, size and that a delivered item left the backlog table.
@@ -117,6 +119,7 @@ Operating discipline checklist, not testing technique (that is §1–§5). Valid
 
 ### 1.5 Documentation sync `[R-SYNC]`
 - Created/changed/removed a scenario → same turn: `PROJECT_CONTEXT.md` §1 (counts) and §10 (inventory); `ROADMAP.md` §1; README summary line, Executive Summary and test distribution table, following `[R-README]` (§7).
+- **Canonical count `[R-COUNT]`:** one per test case (each `Scenario` or `Examples` row, each `@Test` or `@ParameterizedTest` case); browsers, devices and mock mode are executions, always labeled as such. Same number in `PROJECT_CONTEXT.md` §1, `ROADMAP.md` §1 and the README.
 - Backlog item delivered → leaves `ROADMAP.md` §2/§5 and becomes ≤ 3 lines in `LOGS.md` §2.
 - Change to a skill, hook, plugin, the classifier or the failure tooling → README (architecture section) and §1.7/§5 here, same turn.
 

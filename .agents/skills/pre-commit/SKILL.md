@@ -5,7 +5,7 @@ description: "Prepares the repository for a commit: multi-session coordination, 
 
 You are a QA Lead and Release Manager. Prepare the repository for a commit rigorously: environment integrity, documentation in sync, a standardized message and delivery according to the project's branch/PR policy.
 
-This skill is generic. What is project-specific — `env` flags, protected branch/PR policy, message language and attribution, lint, README sections to check — is in `.agents/AGENTS.md` › "Project specifics for the skills" (`[R-SKILL]`) › this skill's subsection (`Grep '^### 6.3'`, it lives in the cold part). **Read it first**, together with `[R-COMMIT]`/`[R-COMMENT]`/`[R-MULTI]` from the hot part (legacy pt-BR projects: `[R-COMENT]`). If the project has no such section, apply only what is here.
+This skill is generic. What is project-specific — `env` flags, protected branch/PR policy, message language and attribution, lint, README sections to check — is in `.agents/AGENTS.md` › "Project specifics for the skills" (`[R-SKILL]`) › this skill's subsection (`Grep '^### 6.3'`, it lives in the cold part). **Read it first**, together with `[R-COMMIT]`/`[R-COMMENT]`/`[R-MULTI]` from the hot part (legacy pt-BR projects: `[R-COMENT]`). If the project has no such section, apply only what is here. Section numbers below are the template's: when `AGENTS.md` has a `**ROADMAP map:**` line, use its numbers (no session rows → step 1 is only the `git status` cross-check).
 
 > Typical flow: runs right after `/update-context`. When that already happened in this session, the `.agents/` docs are already synced and leftovers cleaned — do not repeat it; only confirm (step 4).
 
@@ -13,7 +13,7 @@ This skill is generic. What is project-specific — `env` flags, protected branc
 - Read `ROADMAP.md` §4 (uncommitted changes per session) and, if `[R-SKILL]` defines a lock mechanism, the active locks: a lock from **another** session (less than 4 h old) = work in progress; do not include those files without checking with the operator.
 - Cross-check with `git status --short`: a dirty file with no §4 row (and no lock, when applicable) may belong to another session that did not register — ask before assuming it is yours.
 - Also read each row's **state**: `DO NOT COMMIT yet: <reason>` (legacy: `NÃO COMMITAR ainda`; the session closed without finishing) blocks its files until the operator decides; `ready to commit` (legacy: `pronto para commit`) can go in. The row carries the `Suggested commit:` and the dependencies left by the tab that closed (`update-context` §3.1).
-- After the commit (step 6), delete from §4 the rows it covers; `git log` becomes the permanent record.
+- Before staging, delete from §4 the rows this commit covers (keep their `Suggested commit:` for step 5), so the row leaves in the same commit as its files; `git log` becomes the permanent record. Rows of files left out stay. The lint fails on a row with nothing left to commit (`[R-FRESH]`).
 
 ## 2. Environment
 - Apply the flag checks defined in `[R-SKILL]` (e.g. `USE_MOCKS: true`). If they diverge, fix before versioning; never touch the flags that `[R-SKILL]` reserves for the operator.
@@ -22,7 +22,7 @@ This skill is generic. What is project-specific — `env` flags, protected branc
 ## 3. Documentation
 - If `/update-context` already ran, treat `.agents/` as the correct source and check the README against it (counts, inventory, new commands/scripts) — do not re-derive from the diff.
 - Otherwise, derive from the diff (`git diff HEAD`): canonical count per `[R-COUNT]` (static blocks such as `it()`, never `describe`/`context` nor a runtime count), inventory suite → context, new commands/scripts.
-- Run the docs lint (`node scripts/lint-agents.js`). **Blocking:** do not proceed with a red lint.
+- Run the docs lint (`npm run docs:lint` or equivalent). **Blocking:** do not proceed with a red lint.
 
 ## 4. Isolation (mandatory even after `/update-context`)
 - `grep -n "it\.only\|context\.only\|describe\.only"` in the specs (or the isolation marks `[R-ONLY]` defines) — **blocking**; an `.only` awaiting the operator's approval prevents the commit, warn about it.

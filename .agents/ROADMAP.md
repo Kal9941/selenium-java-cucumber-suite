@@ -30,7 +30,7 @@
 ---
 
 ## 4. Uncommitted changes per session (multi-session coordination, `AGENTS.md` `[R-MULTI]`)
-> When a file is done in a turn, record it here. Before preparing a commit, read this table. After the commit, delete the lines it covers.
+> When a file is done in a turn, record it here. Before preparing a commit, read this table. Delete a line in the same commit that carries its files (`[R-FRESH]`).
 
 | Session | When (ISO) | Files | Summary |
 |---|---|---|---|
