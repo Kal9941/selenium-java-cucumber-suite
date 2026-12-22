@@ -22,7 +22,7 @@
 | **Mean Time to Diagnose** | 9-category **failure classifier** + **failure trace** probing every locator quoted in the error, BiDi network/console capture, and the last 50 WebDriver commands (`EventFiringDecorator`) | A red scenario arrives with category, cause, next action and the commands that led to it |
 | **Self-tested tooling** | 60 unit tests pin the classifier, locator parsing, trace refinement, contracts, the API mock, the command log and the repetition harness against real Selenium and API behavior | Diagnostics checked without a browser on every CI run |
 | **Independent oracles** | Expected prices, tax and totals computed from the catalog with `BigDecimal` | Checkout math is verified, not copied from the screen |
-| **AI agent governance** | [Agents Context Framework](https://github.com/Kal9941/agents-context-framework) hot/cold memory in `.agents/` | Startup context 44% smaller than the full memory ([measured](https://github.com/Kal9941/agents-context-framework#-measured-on-the-production-projects)) |
+| **AI agent governance** | [Agents Context Framework](https://github.com/Kal9941/agents-context-framework) hot/cold memory in `.agents/` | Rules, status and history linted on every pull request |
 
 ---
 
