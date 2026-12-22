@@ -7,6 +7,7 @@
 > One line per event, newest first: `- <YYYY-MM-DD> (<session>) · <file/ids> · Issue/PR · result`.
 - 2026-12-22 (Selenium) · `AGENTS.md` §1.8 · PR #8 · merge command changed from rebase to squash, matching §6.3; docs lint green.
 - 2026-12-22 (Selenium) · `selenium.yml`, `scripts/ci-warm-up-maven.sh` · PR #7 · CI jobs failed on the Maven download (runs 51136908507, 51140196816, 51143418549): wrapper cached by `setup-java@v6`, mirror fallback; pinned URL, mirror and both-down cases checked locally.
+- 2026-12-22 (acf) · `.agents/` · operator request · ACF v2.9.0: the lint requires a Reading map row for each cold section and counts `[HOT]` in backticks; guard, watcher and `pre-commit` fixes.
 - 2026-12-22 (acf) · `.agents/`, `.github/` · operator request · ACF v2.8.0: merge policy `auto-on-green`, `main` only through squash PRs, commit messages checked on CI; sibling repositories renamed.
 - 2026-12-22 (acf) · `.agents/` · operator request · ACF v2.7.0: `ask-destructive.js` no longer asks when nothing is lost (temporary folders, build output, local database reset, text); `[R-DESTRUCT]` adjusted; docs lint green.
 - 2026-12-21 (acf) · `.agents/` · operator request · ACF v2.6.0: new common rules (`[R-RESULT]`, `[R-TESTGUARD]`, `[R-DESTRUCT]`, `[R-REUSE]`, `[R-DEPS]`), profile rules revised, `guards/` added; docs lint green.
