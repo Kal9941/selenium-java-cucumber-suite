@@ -7,7 +7,7 @@
 ![REST Assured](https://img.shields.io/badge/API-REST%20Assured%207-1E8CBE?style=for-the-badge)
 [![AI Governance](https://img.shields.io/badge/AI%20Governance-ACF-blueviolet?style=for-the-badge)](#-ai-agent-governance-agents)
 
-> **112 tests · 196 executions** on Chrome, Firefox and Edge · [SauceDemo](https://www.saucedemo.com) (web) and [JSONPlaceholder](https://jsonplaceholder.typicode.com) (REST API) · the Selenium 4 + Java 21 + Cucumber counterpart of [cypress-bdd-suite](https://github.com/Kal9941/cypress-bdd-suite) and [playwright-e2e-suite](https://github.com/Kal9941/playwright-e2e-suite), with the same scenario titles so the three tools can be compared side by side.
+> **118 tests · 214 executions** on Chrome, Firefox and Edge · [SauceDemo](https://www.saucedemo.com) (web) and [JSONPlaceholder](https://jsonplaceholder.typicode.com) (REST API) · the Selenium 4 + Java 21 + Cucumber counterpart of [cypress-bdd-suite](https://github.com/Kal9941/cypress-bdd-suite) and [playwright-e2e-suite](https://github.com/Kal9941/playwright-e2e-suite), with the same scenario titles so the three tools can be compared side by side.
 
 ---
 
@@ -15,7 +15,7 @@
 
 | Capability | Implementation | Result |
 | :--- | :--- | :--- |
-| **Cross-browser coverage** | 42 UI scenarios × Chrome, Firefox, Edge + 7 API + 63 unit tests | **196 executions** per run |
+| **Cross-browser coverage** | 48 UI scenarios × Chrome, Firefox, Edge + 7 API + 63 unit tests | **214 executions** per run |
 | **Business-readable specs** | Cucumber Gherkin with catalog-backed parameter types (`{product}`) | A typo in a product name fails at the step, not as a missing element |
 | **Isolation + speed** | One fresh browser per scenario, 3 in parallel; login done once and the session cookie reused | No state shared between scenarios, no repeated login in cart/checkout |
 | **Contract stability** | **JSON Schema draft-07** with `additionalProperties: false` at every level | An extra, missing or retyped field fails with the full list of violations |
@@ -32,6 +32,7 @@
 * **[diagnostics/FailureTrace.java](src/test/java/io/github/kal9941/saucedemo/diagnostics/FailureTrace.java) + [dom-probe.js](src/test/resources/diagnostics/dom-probe.js):** on failure, re-locates each locator quoted in the error and reports whether it exists, Selenium's displayed/enabled verdicts, **why it is hidden**, what covers it and which ancestor clips it, plus page state and BiDi events.
 * **[diagnostics/FailureClassifier.java](src/test/java/io/github/kal9941/saucedemo/diagnostics/FailureClassifier.java) + [FailureArtifacts.java](src/test/java/io/github/kal9941/saucedemo/diagnostics/FailureArtifacts.java):** classifies into 9 root causes, refines "not found" into "hidden" or "page never loaded" using the trace, masks secrets and writes per-session artifacts.
 * **[diagnostics/CommandLog.java](src/test/java/io/github/kal9941/saucedemo/diagnostics/CommandLog.java):** a `WebDriverListener` attached through Selenium's `EventFiringDecorator` — every command of the scenario with its locator, duration and result; waits that poll (one command or a cycle such as findElement + isDisplayed) collapse into one line, passwords are masked, and the last 50 commands land in the failure artifacts.
+* **[driver/BrowserControl.java](src/test/java/io/github/kal9941/saucedemo/driver/BrowserControl.java) + [diagnostics/DialogSpy.java](src/test/java/io/github/kal9941/saucedemo/diagnostics/DialogSpy.java):** WebDriver BiDi in action — answers or fails intercepted requests, takes the browser offline, emulates a phone viewport, prints the page to PDF, and records JavaScript dialogs from a preload script that survives reloads.
 * **[RepeatScenario.java](src/test/java/io/github/kal9941/saucedemo/RepeatScenario.java):** repetition harness (`-Prepeat`, `./run … --repeat N`) — one scenario N times in one JVM, one at a time, each repetition with its own artifacts and report, then a pass/fail tally.
 * **[driver/AuthSession.java](src/test/java/io/github/kal9941/saucedemo/driver/AuthSession.java):** Selenium's counterpart of Playwright's `storageState` — log in once, reuse the cookie, renew before it expires.
 * **[api/mocks/MockUsersFilter.java](src/test/java/io/github/kal9941/saucedemo/api/mocks/MockUsersFilter.java) + [mocks/users.json](src/test/resources/mocks/users.json):** hermetic API mode (`-Dmocks=true`) — a REST Assured filter that reproduces the measured behavior of the real API from a recorded fixture, never touching the network; unknown routes fail loudly.
@@ -83,9 +84,10 @@ graph TD
 | `features/ui/cart.feature` | add/remove from both pages, badge, button state, persistence after reload | 6 |
 | `features/ui/checkout.feature` | full purchase, item total + 8% tax + grand total oracle, 3 required fields | 5 |
 | `features/ui/special-users.feature` | problem, error, performance glitch and visual users: deliberate glitches proven with BiDi evidence and geometry | 14 |
+| `features/ui/browser-control.feature` | through WebDriver BiDi: unavailable product images, unreachable telemetry, offline cart, phone screen, order confirmation printed to PDF (Selenium only) | 6 |
 | `features/api/users.feature` | GET list/one/404, POST, PUT, PATCH, DELETE with strict contracts | 7 |
 | `unit/*Test.java` | classifier (14), locator parsing (4), trace refinement (4), contracts (4), API mock (10), env (2), command log (13), failure log (2), repetition harness (10) — no browser | 63 |
-| **Total** | **42 UI × 3 browsers + 7 API + 63 unit** | **112** |
+| **Total** | **48 UI × 3 browsers + 7 API + 63 unit** | **118** |
 
 ### 🐞 App behavior handled by this suite
 
@@ -130,7 +132,7 @@ With no arguments it opens a menu: layer → browser → all / one feature / one
 | `./run unit` · `./run api` · `./run ui` | one layer (UI on Chrome) |
 | `./run api --mock` | API layer on the in-memory mock, no network |
 | `./run ui firefox` · `./run ui all` | UI on one browser · on Chrome, Firefox and Edge in sequence |
-| `./run ui edge cart` | one feature (`login`, `inventory`, `cart`, `checkout`, `users`) |
+| `./run ui edge cart` | one feature (`login`, `inventory`, `cart`, `checkout`, `special-users`, `browser-control`, `users`) |
 | `./run ui "Should keep the cart" --show` | one scenario by the start of its title, browser visible; an unknown title is refused instead of running 0 scenarios |
 | `./run ui chrome "Should keep the cart" --repeat 30` | one scenario (or feature) 30 times in one JVM, one at a time: per-repetition artifacts (`<label>-rNN`) and reports (`target/cucumber/rNN/`), then `repeat 30: passed … · failed …` |
 | `./run all` · `./run all all` | unit + API + UI on Chrome · full regression on the 3 browsers |

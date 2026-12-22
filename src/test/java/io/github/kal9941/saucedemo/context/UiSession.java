@@ -5,7 +5,9 @@ import io.github.kal9941.saucedemo.config.Env;
 import io.github.kal9941.saucedemo.data.Product;
 import io.github.kal9941.saucedemo.diagnostics.BrowserEventRecorder;
 import io.github.kal9941.saucedemo.diagnostics.CommandLog;
+import io.github.kal9941.saucedemo.diagnostics.DialogSpy;
 import io.github.kal9941.saucedemo.diagnostics.Inspector;
+import io.github.kal9941.saucedemo.driver.BrowserControl;
 import io.github.kal9941.saucedemo.driver.DriverFactory;
 import io.github.kal9941.saucedemo.pages.CartPage;
 import io.github.kal9941.saucedemo.pages.CheckoutCompletePage;
@@ -31,6 +33,8 @@ public class UiSession {
     private WebDriver driver;
     private CommandLog commands;
     private BrowserEventRecorder recorder;
+    private BrowserControl browser;
+    private DialogSpy dialogSpy;
     private Scenario scenario;
     private final List<Product> cart = new ArrayList<>();
 
@@ -70,7 +74,40 @@ public class UiSession {
         return recorder;
     }
 
+    /** Network faults, viewport and print of this scenario's browser, through WebDriver BiDi. */
+    public BrowserControl browser() {
+        if (browser == null) {
+            browser = new BrowserControl(rawDriver());
+        }
+        return browser;
+    }
+
+    /** Starts recording the JavaScript dialogs of the current page and of every later one. */
+    public void recordDialogs() {
+        if (dialogSpy == null) {
+            dialogSpy = new DialogSpy(rawDriver());
+        }
+    }
+
+    /** Dialogs opened since {@link #recordDialogs()}. */
+    public List<String> dialogs() {
+        if (dialogSpy == null) {
+            throw new IllegalStateException("Nothing records the dialogs: start with 'any JavaScript dialog on the page is being recorded'");
+        }
+        return dialogSpy.dialogs();
+    }
+
+    public void attach(byte[] content, String mediaType, String name) {
+        scenario.attach(content, mediaType, name);
+    }
+
     public void quit() {
+        if (dialogSpy != null) {
+            dialogSpy.close();
+        }
+        if (browser != null) {
+            browser.close();
+        }
         if (recorder != null) {
             recorder.close();
         }

@@ -121,6 +121,14 @@ public final class BrowserEventRecorder implements AutoCloseable {
                 .toList();
     }
 
+    /** Requests that failed without a response and whose URL contains a match for the regex. */
+    public List<Map<String, Object>> failuresMatching(String urlRegex) {
+        Pattern pattern = Pattern.compile(urlRegex);
+        return network.stream()
+                .filter(e -> e.containsKey("failure") && pattern.matcher(String.valueOf(e.get("url"))).find())
+                .toList();
+    }
+
     @Override
     public void close() {
         try {

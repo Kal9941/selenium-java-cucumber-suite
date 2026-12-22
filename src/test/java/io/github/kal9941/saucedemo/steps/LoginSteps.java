@@ -10,18 +10,9 @@ import io.github.kal9941.saucedemo.context.UiSession;
 import io.github.kal9941.saucedemo.data.SecurityPayloads;
 import io.github.kal9941.saucedemo.data.Users;
 import io.github.kal9941.saucedemo.support.Eventually;
-import java.util.List;
-import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.NoAlertPresentException;
 
 public class LoginSteps {
-
-    /** Wraps alert/confirm/prompt so any injected script that runs leaves a record. */
-    private static final String DIALOG_SPY = """
-            window.__dialogs = [];
-            ['alert', 'confirm', 'prompt'].forEach(function (kind) {
-              window[kind] = function (message) { window.__dialogs.push(kind + ': ' + message); };
-            });""";
 
     private final UiSession ui;
 
@@ -72,7 +63,7 @@ public class LoginSteps {
 
     @Given("any JavaScript dialog on the page is being recorded")
     public void anyJavaScriptDialogIsBeingRecorded() {
-        ((JavascriptExecutor) ui.driver()).executeScript(DIALOG_SPY);
+        ui.recordDialogs();
     }
 
     @Then("I land on the inventory page titled {string}")
@@ -102,10 +93,8 @@ public class LoginSteps {
     }
 
     @Then("no JavaScript dialog was opened")
-    @SuppressWarnings("unchecked")
     public void noJavaScriptDialogWasOpened() {
-        Object recorded = ((JavascriptExecutor) ui.driver()).executeScript("return window.__dialogs || [];");
-        assertThat((List<Object>) recorded).as("JavaScript dialogs opened by the page").isEmpty();
+        assertThat(ui.dialogs()).as("JavaScript dialogs opened by the page").isEmpty();
         // A native dialog that bypassed the spy would still be open: there must be none.
         Eventually.assertThat(() -> {
             try {
