@@ -1,6 +1,7 @@
 package io.github.kal9941.saucedemo.pages;
 
 import org.openqa.selenium.By;
+import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.Rectangle;
 import org.openqa.selenium.WebDriver;
 
@@ -48,7 +49,21 @@ public class HeaderComponent extends UiComponent {
 
     public void logout() {
         openMenu();
+        chooseLogout();
+    }
+
+    /** Clicks Logout in the side menu that is already open. */
+    public void chooseLogout() {
         click(LOGOUT_LINK);
+    }
+
+    public Rectangle menuRect() {
+        return visible(MENU_CONTAINER).getRect();
+    }
+
+    /** Width available to the page, without the scroll bar. */
+    public int pageWidth() {
+        return ((Number) ((JavascriptExecutor) driver).executeScript("return document.documentElement.clientWidth;")).intValue();
     }
 
     public Rectangle cartLinkRect() {

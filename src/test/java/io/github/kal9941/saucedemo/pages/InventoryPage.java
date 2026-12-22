@@ -120,6 +120,25 @@ public class InventoryPage extends BasePage {
                 .toList();
     }
 
+    /** A product picture as the browser shows it: the picture itself, or only its alternative text. */
+    public record ProductImage(String alternativeText, boolean displayed) {
+    }
+
+    /** Every product image, in list order. A picture that could not be loaded has no natural width. */
+    public List<ProductImage> images() {
+        visible(ITEMS);
+        return driver.findElements(By.cssSelector("img.inventory_item_img")).stream()
+                .map(image -> new ProductImage(image.getDomProperty("alt"), !"0".equals(image.getDomProperty("naturalWidth"))))
+                .toList();
+    }
+
+    /** Whether the page can still fetch a file from its own server, bypassing the cache. */
+    public boolean canReachTheServer() {
+        return Boolean.TRUE.equals(((JavascriptExecutor) driver).executeAsyncScript("""
+                const done = arguments[arguments.length - 1];
+                fetch('/robots.txt', { cache: 'no-store' }).then(() => done(true), () => done(false));"""));
+    }
+
     /** The {@code value} of the selected sort option ({@code az}, {@code za}, {@code lohi}, {@code hilo}). */
     public String selectedSortValue() {
         return new Select(visible(SORT_SELECT)).getFirstSelectedOption().getDomProperty("value");

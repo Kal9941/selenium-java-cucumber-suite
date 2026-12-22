@@ -1,11 +1,11 @@
 # ROADMAP.md — Status, Prioritized Backlog and Coordination · selenium-java-cucumber-suite
 
-> **Updated:** 2026-12-22 · **How to read:** hot down to `<!-- end-hot -->` — §1 numbers, §2 backlog table (title + 1 line), §3 pointer, §4 multi-session. Cold: §5 body of each item (`Grep "#### P1-04"`). Validation and delivery history: `LOGS.md`.
+> **Updated:** 2026-12-22 · **How to read:** hot down to `<!-- end-hot -->` — §1 numbers, §2 backlog table (title + 1 line), §3 pointer, §4 multi-session. Cold: §5 body of each item (`Grep "#### P1-05"`). Validation and delivery history: `LOGS.md`.
 
 ## 1. Status
-- **112 tests** — login 12 · inventory 5 · cart 6 · checkout 5 · special users 14 · API 7 · unit 63 (same source as `PROJECT_CONTEXT.md` §1); 196 executions across 3 browsers + API + unit.
+- **118 tests** — login 12 · inventory 5 · cart 6 · checkout 5 · special users 14 · browser control 6 · API 7 · unit 63 (same source as `PROJECT_CONTEXT.md` §1); 214 executions across 3 browsers + API + unit.
 - Active exceptions (`@wip`, skipped, intentionally red): none.
-- Version: **v1.0** delivered: green locally and on CI on Chrome, Firefox and Edge (run 48618862797); **v2.0** delivered: API mock mode (P1-02, PR #1) and special users (P1-01, PR #2), both merged to `main` on 2026-12-11; CI 6/6 green (run 48714146081); release v2.0.0. **v3.0** in progress: "extract the most from Selenium", P1-03..P1-09 in order, one PR each; plan in §5 "v3.0 plan". P1-03 delivered (PR #4, 2026-12-21); next P1-04.
+- Version: **v1.0** delivered: green locally and on CI on Chrome, Firefox and Edge (run 48618862797); **v2.0** delivered: API mock mode (P1-02, PR #1) and special users (P1-01, PR #2), both merged to `main` on 2026-12-11; CI 6/6 green (run 48714146081); release v2.0.0. **v3.0** in progress: "extract the most from Selenium", P1-03..P1-09 in order, one PR each; plan in §5 "v3.0 plan". P1-03 (PR #4, 2026-12-21) and P1-04 (PR #11, 2026-12-22) delivered; next P1-05.
 
 ---
 
@@ -14,7 +14,6 @@
 
 | ID | Item | Summary | Detail |
 |---|---|---|---|
-| P1-04 | v3 · Active BiDi on SauceDemo | intercept/mock/fail requests (was P2-05), preload script, emulation, print PDF, screenshots | §5 P1-04 |
 | P1-05 | v3 · Advanced interaction on SauceDemo | Actions API keyboard/mouse, relative locators, windows and tabs | §5 P1-05 |
 | P1-06 | v3 · Selenium Grid | `RemoteWebDriver` + Docker Compose grid, session video, CI job (was P2-01) | §5 P1-06 |
 | P1-07 | v3 · Selenium capabilities feature | selenium.dev test pages: Shadow DOM, iframes, drag and drop, upload/download, virtual authenticator | §5 P1-07 |
@@ -53,11 +52,6 @@
 - Order = table order, one PR each: observability first (helps diagnose the rest), Grid before the capabilities feature (remote upload/download need it), Allure last.
 - Every item: measure on the real target per browser first (`[R-REAL]`); a capability a browser lacks is excluded by a documented tag rule, never a silent skip; `@wip` until operator validation; counts and inventory synced per delivery.
 
-#### P1-04 · Active BiDi on SauceDemo
-- Network interception (was P2-05): `Network.addIntercept` + `provideResponse`/`failRequest`: fail the product images, slow or fail a static asset, prove the UI behavior; payloads from real captures.
-- `script.addPreloadScript` (e.g. capture dialogs or errors before page scripts run, replacing the `window.__dialogs` injection), `browsingContext.print` of the order confirmation (PDF checked for the order text), element and full-page screenshots, viewport/device emulation (side menu on a narrow viewport).
-- Measure BiDi support per browser first: Chrome, Firefox and Edge differ on emulation and print.
-
 #### P1-05 · Advanced interaction on SauceDemo
 - Actions API: keyboard-only login and checkout (Tab/Enter), hover, scroll by wheel to the footer.
 - Relative locators (`RelativeLocator.with(...).below/toRightOf`): price next to name, button below price, against the catalog oracle.
@@ -72,7 +66,7 @@
 - Third-party pages: record their behavior in `AGENTS.md` §4 like SauceDemo; any page change is an operator decision, not a weaker assertion.
 
 #### P1-08 · Accessibility and visual checks
-- `com.deque.html.axe-core:selenium` on each main SauceDemo page with a severity threshold (was P2-02); visual baselines per browser from element/full-page screenshots with a tolerance; `visual_user` must fail the baseline.
+- `com.deque.html.axe-core:selenium` on each main SauceDemo page with a severity threshold (was P2-02); visual baselines per browser from BiDi element/full-page screenshots (measured on the 3 browsers in P1-04) with a tolerance; `visual_user` must fail the baseline.
 
 #### P1-09 · Published Allure report
 - Generate the Allure HTML from `target/allure-results` in CI and publish it with history on GitHub Pages; link it from the README (was P2-04). Last item: it shows the command logs, PDFs and screenshots of P1-03..P1-08.

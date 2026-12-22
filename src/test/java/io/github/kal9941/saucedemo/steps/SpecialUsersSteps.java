@@ -14,7 +14,6 @@ import io.github.kal9941.saucedemo.support.Eventually;
 import java.math.BigDecimal;
 import java.util.Comparator;
 import java.util.HashMap;
-import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.Rectangle;
 import java.time.Duration;
 import java.util.Arrays;
@@ -127,10 +126,9 @@ public class SpecialUsersSteps {
     }
 
     @Then("a JavaScript dialog was opened saying {string}")
-    @SuppressWarnings("unchecked")
     public void aJavaScriptDialogWasOpenedSaying(String message) {
-        Eventually.assertThat(() -> (List<Object>) ((JavascriptExecutor) ui.driver()).executeScript("return window.__dialogs || [];"),
-                dialogs -> assertThat(dialogs).as("JavaScript dialogs opened by the page").anySatisfy(d -> assertThat(String.valueOf(d)).contains(message)));
+        Eventually.assertThat(() -> ui.dialogs(),
+                dialogs -> assertThat(dialogs).as("JavaScript dialogs opened by the page").anySatisfy(d -> assertThat(d).contains(message)));
     }
 
     @Then("the page raised as many {string} errors as there are products with an odd inventory id")

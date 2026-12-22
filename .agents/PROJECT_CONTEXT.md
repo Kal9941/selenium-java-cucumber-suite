@@ -26,9 +26,10 @@ Selenium 4 + Java + Cucumber counterpart of `cypress-bdd-suite` and `playwright-
 | `features/ui/cart.feature` | 6 | add/remove, badge, button state, persistence | `@authenticated` |
 | `features/ui/checkout.feature` | 5 | purchase, totals oracle, 3 required fields | `@authenticated` |
 | `features/ui/special-users.feature` | 14 | problem/error/performance glitch/visual users' deliberate glitches with BiDi evidence and geometry | logged out, login per role |
+| `features/ui/browser-control.feature` | 6 | failing images and telemetry, offline cart, phone screen, order PDF, through WebDriver BiDi | Selenium-only: no counterpart in the Playwright suite |
 | `features/api/users.feature` | 7 | GET list/one/404, POST, PUT, PATCH, DELETE with strict contracts | `@api` |
 | `unit/*Test.java` | 63 | classifier (14), locator parsing (4), trace refinement (4), contracts (4), mock filter (10), env (2), command log (13), failure log (2), repetition harness (10) | framework self-tests, no browser |
-| **Total** | **112** | 42 UI × 3 browsers + 7 API + 63 unit = **196 executions** | |
+| **Total** | **118** | 48 UI × 3 browsers + 7 API + 63 unit = **214 executions** | |
 
 Current exceptions (`@wip`, skipped, intentionally red): see `ROADMAP.md` §1. History: `LOGS.md`.
 
@@ -36,9 +37,9 @@ Current exceptions (`@wip`, skipped, intentionally red): see `ROADMAP.md` §1. H
 
 ## 2. Tech stack
 - Java 21 (Temurin) · Maven 3.10.3 through the Maven Wrapper · compiler with `-Xlint:all -Werror`.
-- Selenium 4.54 (Selenium Manager resolves drivers; WebDriver BiDi for network/console capture).
+- Selenium 4.54 (Selenium Manager resolves drivers; WebDriver BiDi for network/console capture and browser control).
 - Cucumber 8.1 on the JUnit Platform 6.1 (Suite engine) · PicoContainer for per-scenario state · JUnit Jupiter for unit tests.
-- REST Assured 7 · networknt json-schema-validator 3 (draft-07) · Jackson 3 · AssertJ · DataFaker 3 · dotenv-java.
+- REST Assured 7 · networknt json-schema-validator 3 (draft-07) · Jackson 3 · AssertJ · DataFaker 3 · dotenv-java · PDFBox 3 (text of printed pages).
 - Reports: Allure 3 (`allure-cucumber8-jvm`), Cucumber HTML + JUnit XML, failure artifacts. CI: GitHub Actions.
 
 ---
@@ -57,7 +58,8 @@ src/test/java/io/github/kal9941/saucedemo/
   RepeatPlan.java              its pure rules: selection, per-repetition reports, verdict, tally
   config/                      Env (validated configuration), Browser
   data/                        Users, Product (catalog oracle), Factories (DataFaker), SecurityPayloads
-  driver/                      DriverFactory (Chrome/Firefox/Edge), AuthSession (login once, reuse cookie)
+  driver/                      DriverFactory (Chrome/Firefox/Edge), AuthSession (login once, reuse cookie),
+                               BrowserControl (BiDi: request faults, offline, viewport, print)
   pages/                       UiComponent, BasePage, HeaderComponent, Login, Inventory, Cart, Checkout*
   api/                         UsersApi (Service Object), ExchangeRecorder, Contracts (JSON Schema)
   api/mocks/                   MockUsersFilter (hermetic /users mock), RecordUsersFixture (fixture recorder)
@@ -65,8 +67,9 @@ src/test/java/io/github/kal9941/saucedemo/
   steps/                       step definitions + ParameterTypes
   hooks/                       Hooks (browser lifecycle, session reuse, failure artifacts)
   diagnostics/                 classifier, failure trace, BiDi recorder, DOM probe, artifacts, listener,
-                               inspector, CommandLog (WebDriverListener via EventFiringDecorator)
-  support/                     Money, Eventually, FileTrees
+                               inspector, CommandLog (WebDriverListener via EventFiringDecorator),
+                               DialogSpy (BiDi preload script)
+  support/                     Money, Eventually, FileTrees, PdfText
   unit/                        framework self-tests (Jupiter)
 src/test/resources/
   features/ui/ features/api/   Gherkin
@@ -150,6 +153,7 @@ Unknown or non-numeric id (e.g. `999999`, `abc`), measured 2026-12-10:
 | API /users | §10.5 `users.feature` | 7 |
 | Framework self-tests | §10.6 `unit/*Test.java` | 63 |
 | Special users | §10.7 `special-users.feature` | 14 |
+| Browser control (BiDi) | §10.8 `browser-control.feature` | 6 |
 
 ### 10.1 `features/ui/login.feature`
 | # | Line | Scenario | Validates |
@@ -230,3 +234,13 @@ Unknown or non-numeric id (e.g. `999999`, `abc`), measured 2026-12-10:
 | 12 | 92 | Should show the 404 placeholder image only for the first product to the visual user | only the first image is the `sl-404` asset |
 | 13 | 96 | Should misalign the add-to-cart button of the last product for the visual user | last button x differs from its column mate |
 | 14 | 100 | Should move the cart icon out of line with the menu button for the visual user | vertical centers differ by more than 2 px |
+
+### 10.8 `features/ui/browser-control.feature`
+| # | Line | Scenario | Validates |
+|---|---|---|---|
+| 1 | 8 | Should keep the catalog usable when the product images are unavailable | 6 broken images keep the product name as alternative text, 503 simulated with `provideResponse`; adding to the cart still works |
+| 2 | 16 | Should log in while the telemetry service is unreachable | login lands on Products; every `events.backtrace.io` call fails (`failRequest`), none answered |
+| 3 | 24 | Should keep the cart working while the browser is offline | offline emulation proven by a failing fetch; add to cart, badge and cart page still work |
+| 4 | 36 | Should list the products in one column on a phone screen | 2 columns at 1280×720, 1 at 390×844 (`setViewport`) |
+| 5 | 42 | Should open the side menu over the whole phone screen and log out from it | menu as wide as the page, Logout works from it |
+| 6 | 53 | Should print the order confirmation to PDF | text of the printed PDF (`browsingContext.print`, PDFBox) has the confirmation; PDF attached to the report |
