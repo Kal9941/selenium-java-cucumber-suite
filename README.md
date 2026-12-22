@@ -158,7 +158,7 @@ Reports: `target/cucumber/report.html`; Allure with `allure serve target/allure-
 ## 🔄 CI/CD
 
 1. **Quality gates:** `.agents` docs lint + compile with `-Werror` + framework unit tests.
-2. **API job**, **API mock job** (`-Dmocks=true`, network unreachable on purpose) and **UI matrix** (Chrome, Firefox, Edge on `ubuntu-latest`), all after the gates. Each job retries the Maven Wrapper download, and the UI job relaxes Ubuntu 24.04's AppArmor user-namespace restriction so Edge starts with its sandbox on.
+2. **API job**, **API mock job** (`-Dmocks=true`, network unreachable on purpose) and **UI matrix** (Chrome, Firefox, Edge on `ubuntu-latest`), all after the gates. Each job takes Maven from the CI cache, or downloads it with a mirror as fallback (`scripts/ci-warm-up-maven.sh`), and the UI job relaxes Ubuntu 24.04's AppArmor user-namespace restriction so Edge starts with its sandbox on.
 3. Cucumber HTML, Allure results and failure artifacts uploaded per job.
 
 ---
