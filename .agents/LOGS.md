@@ -5,6 +5,7 @@
 
 ## 1. Validation log (newest first)
 > One line per event, newest first: `- <YYYY-MM-DD> (<session>) · <file/ids> · Issue/PR · result`.
+- 2026-12-22 (acf) · `.agents/` · operator request · ACF v2.7.0: `ask-destructive.js` no longer asks when nothing is lost (temporary folders, build output, local database reset, text); `[R-DESTRUCT]` adjusted; docs lint green.
 - 2026-12-21 (acf) · `.agents/` · operator request · ACF v2.6.0: new common rules (`[R-RESULT]`, `[R-TESTGUARD]`, `[R-DESTRUCT]`, `[R-REUSE]`, `[R-DEPS]`), profile rules revised, `guards/` added; docs lint green.
 - 2026-12-21 (acf) · `.agents/`, `scripts/lint-agents.js` · operator request · ACF v2.5.0: linter and skills from the templates, new `[R-FRESH]` and `[R-COUNT]`; docs lint green.
 - 2026-12-21 (Selenium) · P1-03 command log + repetition harness · PR #4 · operator-validated after merge; CI run 50857206576 6/6 green; unit 60/60, `cart.feature` [chrome], provoked failure and `--repeat` via `./run` / `.\run.ps1` checked locally.
