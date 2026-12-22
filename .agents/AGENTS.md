@@ -239,7 +239,7 @@ Use them when a new screen appears or an element must be identified without DevT
 - The workflow triggers only on push/PR to `main`: a PR stacked on another branch, or a base change after the push, runs no CI → `gh workflow run selenium.yml --ref <branch>`; the checks attach to the commit and show on the PR. (2026-12-11, PR #2)
 - `-DargLine=…` on the Maven command line is ignored: the pom sets `<argLine>` explicitly. A per-run value for the forked JVM goes as a `-D` user property (Surefire forwards it) or an environment variable. An XML comment in `pom.xml` cannot contain `--` (the POM stops parsing). (2026-12-21, P1-03)
 - `run.ps1` stays ASCII-only: it has no BOM and Windows PowerShell 5.1 reads it as ANSI. (2026-12-21, P1-03)
-- PRs merge with `gh pr merge <n> --rebase` (linear `main`, no merge commits). Rebase merge rewrites SHAs: a stacked branch moves with `git rebase --onto origin/main <old-base>` + `--force-with-lease` + `gh pr edit <n> --base main`; deleting merged local branches needs `git branch -D`. (2026-12-11, PRs #1/#2)
+- PRs merge with `gh pr merge <n> --squash --delete-branch` (§6.3; linear `main`, no merge commits). Squash merge rewrites SHAs: a stacked branch moves with `git rebase --onto origin/main <old-base>` + `--force-with-lease` + `gh pr edit <n> --base main`; deleting merged local branches needs `git branch -D`. (2026-12-22, PR #8)
 
 ### 2.3 Failure signatures (Grep the log/error)
 | Symptom | Probable cause |
