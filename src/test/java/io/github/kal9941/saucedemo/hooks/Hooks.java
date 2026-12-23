@@ -42,6 +42,15 @@ public class Hooks {
         Allure.parameter("api-mode", mode);
     }
 
+    /**
+     * Stamps every UI scenario with its browser in the Allure result. The published report merges the
+     * runs of the 3 browsers, and without it Allure reads them as retries of a single test.
+     */
+    @Before(value = "@ui", order = 0)
+    public void labelBrowser() {
+        Allure.parameter("browser", Env.BROWSER.label());
+    }
+
     @Before(value = "@ui", order = 0)
     public void startBrowser(Scenario scenario) {
         ui.start(scenario);
