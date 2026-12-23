@@ -43,7 +43,7 @@ public class UiSession {
 
     public void start(Scenario scenario) {
         this.scenario = scenario;
-        this.raw = DriverFactory.create(Env.BROWSER, Env.HEADLESS);
+        this.raw = DriverFactory.create(Env.BROWSER, Env.HEADLESS, scenario.getName());
         this.recorder = BrowserEventRecorder.start(raw);
         // Every command the scenario sends goes through the decorator into its own command log;
         // diagnostics use the raw driver so they never show up in it (P1-03).

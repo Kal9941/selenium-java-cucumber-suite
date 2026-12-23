@@ -117,7 +117,7 @@ Operating discipline checklist, not testing technique (that is §1–§5). Valid
 - Java 21 is required; `./mvnw` (or `mvnw.cmd`) downloads Maven 3.10.3 on first use. No global Maven.
 - Operator shortcut: `./run` (bash) / `.\run` (PowerShell) — menu or `./run ui firefox cart`, `./run ui "<title>" --show`, `--repeat N` (§1.2.1); it prints the Maven command. `./run all` / `all all` are regressions: same `[R-RUN]` limit. Change both scripts together.
 - One scenario: `./mvnw test -Pui -Dbrowser=chrome -Dcucumber.filter.name="^Should keep the cart"`. One feature: `-Dcucumber.features=src/test/resources/features/ui/cart.feature` (prints an expected Cucumber warning about discovery selectors).
-- By layer: `./mvnw test -Punit` (framework self-tests, no browser) · `-Papi` (`-Dmocks=true` / `./run api --mock`: no network, `[R-MOCK]` · fixture: `-Precord-mocks`) · `-Pui -Dbrowser=chrome|firefox|edge`. Watch the browser: add `-Dheadless=false`.
+- By layer: `./mvnw test -Punit` (framework self-tests, no browser) · `-Papi` (`-Dmocks=true` / `./run api --mock`: no network, `[R-MOCK]` · fixture: `-Precord-mocks`) · `-Pui -Dbrowser=chrome|firefox|edge`. Watch the browser: add `-Dheadless=false`. On the Selenium Grid: `./run ui <browser> --grid`.
 - **Delivery footer** (every turn that created/changed a scenario): (1) file, line and `[R-TEST-ID]` of each scenario; (2) `grep` result for `@wip` in the touched features; (3) the command for the operator to watch it (`-Dheadless=false`); (4) commit-style summary; (5) issues validated in the session.
 
 ### 1.4 Multi-session `[R-MULTI]`
@@ -235,6 +235,7 @@ Use them when a new screen appears or an element must be identified without DevT
 - The compiler runs with `-Xlint:all -Werror`: any warning breaks the build on purpose. (2026-12-10)
 - Push rejected with `refusing to allow an OAuth App to create or update workflow … without workflow scope` → the operator runs `gh auth refresh -h github.com -s workflow` (interactive, never by the agent). (2026-12-10, sibling suite)
 - CI = `.github/workflows/selenium.yml`: quality gates (unit + docs lint) → API job + API mock job (`-Dmocks=true`, unreachable URL) + UI matrix chrome/firefox/edge on `ubuntu-latest`, which ships the 3 browsers; Selenium Manager fetches the drivers. (2026-12-10)
+- Job `grid`: the UI scenarios on Chrome through `docker-compose.yml`; its artifact is `grid-chrome`, outside the `reports-*` pattern, or the published report would read them as retries. (2026-12-23, P1-06)
 - Job `report` (push to `main` only): merges `target/allure-results` of every job, carries `history/` over from the `gh-pages` branch and publishes https://kal9941.github.io/selenium-java-cucumber-suite/ . The report is **public**: whatever a scenario attaches is published, so secrets stay masked (`Sanitize`). (2026-12-23, P1-09)
 - `wget: Failed to fetch … apache-maven-3.10.3-bin.zip` before any test: `repo1.maven.org` refused that runner, and retries from the same runner failed too (9 of 182 warm-ups, 2026-12-10 to 12-22). `setup-java@v4` cached only `~/.m2/repository` → `setup-java@v6` also caches the wrapper's Maven, and `scripts/ci-warm-up-maven.sh` falls back to a mirror (same SHA-256) and logs the real download error. If both refuse: `gh run rerun <id> --failed`. The mirror path was checked locally only, not yet on CI. (2026-12-22, PR #7)
 - Log of one CI job: `gh api --allow-escape-sequences repos/<owner>/<repo>/actions/jobs/<job-id>/logs`; without the flag the output came back empty. (2026-12-22, PR #7)
@@ -323,6 +324,11 @@ Use them when a new screen appears or an element must be identified without DevT
 - `Actions.scrollToElement` on an element outside the viewport throws `MoveTargetOutOfBoundsException` on Firefox: use `scrollByAmount` with the measured distance. (2026-12-22, P1-05)
 - Right after a link opens a tab, Firefox still reports `about:blank`: read the URL inside `Eventually`. (2026-12-22, P1-05)
 - Running 9 browsers at once (3 copies × 3 scenarios), Firefox hit the 15 s page-load timeout once in the login hook; 24/24 repetitions with 3 browsers passed. Cause not proven. (2026-12-23, P1-05)
+- **Selenium Grid (measured 2026-12-23, P1-06, docker-selenium 4.54.0-20261124):**
+  - The Grid returns the BiDi address built from `SE_NODE_GRID_URL`: with `http://hub:4444` every BiDi scenario failed outside Docker (`Unable to create a BiDi connection`, `UnresolvedAddressException`). It must be the address the tests use.
+  - The node images record by themselves (`se:recordVideo`, `se:name` = file name); no `selenium/video` container. One session per container, or a video mixes two scenarios. A headless browser records a blank screen.
+  - With `se:retainOnFailure` the video survives only if `fireSessionEvent("test:failed")` runs before `quit()` (`DriverFactory.reportFailure`): provoked failure on Firefox and Edge, only that video of 17 was kept.
+  - The hub image has no healthcheck; `docker-compose.yml` adds `check-grid.sh`, healthy once a node has registered. 3 nodes take ~2 GB while running.
 - Covering an element with another one yields `ElementClickInterceptedException` naming the receiving element; opening the SauceDemo side menu does **not** cover the inventory buttons. (2026-12-10)
 
 ## 5. Reports, runner and diagnostics `[R-ERR]`

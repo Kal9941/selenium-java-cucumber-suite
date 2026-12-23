@@ -8,6 +8,7 @@
 #   options: --show (watch the browser)  --label <name> (SESSION_LABEL)  --report (open the HTML report)
 #   .\run api --mock                         API layer on the in-memory mock, no network (api layer only)
 #   .\run ui chrome "Should keep the cart" --repeat 30   one scenario or feature N times, one at a time
+#   .\run ui firefox --grid                  UI on the Selenium Grid of docker-compose.yml (Docker running); videos of failures in reports/videos
 #   anything after -- goes straight to Maven: .\run ui -- -X
 # Script blocked by the execution policy? powershell -ExecutionPolicy Bypass -File .\run.ps1 ...
 $ErrorActionPreference = 'Stop'
@@ -19,7 +20,7 @@ $Browsers = @('chrome', 'firefox', 'edge')
 function Stop-Run([string]$Message) { Write-Host "error: $Message" -ForegroundColor Red; exit 2 }
 
 function Show-Usage {
-    Get-Content -LiteralPath $PSCommandPath -TotalCount 12 |
+    Get-Content -LiteralPath $PSCommandPath -TotalCount 13 |
         ForEach-Object { $_ -replace '^# ?', '' }
     exit 0
 }
@@ -62,7 +63,7 @@ function Select-Option([string]$Prompt, [string[]]$Options) {
 }
 
 # ---- arguments -------------------------------------------------------------------------------
-$layer = ''; $browser = ''; $feature = ''; $scenario = ''; $show = $false; $label = ''; $report = $false; $mock = $false; $repeat = ''
+$layer = ''; $browser = ''; $feature = ''; $scenario = ''; $show = $false; $label = ''; $report = $false; $mock = $false; $grid = $false; $repeat = ''
 $extra = @()
 $cliArgs = @($args)
 for ($i = 0; $i -lt $cliArgs.Count; $i++) {
@@ -72,6 +73,7 @@ for ($i = 0; $i -lt $cliArgs.Count; $i++) {
         '^--show$' { $show = $true; continue }
         '^--report$' { $report = $true; continue }
         '^--mock$' { $mock = $true; continue }
+        '^--grid$' { $grid = $true; continue }
         '^--label$' {
             if ($i + 1 -ge $cliArgs.Count) { Stop-Run '--label needs a value' }
             $i++; $label = [string]$cliArgs[$i]; continue
@@ -136,6 +138,12 @@ if (-not $layer) {
 # ---- build the Maven runs --------------------------------------------------------------------
 if (-not $layer) { Stop-Run 'nothing to run' }
 if ($mock -and $layer -ne 'api') { Stop-Run '--mock applies to the API layer: .\run api --mock' }
+if ($grid) {
+    if ($layer -ne 'ui') { Stop-Run '--grid applies to the UI layer: .\run ui chrome --grid' }
+    if ($show) { Stop-Run '--show opens a browser on this machine; on the Grid, watch the video in reports/videos (-- -Dvideo=all keeps every one)' }
+    $dockerServer = try { docker version --format '{{.Server.Version}}' 2>$null } catch { $null }
+    if (-not $dockerServer) { Stop-Run '--grid needs Docker running' }
+}
 if ($repeat) {
     if ($repeat -notmatch '^[1-9][0-9]*$') { Stop-Run "--repeat needs a positive number, got '$repeat'" }
     if ($layer -ne 'ui' -and $layer -ne 'api') { Stop-Run '--repeat applies to one ui or api scenario: .\run ui chrome "<title>" --repeat 30' }
@@ -163,6 +171,8 @@ $common = @('-B', '-ntp')
 if ($feature) { $common += "-Dcucumber.features=$(Get-FeaturePath $feature)" }
 if ($scenario) { $common += "-Dcucumber.filter.name=$(Get-NameFilter $scenario)" }
 if ($show) { $common += '-Dheadless=false' }
+# Headed on purpose: the Grid records its virtual screen, where a headless browser shows nothing.
+if ($grid) { $common += '-Dgrid.url=http://localhost:4444', '-Dheadless=false' }
 
 $steps = @()
 if ($layer -eq 'unit' -or $layer -eq 'all') { $steps += [pscustomobject]@{ Desc = 'unit tests'; Profile = 'unit'; Browser = '' } }
@@ -216,8 +226,14 @@ foreach ($step in $steps) {
     Write-Host "> $($step.Desc)" -ForegroundColor Cyan
     Write-Host ('  .\mvnw.cmd test ' + (($mvnArgs | ForEach-Object { if ($_ -match ' ') { "`"$_`"" } else { $_ } }) -join ' '))
     $t0 = Get-Date
+    if ($grid) {
+        New-Item -ItemType Directory -Force 'reports/videos' | Out-Null
+        docker compose --profile $step.Browser up -d --wait
+        if ($LASTEXITCODE -ne 0) { docker compose --profile $step.Browser down; Stop-Run 'the Selenium Grid did not start' }
+    }
     & "$PSScriptRoot\mvnw.cmd" test @mvnArgs
     $code = $LASTEXITCODE
+    if ($grid) { docker compose --profile $step.Browser down }
     $status = if ($code -eq 0) { 'passed' } else { $failed = $true; "FAILED (exit $code)" }
     $results += '{0,-28} {1,-18} {2,4}s' -f $step.Desc, $status, [int]((Get-Date) - $t0).TotalSeconds
 }

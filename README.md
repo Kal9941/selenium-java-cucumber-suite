@@ -7,7 +7,7 @@
 ![REST Assured](https://img.shields.io/badge/API-REST%20Assured%207-1E8CBE?style=for-the-badge)
 [![AI Governance](https://img.shields.io/badge/AI%20Governance-ACF-blueviolet?style=for-the-badge)](#-ai-agent-governance-agents)
 
-> **129 tests · 247 executions** on Chrome, Firefox and Edge · [SauceDemo](https://www.saucedemo.com) (web) and [JSONPlaceholder](https://jsonplaceholder.typicode.com) (REST API) · the Selenium 4 + Java 21 + Cucumber counterpart of [cypress-bdd-suite](https://github.com/Kal9941/cypress-bdd-suite) and [playwright-e2e-suite](https://github.com/Kal9941/playwright-e2e-suite), with the same scenario titles so the three tools can be compared side by side.
+> **131 tests · 249 executions** on Chrome, Firefox and Edge · [SauceDemo](https://www.saucedemo.com) (web) and [JSONPlaceholder](https://jsonplaceholder.typicode.com) (REST API) · the Selenium 4 + Java 21 + Cucumber counterpart of [cypress-bdd-suite](https://github.com/Kal9941/cypress-bdd-suite) and [playwright-e2e-suite](https://github.com/Kal9941/playwright-e2e-suite), with the same scenario titles so the three tools can be compared side by side.
 
 ---
 
@@ -15,12 +15,12 @@
 
 | Capability | Implementation | Result |
 | :--- | :--- | :--- |
-| **Cross-browser coverage** | 59 UI scenarios × Chrome, Firefox, Edge + 7 API + 63 unit tests | **247 executions** per run |
+| **Cross-browser coverage** | 59 UI scenarios × Chrome, Firefox, Edge + 7 API + 65 unit tests | **249 executions** per run |
 | **Business-readable specs** | Cucumber Gherkin with catalog-backed parameter types (`{product}`) | A typo in a product name fails at the step, not as a missing element |
 | **Isolation + speed** | One fresh browser per scenario, 3 in parallel; login done once and the session cookie reused | No state shared between scenarios, no repeated login in cart/checkout |
 | **Contract stability** | **JSON Schema draft-07** with `additionalProperties: false` at every level | An extra, missing or retyped field fails with the full list of violations |
 | **Mean Time to Diagnose** | 9-category **failure classifier** + **failure trace** probing every locator quoted in the error, BiDi network/console capture, and the last 50 WebDriver commands (`EventFiringDecorator`) | A red scenario arrives with category, cause, next action and the commands that led to it |
-| **Self-tested tooling** | 63 unit tests pin the classifier, locator parsing, trace refinement, contracts, the API mock, the command log and the repetition harness against real Selenium and API behavior | Diagnostics checked without a browser on every CI run |
+| **Self-tested tooling** | 65 unit tests pin the classifier, locator parsing, trace refinement, contracts, the API mock, the command log and the repetition harness against real Selenium and API behavior | Diagnostics checked without a browser on every CI run |
 | **Independent oracles** | Expected prices, tax and totals computed from the catalog with `BigDecimal` | Checkout math is verified, not copied from the screen |
 | **AI agent governance** | [Agents Context Framework](https://github.com/Kal9941/agents-context-framework) hot/cold memory in `.agents/` | Rules, status and history linted on every pull request |
 
@@ -87,8 +87,8 @@ graph TD
 | `features/ui/browser-control.feature` | through WebDriver BiDi: unavailable product images, unreachable telemetry, offline cart, phone screen, order confirmation printed to PDF (Selenium only) | 6 |
 | `features/ui/advanced-interaction.feature` | keyboard-only login, cart and checkout, hover, mouse wheel, relative locators, several tabs (Selenium only) | 11 |
 | `features/api/users.feature` | GET list/one/404, POST, PUT, PATCH, DELETE with strict contracts | 7 |
-| `unit/*Test.java` | classifier (14), locator parsing (4), trace refinement (4), contracts (4), API mock (10), env (2), command log (13), failure log (2), repetition harness (10) — no browser | 63 |
-| **Total** | **59 UI × 3 browsers + 7 API + 63 unit** | **129** |
+| `unit/*Test.java` | classifier (14), locator parsing (4), trace refinement (4), contracts (4), API mock (10), env (4), command log (13), failure log (2), repetition harness (10) — no browser | 65 |
+| **Total** | **59 UI × 3 browsers + 7 API + 65 unit** | **131** |
 
 ### 🐞 App behavior handled by this suite
 
@@ -136,6 +136,7 @@ With no arguments it opens a menu: layer → browser → all / one feature / one
 | `./run ui edge cart` | one feature (`login`, `inventory`, `cart`, `checkout`, `special-users`, `browser-control`, `advanced-interaction`, `users`) |
 | `./run ui "Should keep the cart" --show` | one scenario by the start of its title, browser visible; an unknown title is refused instead of running 0 scenarios |
 | `./run ui chrome "Should keep the cart" --repeat 30` | one scenario (or feature) 30 times in one JVM, one at a time: per-repetition artifacts (`<label>-rNN`) and reports (`target/cucumber/rNN/`), then `repeat 30: passed … · failed …` |
+| `./run ui firefox --grid` | the same scenarios on the Selenium Grid of `docker-compose.yml` (needs Docker): starts it, runs, stops it; videos of the failed scenarios in `reports/videos/` |
 | `./run all` · `./run all all` | unit + API + UI on Chrome · full regression on the 3 browsers |
 | `--label <name>` · `--report` · `-- <maven args>` | `SESSION_LABEL` for the artifacts · open the HTML report (with `--repeat`, the first failed repetition) · pass anything to Maven |
 
@@ -152,6 +153,7 @@ PowerShell blocks the script? `powershell -ExecutionPolicy Bypass -File .\run.ps
 | `./mvnw test -Pui -Dcucumber.filter.name="^Should keep the cart"` | one scenario by title |
 | `./mvnw test -Prepeat -Drepeat=30 -Dcucumber.filter.name="^Should keep the cart"` | repetition harness (needs a title or `-Dcucumber.features`) |
 | `./mvnw test -Pui -Dheadless=false` | watch the browser |
+| `./mvnw test -Pui -Dgrid.url=http://localhost:4444` | UI on a running Grid (`docker compose --profile chrome up -d --wait`); `-Dvideo=failed` (default), `all` or `off` |
 | `./mvnw test -Pui -Dsession.label=my-topic` | namespace the failure artifacts |
 
 Reports: the [published Allure report](https://kal9941.github.io/selenium-java-cucumber-suite/) of the last `main` run; locally, `target/cucumber/report.html` and Allure with `allure serve target/allure-results` (Allure CLI installed separately). Configuration: copy `.env.example` to `.env` or pass `-D` properties.
@@ -162,8 +164,9 @@ Reports: the [published Allure report](https://kal9941.github.io/selenium-java-c
 
 1. **Quality gates:** `.agents` docs lint + compile with `-Werror` + framework unit tests.
 2. **API job**, **API mock job** (`-Dmocks=true`, network unreachable on purpose) and **UI matrix** (Chrome, Firefox, Edge on `ubuntu-latest`), all after the gates. Each job takes Maven from the CI cache, or downloads it with a mirror as fallback (`scripts/ci-warm-up-maven.sh`), and the UI job relaxes Ubuntu 24.04's AppArmor user-namespace restriction so Edge starts with its sandbox on.
-3. Cucumber HTML, Allure results and failure artifacts uploaded per job.
-4. On `main`, a last job merges the Allure results of every job and publishes the [Allure report](https://kal9941.github.io/selenium-java-cucumber-suite/) with its trend history on GitHub Pages, also when a test job is red.
+3. **Grid job:** the UI scenarios on a Selenium Grid (3 Chrome containers from `docker-compose.yml`), with the videos of the failed ones as artifacts.
+4. Cucumber HTML, Allure results and failure artifacts uploaded per job.
+5. On `main`, a last job merges the Allure results of every job and publishes the [Allure report](https://kal9941.github.io/selenium-java-cucumber-suite/) with its trend history on GitHub Pages, also when a test job is red.
 
 ---
 

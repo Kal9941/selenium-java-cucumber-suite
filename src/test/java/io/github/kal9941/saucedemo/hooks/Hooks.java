@@ -11,6 +11,7 @@ import io.github.kal9941.saucedemo.diagnostics.FailureArtifacts;
 import io.github.kal9941.saucedemo.diagnostics.FailureListener;
 import io.github.kal9941.saucedemo.diagnostics.ScenarioRef;
 import io.github.kal9941.saucedemo.driver.AuthSession;
+import io.github.kal9941.saucedemo.driver.DriverFactory;
 import io.qameta.allure.Allure;
 
 /**
@@ -67,6 +68,9 @@ public class Hooks {
         Throwable error = FailureListener.takeError(scenario.getId());
         if (!scenario.isFailed()) {
             return;
+        }
+        if (ui.isStarted()) {
+            DriverFactory.reportFailure(ui.rawDriver());
         }
         // From the tags, not from the driver: a browser that failed to start is still a UI scenario.
         String project = scenario.getSourceTagNames().contains("@ui") ? Env.BROWSER.label() : "api";

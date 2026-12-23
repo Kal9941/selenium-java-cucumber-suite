@@ -145,6 +145,40 @@ jobs:
             reports/
           retention-days: 14
 
+  grid:
+    name: UI tests · Selenium Grid (chrome)
+    needs: quality-gates
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start the Grid
+        run: |
+          mkdir -p reports/videos && chmod 777 reports/videos
+          docker compose --profile chrome up -d --wait
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Warm up the Maven Wrapper (cached; mirror if the download is refused)
+        run: bash scripts/ci-warm-up-maven.sh
+      - name: Run UI scenarios on the Grid
+        run: ./mvnw -B -ntp test -Pui -Dbrowser=chrome -Dgrid.url=http://localhost:4444
+      - name: Grid log
+        if: ${{ failure() }}
+        run: docker compose --profile chrome logs --no-color --tail 200
+      # Not named "reports-*": the published report already has these scenarios on Chrome.
+      - name: Upload reports and the videos of the failed scenarios
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: grid-chrome
+          path: |
+            target/cucumber/
+            reports/
+          retention-days: 14
+
   report:
     name: Publish Allure report
     needs: [quality-gates, api, api-mock, ui]

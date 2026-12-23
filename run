@@ -9,6 +9,7 @@
 #   options: --show (watch the browser)  --label <name> (SESSION_LABEL)  --report (open the HTML report)
 #   ./run api --mock                        API layer on the in-memory mock, no network (api layer only)
 #   ./run ui chrome "Should keep the cart" --repeat 30   one scenario or feature N times, one at a time
+#   ./run ui firefox --grid                 UI on the Selenium Grid of docker-compose.yml (Docker running); videos of failures in reports/videos
 #   anything after -- goes straight to Maven: ./run ui -- -X
 set -uo pipefail
 cd "$(dirname "$0")"
@@ -17,7 +18,7 @@ FEATURES_DIR=src/test/resources/features
 BROWSERS=(chrome firefox edge)
 
 die() { echo "error: $*" >&2; exit 2; }
-usage() { sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'; exit "${1:-0}"; }
+usage() { sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'; exit "${1:-0}"; }
 
 feature_path() { # name -> path of the .feature file, empty if unknown
   local f
@@ -54,13 +55,14 @@ pick() { # pick <prompt> <options...> -> echoes the chosen option
 }
 
 # ---- arguments -------------------------------------------------------------------------------
-layer="" browser="" feature="" scenario="" show=false label="" report=false mock=false repeat="" extra=()
+layer="" browser="" feature="" scenario="" show=false label="" report=false mock=false grid=false repeat="" extra=()
 while [ $# -gt 0 ]; do
   case "$1" in
     -h|--help) usage ;;
     --show) show=true ;;
     --report) report=true ;;
     --mock) mock=true ;;
+    --grid) grid=true ;;
     --label) [ $# -ge 2 ] || die "--label needs a value"; label=$2; shift ;;
     --repeat) [ $# -ge 2 ] || die "--repeat needs a number"; repeat=$2; shift ;;
     --) shift; extra=("$@"); break ;;
@@ -115,6 +117,11 @@ fi
 # ---- build the Maven runs --------------------------------------------------------------------
 [ -n "$layer" ] || die "nothing to run"
 $mock && [ "$layer" != "api" ] && die "--mock applies to the API layer: ./run api --mock"
+if $grid; then
+  [ "$layer" = "ui" ] || die "--grid applies to the UI layer: ./run ui chrome --grid"
+  $show && die "--show opens a browser on this machine; on the Grid, watch the video in reports/videos (-- -Dvideo=all keeps every one)"
+  docker info >/dev/null 2>&1 || die "--grid needs Docker running"
+fi
 if [ -n "$repeat" ]; then
   [[ "$repeat" =~ ^[1-9][0-9]*$ ]] || die "--repeat needs a positive number, got '$repeat'"
   [ "$layer" = "ui" ] || [ "$layer" = "api" ] || die "--repeat applies to one ui or api scenario: ./run ui chrome \"<title>\" --repeat 30"
@@ -143,6 +150,8 @@ common=(-B -ntp)
 [ -n "$feature" ] && common+=("-Dcucumber.features=$(feature_path "$feature")")
 [ -n "$scenario" ] && common+=("-Dcucumber.filter.name=$(name_filter "$scenario")")
 $show && common+=(-Dheadless=false)
+# Headed on purpose: the Grid records its virtual screen, where a headless browser shows nothing.
+$grid && common+=(-Dgrid.url=http://localhost:4444 -Dheadless=false)
 
 steps=() # each step: "description;;profile;;browser"
 case "$layer" in
@@ -192,8 +201,13 @@ for step in "${steps[@]}"; do
   echo "▶ $desc"
   printf "  ./mvnw test"; printf " %q" "${args[@]}" "${extra[@]}"; echo
   t0=$(date +%s)
+  if $grid; then
+    mkdir -p reports/videos
+    docker compose --profile "$b" up -d --wait || { docker compose --profile "$b" down; die "the Selenium Grid did not start"; }
+  fi
   SESSION_LABEL=${step_label:-${SESSION_LABEL:-}} ./mvnw test "${args[@]}" "${extra[@]}"
   code=$?
+  $grid && docker compose --profile "$b" down
   [ $code -eq 0 ] && status="passed" || { status="FAILED (exit $code)"; failed=1; }
   results+=("$(printf '%-28s %-18s %4ss' "$desc" "$status" $(( $(date +%s) - t0 )))")
 done

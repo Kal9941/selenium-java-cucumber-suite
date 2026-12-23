@@ -3,6 +3,7 @@ package io.github.kal9941.saucedemo.config;
 import io.github.cdimascio.dotenv.Dotenv;
 import java.net.URI;
 import java.util.Locale;
+import java.util.Optional;
 
 /**
  * Validated run configuration. Resolution order for each key: JVM system property
@@ -18,7 +19,13 @@ public final class Env {
     public static final String API_URL = url("API_URL", "https://jsonplaceholder.typicode.com");
     public static final String SAUCE_PASSWORD = required("SAUCE_PASSWORD", "secret_sauce");
     public static final Browser BROWSER = Browser.parse(get("BROWSER", "chrome"));
-    public static final boolean HEADLESS = Boolean.parseBoolean(get("HEADLESS", "true"));
+
+    /** Selenium Grid that runs the browsers; empty (the default) runs them on this machine. */
+    public static final Optional<String> GRID_URL = Optional.ofNullable(get("GRID_URL", null)).map(value -> url("GRID_URL", value));
+    /** Which Grid sessions keep their video. */
+    public static final Video VIDEO = Video.parse(get("VIDEO", "failed"));
+    /** The Grid records its virtual screen, where a headless browser shows nothing: headed there by default. */
+    public static final boolean HEADLESS = Boolean.parseBoolean(get("HEADLESS", String.valueOf(GRID_URL.isEmpty())));
 
     /** Hermetic mode: the users API is answered by an in-process mock instead of the network. */
     public static final boolean MOCKS = strictBoolean("MOCKS", get("MOCKS", "false"));
