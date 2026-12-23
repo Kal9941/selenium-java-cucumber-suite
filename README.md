@@ -7,7 +7,7 @@
 ![REST Assured](https://img.shields.io/badge/API-REST%20Assured%207-1E8CBE?style=for-the-badge)
 [![AI Governance](https://img.shields.io/badge/AI%20Governance-ACF-blueviolet?style=for-the-badge)](#-ai-agent-governance-agents)
 
-> **140 tests · 275 executions** on Chrome, Firefox and Edge · [SauceDemo](https://www.saucedemo.com) (web) and [JSONPlaceholder](https://jsonplaceholder.typicode.com) (REST API) · the Selenium 4 + Java 21 + Cucumber counterpart of [cypress-bdd-suite](https://github.com/Kal9941/cypress-bdd-suite) and [playwright-e2e-suite](https://github.com/Kal9941/playwright-e2e-suite), with the same scenario titles so the three tools can be compared side by side.
+> **155 tests · 312 executions** on Chrome, Firefox and Edge · [SauceDemo](https://www.saucedemo.com) (web) and [JSONPlaceholder](https://jsonplaceholder.typicode.com) (REST API) · the Selenium 4 + Java 21 + Cucumber counterpart of [cypress-bdd-suite](https://github.com/Kal9941/cypress-bdd-suite) and [playwright-e2e-suite](https://github.com/Kal9941/playwright-e2e-suite), with the same scenario titles so the three tools can be compared side by side.
 
 [![Allure Report](https://img.shields.io/badge/Allure%20report-view%20live%20%E2%86%92-FF6A00?style=for-the-badge)](https://kal9941.github.io/selenium-java-cucumber-suite/)
 
@@ -17,14 +17,50 @@
 
 | Capability | Implementation | Result |
 | :--- | :--- | :--- |
-| **Cross-browser coverage** | 68 UI scenarios × Chrome, Firefox, Edge (1 of them not on Firefox) + 7 API + 65 unit tests | **275 executions** per run |
+| **Cross-browser coverage** | 79 UI scenarios × Chrome, Firefox, Edge (1 of them not on Firefox) + 7 API + 69 unit tests | **312 executions** per run |
 | **Business-readable specs** | Cucumber Gherkin with catalog-backed parameter types (`{product}`) | A typo in a product name fails at the step, not as a missing element |
 | **Isolation + speed** | One fresh browser per scenario, 3 in parallel; login done once and the session cookie reused | No state shared between scenarios, no repeated login in cart/checkout |
 | **Contract stability** | **JSON Schema draft-07** with `additionalProperties: false` at every level | An extra, missing or retyped field fails with the full list of violations |
 | **Mean Time to Diagnose** | 9-category **failure classifier** + **failure trace** probing every locator quoted in the error, BiDi network/console capture, and the last 50 WebDriver commands (`EventFiringDecorator`) | A red scenario arrives with category, cause, next action and the commands that led to it |
-| **Self-tested tooling** | 65 unit tests pin the classifier, locator parsing, trace refinement, contracts, the API mock, the command log and the repetition harness against real Selenium and API behavior | Diagnostics checked without a browser on every CI run |
+| **Self-tested tooling** | 69 unit tests pin the classifier, locator parsing, trace refinement, contracts, the API mock, the command log, the repetition harness and the image comparison against real Selenium and API behavior | Diagnostics checked without a browser on every CI run |
 | **Independent oracles** | Expected prices, tax and totals computed from the catalog with `BigDecimal` | Checkout math is verified, not copied from the screen |
 | **AI agent governance** | [Agents Context Framework](https://github.com/Kal9941/agents-context-framework) hot/cold memory in `.agents/` | Rules, status and history linted on every pull request |
+
+### 🧰 Selenium Features in Use
+
+Each feature below works inside a real test, and CI runs it on every pull request. The last column names one scenario to open first.
+
+| Area | Selenium features | What the tests prove | See it in |
+| :--- | :--- | :--- | :--- |
+| 🌐 **Network** | WebDriver BiDi: request interception, `provideResponse`, `failRequest`, offline emulation | The store stays usable without product images, without the telemetry service and without a connection | [`browser-control`](src/test/resources/features/ui/browser-control.feature) · *Should keep the cart working while the browser is offline* |
+| 📡 **Browser events** | WebDriver BiDi: `Network` and `LogInspector` listeners, preload script with a channel | A wrong image served with status 200, page errors that the screen does not show, dialogs opened by the app | [`special-users`](src/test/resources/features/ui/special-users.feature) · *Should warn that sorting is broken when the error user sorts the products* |
+| ⌨️ **Interaction** | `Actions`: keyboard, hover, mouse wheel, drag and drop, right and double click | Login, cart and checkout work without a mouse; the page tells each gesture apart | [`advanced-interaction`](src/test/resources/features/ui/advanced-interaction.feature) · *Should complete the checkout using only the keyboard* |
+| 📐 **Layout** | `RelativeLocator`, element geometry, BiDi `setViewport` | Each price is below its own product name, and the list has one column on a phone | [`advanced-interaction`](src/test/resources/features/ui/advanced-interaction.feature) · *Should show each price below its name and the cart button beside it* |
+| 🗂️ **Tabs, frames, shadow DOM** | `switchTo().newWindow`, `switchTo().frame`, `getShadowRoot` | A cart changed in one tab appears in the other; only the frame changes page; a hidden checkbox is reached | [`advanced-interaction`](src/test/resources/features/ui/advanced-interaction.feature) · *Should show in one tab the cart changed in another* |
+| 📁 **Files** | BiDi `setDownloadBehavior`, Grid managed downloads, `LocalFileDetector`, BiDi `print` | Downloaded files have the same bytes as on the server, and the printed order has the right text | [`selenium-capabilities`](src/test/resources/features/ui/selenium-capabilities.feature) · *Should download files with their content intact* |
+| 🔑 **Session & passkeys** | Cookies, `HasVirtualAuthenticator` | One login serves many scenarios; a passkey is registered and used without a device (Chrome and Edge) | [`selenium-capabilities`](src/test/resources/features/ui/selenium-capabilities.feature) · *Should register a passkey and log in with it* |
+| ♿ **Accessibility** | `axe-core` for Selenium | No serious or critical violation on 7 pages; moderate ones go to the report | [`accessibility`](src/test/resources/features/ui/accessibility.feature) |
+| 👁️ **Visual** | BiDi full-page `captureScreenshot` | Inventory and cart match a reference image, and the broken pages of the visual user do not | [`visual`](src/test/resources/features/ui/visual.feature) · *Should tell the visual user's cart from the reference* |
+| 🖥️ **Scale** | Selenium Grid 4 on Docker, `RemoteWebDriver`, session video | The same scenarios run in containers, and only failed ones keep their video | [`docker-compose.yml`](docker-compose.yml) |
+| 🧩 **Extending Selenium** | `EventFiringDecorator` + `WebDriverListener` | A failed scenario shows its last 50 commands, with passwords masked | [`CommandLog`](src/test/java/io/github/kal9941/saucedemo/diagnostics/CommandLog.java) |
+
+**Three problems behind these tests**
+
+* **An interception that froze the browser.** On Chrome and Edge, `driver.get` hangs when its own requests are intercepted, because the answer waits for the navigation. The suite intercepts the store only after its page is open, and answers from another thread → [`BrowserControl.java`](src/test/java/io/github/kal9941/saucedemo/driver/BrowserControl.java)
+* **A "no dialog" that could mean "not listening".** The security scenarios prove that no JavaScript dialog opened, but a dead event channel would look the same. The spy now sends itself a marker first, and fails if it does not arrive → [`DialogSpy.java`](src/test/java/io/github/kal9941/saucedemo/diagnostics/DialogSpy.java)
+* **Reference images that differ between Windows and Linux.** The two systems smooth letters differently. The comparison ignores small color changes: what is left is at most 0.035% of the pixels, against 0.97% or more for a page that is really broken → [`ImageDiff.java`](src/test/java/io/github/kal9941/saucedemo/support/ImageDiff.java)
+
+The second fix, in code:
+
+```java
+// DialogSpy.java: messages arrive in order, so the marker proves that nothing earlier was missed
+public List<String> dialogs() {
+    String marker = "marker " + UUID.randomUUID();
+    call("(report) => report('" + marker + "')");
+    Eventually.assertThat(() -> messages, seen -> Assertions.assertThat(seen).as("dialog spy channel").contains(marker));
+    return messages.stream().filter(message -> !message.startsWith("marker ")).toList();
+}
+```
 
 ---
 
@@ -89,9 +125,11 @@ graph TD
 | `features/ui/browser-control.feature` | through WebDriver BiDi: unavailable product images, unreachable telemetry, offline cart, phone screen, order confirmation printed to PDF (Selenium only) | 6 |
 | `features/ui/advanced-interaction.feature` | keyboard-only login, cart and checkout, hover, mouse wheel, relative locators, several tabs (Selenium only) | 11 |
 | `features/ui/selenium-capabilities.feature` | on the [Selenium test pages](https://www.selenium.dev/selenium/web/web-form.html): form fields, shadow DOM, frame, drag and drop, upload, download, passkey (Selenium only) | 9 |
+| `features/ui/accessibility.feature` | axe-core on 7 pages: no serious or critical violation (Selenium only) | 7 |
+| `features/ui/visual.feature` | inventory and cart against a reference image; the visual user must differ (Selenium only) | 4 |
 | `features/api/users.feature` | GET list/one/404, POST, PUT, PATCH, DELETE with strict contracts | 7 |
-| `unit/*Test.java` | classifier (14), locator parsing (4), trace refinement (4), contracts (4), API mock (10), env (4), command log (13), failure log (2), repetition harness (10) — no browser | 65 |
-| **Total** | **67 UI × 3 browsers + 1 UI × 2 + 7 API + 65 unit** | **140** |
+| `unit/*Test.java` | classifier (14), locator parsing (4), trace refinement (4), contracts (4), API mock (10), env (4), command log (13), failure log (2), repetition harness (10), image comparison (4) — no browser | 69 |
+| **Total** | **78 UI × 3 browsers + 1 UI × 2 + 7 API + 69 unit** | **155** |
 
 ### 🐞 App behavior handled by this suite
 
@@ -136,7 +174,7 @@ With no arguments it opens a menu: layer → browser → all / one feature / one
 | `./run unit` · `./run api` · `./run ui` | one layer (UI on Chrome) |
 | `./run api --mock` | API layer on the in-memory mock, no network |
 | `./run ui firefox` · `./run ui all` | UI on one browser · on Chrome, Firefox and Edge in sequence |
-| `./run ui edge cart` | one feature (`login`, `inventory`, `cart`, `checkout`, `special-users`, `browser-control`, `advanced-interaction`, `selenium-capabilities`, `users`) |
+| `./run ui edge cart` | one feature (`login`, `inventory`, `cart`, `checkout`, `special-users`, `browser-control`, `advanced-interaction`, `selenium-capabilities`, `accessibility`, `visual`, `users`) |
 | `./run ui "Should keep the cart" --show` | one scenario by the start of its title, browser visible; an unknown title is refused instead of running 0 scenarios |
 | `./run ui chrome "Should keep the cart" --repeat 30` | one scenario (or feature) 30 times in one JVM, one at a time: per-repetition artifacts (`<label>-rNN`) and reports (`target/cucumber/rNN/`), then `repeat 30: passed … · failed …` |
 | `./run ui firefox --grid` | the same scenarios on the Selenium Grid of `docker-compose.yml` (needs Docker): starts it, runs, stops it; videos of the failed scenarios in `reports/videos/` |
@@ -155,6 +193,7 @@ PowerShell blocks the script? `powershell -ExecutionPolicy Bypass -File .\run.ps
 | `./mvnw test -Pui -Dbrowser=firefox` | UI scenarios on `chrome`, `firefox` or `edge` |
 | `./mvnw test -Pui -Dcucumber.filter.name="^Should keep the cart"` | one scenario by title |
 | `./mvnw test -Prepeat -Drepeat=30 -Dcucumber.filter.name="^Should keep the cart"` | repetition harness (needs a title or `-Dcucumber.features`) |
+| `./mvnw test -Pui -Dupdate.baselines=true -Dcucumber.filter.name="Should match the reference"` | rewrite the reference images of one browser in `src/test/resources/baselines/` (compares nothing) |
 | `./mvnw test -Pui -Dheadless=false` | watch the browser |
 | `./mvnw test -Pui -Dgrid.url=http://localhost:4444` | UI on a running Grid (`docker compose --profile chrome up -d --wait`); `-Dvideo=failed` (default), `all` or `off` |
 | `./mvnw test -Pui -Dsession.label=my-topic` | namespace the failure artifacts |

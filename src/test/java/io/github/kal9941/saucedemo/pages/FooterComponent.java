@@ -27,6 +27,18 @@ public class FooterComponent extends UiComponent {
         click(link(network));
     }
 
+    /** Where the footer starts, in pixels from the top of the page. */
+    public int top() {
+        return visible(FOOTER).getRect().getY();
+    }
+
+    /** Waits for the fonts and images of the whole page, which load after its elements are visible. */
+    public void waitUntilThePageIsDrawn() {
+        visible(FOOTER);
+        wait.until(page -> ((JavascriptExecutor) page).executeScript(
+                "return document.fonts.status === 'loaded' && Array.from(document.images).every(image => image.complete);").equals(true));
+    }
+
     /**
      * Turns the mouse wheel by the distance to the footer. Not {@code scrollToElement}: Firefox
      * rejects it for an element outside the viewport ({@code MoveTargetOutOfBoundsException}).

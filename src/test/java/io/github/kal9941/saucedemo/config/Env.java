@@ -32,6 +32,9 @@ public final class Env {
     /** Hermetic mode: the users API is answered by an in-process mock instead of the network. */
     public static final boolean MOCKS = strictBoolean("MOCKS", get("MOCKS", "false"));
 
+    /** Writes the reference images of the visual checks instead of comparing with them. */
+    public static final boolean UPDATE_BASELINES = strictBoolean("UPDATE_BASELINES", get("UPDATE_BASELINES", "false"));
+
     private Env() {
     }
 
