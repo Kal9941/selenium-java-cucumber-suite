@@ -12,6 +12,7 @@ import java.util.regex.Pattern;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.bidi.BiDiException;
 import org.openqa.selenium.bidi.browsingcontext.BrowsingContext;
+import org.openqa.selenium.bidi.browsingcontext.CaptureScreenshotParameters;
 import org.openqa.selenium.bidi.emulation.Emulation;
 import org.openqa.selenium.bidi.emulation.SetNetworkConditionsParameters;
 import org.openqa.selenium.bidi.module.Network;
@@ -74,8 +75,15 @@ public final class BrowserControl implements AutoCloseable {
         new Emulation(driver).setNetworkConditions(SetNetworkConditionsParameters.offline().contexts(List.of(driver.getWindowHandle())));
     }
 
+    /** At a pixel ratio of 1, whatever the zoom of the screen this runs on. */
     public void setViewport(int width, int height) {
-        page().setViewport(width, height);
+        page().setViewport(width, height, 1.0);
+    }
+
+    /** PNG of the whole page, including what is out of view. */
+    public byte[] capturePage() {
+        return Base64.getDecoder().decode(page().captureScreenshot(
+                new CaptureScreenshotParameters().origin(CaptureScreenshotParameters.Origin.DOCUMENT)));
     }
 
     /** The current page printed to PDF. */

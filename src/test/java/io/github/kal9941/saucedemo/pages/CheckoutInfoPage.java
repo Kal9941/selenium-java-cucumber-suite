@@ -26,6 +26,10 @@ public class CheckoutInfoPage extends BasePage {
         return "/checkout-step-one.html";
     }
 
+    public void waitUntilLoaded() {
+        visible(CONTINUE_BUTTON);
+    }
+
     /**
      * Fills only the provided fields ({@code null} = left empty), so each required-field rule can be
      * exercised in isolation, and confirms the form really holds them before returning.

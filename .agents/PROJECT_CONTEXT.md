@@ -29,9 +29,11 @@ Selenium 4 + Java + Cucumber counterpart of `cypress-bdd-suite` and `playwright-
 | `features/ui/browser-control.feature` | 6 | failing images and telemetry, offline cart, phone screen, order PDF, through WebDriver BiDi | Selenium-only: no counterpart in the Playwright suite |
 | `features/ui/advanced-interaction.feature` | 11 | keyboard only, hover, mouse wheel, relative position, several tabs | Selenium-only: no counterpart in the Playwright suite |
 | `features/ui/selenium-capabilities.feature` | 9 | forms, shadow DOM, frame, drag and drop, upload, download, passkey on the Selenium test pages | the passkey scenario does not run on Firefox (`@no-firefox`) |
+| `features/ui/accessibility.feature` | 7 | axe-core on 7 pages, no serious or critical violation | axe-core; Selenium-only |
+| `features/ui/visual.feature` | 4 | inventory and cart against a reference image per browser; the visual user must differ | Selenium-only |
 | `features/api/users.feature` | 7 | GET list/one/404, POST, PUT, PATCH, DELETE with strict contracts | `@api` |
-| `unit/*Test.java` | 65 | classifier (14), locator parsing (4), trace refinement (4), contracts (4), mock filter (10), env (4), command log (13), failure log (2), repetition harness (10) | framework self-tests, no browser |
-| **Total** | **140** | 67 UI × 3 browsers + 1 UI × 2 (`@no-firefox`) + 7 API + 65 unit = **275 executions** | the CI Grid job repeats the 68 on Chrome, not counted |
+| `unit/*Test.java` | 69 | classifier (14), locator parsing (4), trace refinement (4), contracts (4), mock filter (10), env (4), command log (13), failure log (2), repetition harness (10), image comparison (4) | framework self-tests, no browser |
+| **Total** | **155** | 78 UI × 3 browsers + 1 UI × 2 (`@no-firefox`) + 7 API + 69 unit = **312 executions** | the CI Grid job repeats the 79 on Chrome, not counted |
 
 Current exceptions (`@wip`, skipped, intentionally red): see `ROADMAP.md` §1. History: `LOGS.md`.
 
@@ -41,7 +43,7 @@ Current exceptions (`@wip`, skipped, intentionally red): see `ROADMAP.md` §1. H
 - Java 21 (Temurin) · Maven 3.10.3 through the Maven Wrapper · compiler with `-Xlint:all -Werror`.
 - Selenium 4.54 (Selenium Manager resolves drivers; WebDriver BiDi for network/console capture and browser control).
 - Cucumber 8.1 on the JUnit Platform 6.1 (Suite engine) · PicoContainer for per-scenario state · JUnit Jupiter for unit tests.
-- REST Assured 7 · networknt json-schema-validator 3 (draft-07) · Jackson 3 · AssertJ · DataFaker 3 · dotenv-java · PDFBox 3 (text of printed pages).
+- REST Assured 7 · networknt json-schema-validator 3 (draft-07) · Jackson 3 · AssertJ · DataFaker 3 · dotenv-java · PDFBox 3 (text of printed pages) · axe-core for Selenium 4.14 (without its `webdrivermanager`).
 - Reports: Allure 3 (`allure-cucumber8-jvm`), Cucumber HTML + JUnit XML, failure artifacts. CI: GitHub Actions.
 
 ---
@@ -60,11 +62,11 @@ src/test/java/io/github/kal9941/saucedemo/
   RepeatScenario.java          repetition harness (-Prepeat): N launcher runs, one at a time
   RepeatPlan.java              its pure rules: selection, per-repetition reports, verdict, tally
   config/                      Env (validated configuration), Browser
-  data/                        Users, Product (catalog oracle), SocialNetwork, TestFiles, Factories (DataFaker), SecurityPayloads
+  data/                        Users, Product (catalog oracle), SocialNetwork, TestFiles, Baselines (reference images), Factories (DataFaker), SecurityPayloads
   driver/                      DriverFactory (Chrome/Firefox/Edge, local or Grid), AuthSession (login once, reuse cookie),
                                BrowserControl (BiDi: request faults, offline, viewport, print), BrowserTabs,
                                Downloads, VirtualPasskeys (virtual authenticator)
-  pages/                       UiComponent, BasePage, Header/FooterComponent, Keyboard, Login, Inventory, Cart, Checkout*
+  pages/                       UiComponent, BasePage, Header/FooterComponent, Keyboard, Login, Inventory, ProductDetails, Cart, Checkout*
   pages/testpages/             pages of the Selenium project (selenium.dev/selenium/web)
   api/                         UsersApi (Service Object), ExchangeRecorder, Contracts (JSON Schema)
   api/mocks/                   MockUsersFilter (hermetic /users mock), RecordUsersFixture (fixture recorder)
@@ -78,6 +80,7 @@ src/test/java/io/github/kal9941/saucedemo/
   unit/                        framework self-tests (Jupiter)
 src/test/resources/
   features/ui/ features/api/   Gherkin
+  baselines/<browser>/*.png    reference images of the visual checks
   schemas/                     JSON Schemas (draft-07, additionalProperties: false)
   mocks/users.json             recorded JSONPlaceholder users fixture (mock mode)
   diagnostics/dom-probe.js     in-page probe (same logic as the Playwright suite)
@@ -91,6 +94,7 @@ reports/ target/               generated (git-ignored)
 - Resolution order per key (`config/Env.java`): `-D<lower.dotted>` system property → environment / `.env` → default. Invalid values fail fast.
 - `BASE_URL` (`-Dbase.url`, default `https://www.saucedemo.com`), `API_URL` (`-Dapi.url`, default `https://jsonplaceholder.typicode.com`), `SAUCE_PASSWORD` (default `secret_sauce`).
 - `MOCKS` (`-Dmocks`, strict `true` | `false`, default `false`) — `true` serves `/users` from `MockUsersFilter` with no network (`AGENTS.md` `[R-MOCK]`).
+- `UPDATE_BASELINES` (`-Dupdate.baselines`, strict, default `false`) — `true` writes the reference images instead of comparing (`AGENTS.md` `[R-AFP]`).
 - `BROWSER` (`-Dbrowser`, `chrome` | `firefox` | `edge`, default `chrome`), `HEADLESS` (`-Dheadless`, default `true`; `false` on the Grid).
 - `GRID_URL` (`-Dgrid.url`, default none = local browser) runs the browsers on a Selenium Grid; `VIDEO` (`-Dvideo`, `failed` | `all` | `off`, default `failed`) says which Grid sessions keep their video in `reports/videos/`.
 - `SESSION_LABEL` (`-Dsession.label`) — namespaces `reports/failures/` and `reports/trace/` (default `session-pid-<pid>`).
@@ -151,6 +155,7 @@ Unknown or non-numeric id (e.g. `999999`, `abc`), measured 2026-12-10:
 - On the Grid (docker-selenium 4.54.0-20261124), `browser-control` and `advanced-interaction` behave as on local browsers on the 3 of them (2026-12-23).
 - `selenium-capabilities.feature` passes on the 3 browsers, local and Grid (2026-12-23), except the passkey: on Firefox 160/161 the registration with a virtual authenticator never answers (script timeout, 10 s), local and Grid → `@no-firefox`.
 - Firefox ignores `sendKeys` on `input type=color`; Chrome and Edge accept it.
+- `accessibility.feature` and `visual.feature` pass on the 3 browsers, local (Windows) and Grid (Linux), with the same reference images (2026-12-23).
 
 ## 10. Inventory
 
@@ -162,11 +167,13 @@ Unknown or non-numeric id (e.g. `999999`, `abc`), measured 2026-12-10:
 | Cart | §10.3 `cart.feature` | 6 |
 | Checkout | §10.4 `checkout.feature` | 5 |
 | API /users | §10.5 `users.feature` | 7 |
-| Framework self-tests | §10.6 `unit/*Test.java` | 65 |
+| Framework self-tests | §10.6 `unit/*Test.java` | 69 |
 | Special users | §10.7 `special-users.feature` | 14 |
 | Browser control (BiDi) | §10.8 `browser-control.feature` | 6 |
 | Advanced interaction | §10.9 `advanced-interaction.feature` | 11 |
 | Selenium capabilities | §10.10 `selenium-capabilities.feature` | 9 |
+| Accessibility | §10.11 `accessibility.feature` | 7 |
+| Visual comparison | §10.12 `visual.feature` | 4 |
 
 ### 10.1 `features/ui/login.feature`
 | # | Line | Scenario | Validates |
@@ -228,6 +235,7 @@ Unknown or non-numeric id (e.g. `999999`, `abc`), measured 2026-12-10:
 | `EnvTest` | 4 | `-Dmocks` strict true/false, default false; `-Dvideo` modes and the rejection of an unknown one |
 | `CommandLogTest` | 13 | line format, collapsed repeats and poll cycles (find + isDisplayed [+ isEnabled]), a non-repeating pair kept, masked secrets (known secret, unreadable field type), untyped field shown, last 50 of 200, error by simple name, locator of found/unknown elements, `Actions` gestures as `[n actions]`, isolation |
 | `FailureLogFormatTest` | 2 | `Last commands:` block in `last-failure.log`, absent without commands |
+| `ImageDiffTest` | 4 | equal images, small color change ignored, changed pixel counted and marked, size difference counted |
 | `RepeatPlanTest` | 10 | refuses no filter / < 1, per-repetition reports, verdict by started tests, engine failure vs no match, tally, `-rNN` label, login cache reset (seeded first), report to open, earlier repetitions cleared |
 
 ### 10.7 `features/ui/special-users.feature`
@@ -283,3 +291,17 @@ Unknown or non-numeric id (e.g. `999999`, `abc`), measured 2026-12-10:
 | 7 | 50 | Should hand the content of a chosen file to the page | name and content read by the page (`LocalFileDetector` on the Grid) |
 | 8 | 55 | Should download files with their content intact | 3 names and bytes equal to the server copy (BiDi folder locally, managed downloads on the Grid) |
 | 9 | 67 | Should register a passkey and log in with it | `@no-firefox`; one passkey for the site, login accepted |
+
+### 10.11 `features/ui/accessibility.feature`
+| # | Line | Scenario | Validates |
+|---|---|---|---|
+| 1 | 6 | Should have no serious or critical violation on the login page | axe-core on the login page |
+| 2 | 11 | Should have no serious or critical violation on the <page> page | Outline × 6: inventory, product details, cart, customer information, order overview, order confirmation |
+
+### 10.12 `features/ui/visual.feature`
+| # | Line | Scenario | Validates |
+|---|---|---|---|
+| 1 | 6 | Should match the reference image of the inventory | standard user, whole page above the footer, ≤ 0.2 % of different pixels |
+| 2 | 11 | Should match the reference image of the cart | same, with one product in the cart |
+| 3 | 18 | Should tell the visual user's inventory from the reference | the comparison sees the broken layout (> 0.2 %) |
+| 4 | 23 | Should tell the visual user's cart from the reference | same, on the cart |

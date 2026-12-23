@@ -285,6 +285,7 @@ Use them when a new screen appears or an element must be identified without DevT
 - Negative paths are asserted explicitly (badge gone, URL without `inventory`), never inferred from the absence of an error.
 - Security payloads also assert that no JavaScript dialog opened: a spy on `alert/confirm/prompt` **and** no native alert present.
 - Money is compared with `BigDecimal.isEqualByComparingTo`, never as floating point. (2026-12-10)
+- Reference images (`visual.feature`) are rewritten only after looking at `difference.png` and with the operator's ok: `./mvnw test -Pui -Dbrowser=<browser> -Dupdate.baselines=true -Dcucumber.filter.name="Should match the reference"`, once per browser. A recording run compares nothing: run again without the flag. (2026-12-23, P1-08)
 
 ### 3.7 Hermetic API mock `[R-MOCK]`
 - The mock (`api/mocks/MockUsersFilter`, enabled by `-Dmocks=true` / `./run api --mock`) reproduces the **measured** behavior of the real API, quirks included (`PROJECT_CONTEXT.md` §8), never an idealized one. (2026-12-10)
@@ -312,6 +313,8 @@ Use them when a new screen appears or an element must be identified without DevT
 - **App defect (keyboard, 3 browsers):** Enter inside a checkout step-one field goes back to the cart and loses the data (Cancel precedes Continue in the form). Reach Continue with Tab before Enter. Documented only, by operator decision. (2026-12-22, P1-05)
 - **App defect (keyboard, 3 browsers):** the cart icon is an `<a>` with no `href` or `tabindex`, so Tab never reaches it: a keyboard scenario starts on the cart page. Documented only, by operator decision. (2026-12-22, P1-05)
 - Tabs share the cart and the session, but an open tab shows a change only after a reload. The footer links are `social-x`, `social-facebook` and `social-linkedin` (`target=_blank`). (2026-12-22, P1-05)
+- **App defects (accessibility, 3 browsers, axe-core 4.14):** no page has an `h1` and the login logo is outside every landmark, both moderate; no serious or critical violation on the 7 pages. Documented only; `accessibility.txt` in the report lists them. (2026-12-23, P1-08)
+- The footer shows the current year: a reference image stops above it. (2026-12-23, P1-08)
 
 ### 4.2 Browsers and drivers
 - With BiDi (`webSocketUrl: true`), `driver.get` to an unreachable URL does **not** throw on Chrome 158: the page becomes the browser error page (`body.neterror`) and the BiDi network log has `net::ERR_…`. The trace refinement turns the next step's not-found into `NAVIGATION_NETWORK`. (2026-12-10)
@@ -328,6 +331,8 @@ Use them when a new screen appears or an element must be identified without DevT
 - Upload on the Grid without a `LocalFileDetector` fails with `File not found`: `DriverFactory` sets it. (2026-12-23, P1-07)
 - Downloads (`driver/Downloads`): locally BiDi `browser.setDownloadBehavior` works on the 3 browsers; on the Grid, `getDownloadedFiles` + `downloadFile`. (2026-12-23, P1-07)
 - `upload.html` posts to `/upload`, which answers 405 on the static site: assert what the page reads from the file, not a server answer. The checkboxes and radios of `web-form.html` all submit `on`: assert the state or the count. (2026-12-23, P1-07)
+- Visual comparison (measured 2026-12-23, P1-08): repeated captures are identical; Windows vs Linux differ only in text smoothing, ≤ 0.035 % of the inventory and cart pixels with a channel change > 100, against ≥ 0.97 % for `visual_user`. Limit: 0.2 %; a smaller change passes unseen. Chrome and Edge draw the same image; Firefox does not.
+- A full-page capture includes the scroll bar and changes width between two shots: set a viewport taller than the page first. (2026-12-23, P1-08)
 - **Selenium Grid (measured 2026-12-23, P1-06, docker-selenium 4.54.0-20261124):**
   - The Grid returns the BiDi address built from `SE_NODE_GRID_URL`: with `http://hub:4444` every BiDi scenario failed outside Docker (`Unable to create a BiDi connection`, `UnresolvedAddressException`). It must be the address the tests use.
   - The node images record by themselves (`se:recordVideo`, `se:name` = file name); no `selenium/video` container. One session per container, or a video mixes two scenarios. A headless browser records a blank screen.
@@ -361,6 +366,7 @@ Use them when a new screen appears or an element must be identified without DevT
 - **Allure button** (operator, 2026-12-23): a repository with a published report has one `for-the-badge` badge linking to it, alone right under the summary line and before the first `---`, left aligned, same size as the other badges.
 - **Sections, fixed order** (optional ones may be absent, never reordered): `⚡ Executive Summary` → `🔍 Code Tour` → `🏗️ Architecture` → `🧪 Test Distribution` → `🩺 Failure Diagnostics` (optional) → `⚙️ Getting Started` → `🔄 CI/CD` → `🤖 AI Agent Governance (`.agents/`)` (when `.agents/` exists) → `🔮 Roadmap` (optional) → `👤 Author`. Anything else goes as a `###` inside the closest section.
 - **Executive Summary:** table `| Capability | Implementation | Result |`, 5 to 8 rows. Result = a measured fact (count, before → after, threshold) whose source is in `.agents/` or in CI. A number without a measurement is not written.
+- **Features in use** (2026-12-23, same as `cypress-bdd-suite` PR #30): `### 🧰 <Tool> Features in Use` closes the Executive Summary: table `| Area | <Tool> features | What the tests prove | See it in |`, three real problems with their fix, one code excerpt copied from the repository. A new capability gets its row in the same PR.
 - **Tone:** facts over adjectives. Never "production-grade", "enterprise-grade", "state-of-the-art", "world-class", "rarest", "comprehensive", "zero <x>", "self-healing", "ROI".
 - **Test Distribution:** one row per spec/feature with its count; the **Total** row equals `PROJECT_CONTEXT.md` §1. The test-by-test inventory stays in `PROJECT_CONTEXT.md`, not in the README.
 - **AI Agent Governance:** one paragraph + the 4-file table (`AGENTS.md`, `PROJECT_CONTEXT.md`, `ROADMAP.md`, `LOGS.md`) + the skills and the docs lint command.

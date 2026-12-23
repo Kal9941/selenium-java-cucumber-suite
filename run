@@ -4,7 +4,7 @@
 #   ./run                                   interactive menu
 #   ./run unit | api | ui | all             one layer (all = unit + api + ui on chrome; ./run all all = 3 browsers)
 #   ./run ui firefox                        UI on chrome | firefox | edge | all (the 3 browsers)
-#   ./run ui edge cart                      one feature: login | inventory | cart | checkout | special-users | browser-control | advanced-interaction | selenium-capabilities | users
+#   ./run ui edge cart                      one feature: login | inventory | cart | checkout | special-users | browser-control | advanced-interaction | selenium-capabilities | accessibility | visual | users
 #   ./run ui chrome "Should keep the cart"  one scenario by (the start of) its title
 #   options: --show (watch the browser)  --label <name> (SESSION_LABEL)  --report (open the HTML report)
 #   ./run api --mock                        API layer on the in-memory mock, no network (api layer only)

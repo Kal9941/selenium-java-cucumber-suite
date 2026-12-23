@@ -25,6 +25,7 @@
     <datafaker.version>3.0.0</datafaker.version>
     <allure.version>3.2.0</allure.version>
     <dotenv.version>3.2.0</dotenv.version>
+    <axe-core.version>4.14.1</axe-core.version>
     <pdfbox.version>3.0.8</pdfbox.version>
     <slf4j.version>2.0.20</slf4j.version>
 
@@ -70,6 +71,21 @@
       <artifactId>selenium-java</artifactId>
       <version>${selenium.version}</version>
       <scope>test</scope>
+    </dependency>
+
+    <!-- Accessibility rules -->
+    <dependency>
+      <groupId>com.deque.html.axe-core</groupId>
+      <artifactId>selenium</artifactId>
+      <version>${axe-core.version}</version>
+      <scope>test</scope>
+      <exclusions>
+        <!-- Selenium Manager already finds the drivers. -->
+        <exclusion>
+          <groupId>io.github.bonigarcia</groupId>
+          <artifactId>webdrivermanager</artifactId>
+        </exclusion>
+      </exclusions>
     </dependency>
 
     <!-- BDD on the JUnit Platform -->
