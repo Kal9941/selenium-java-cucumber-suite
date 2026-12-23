@@ -85,6 +85,18 @@ public class CheckoutInfoPage extends BasePage {
         click(CONTINUE_BUTTON);
     }
 
+    /**
+     * Same form without the mouse. Continue gets the focus before Enter: pressed inside a field,
+     * Enter cancels the checkout (measured app defect, {@code .agents/AGENTS.md} §4.1).
+     */
+    public void submitByKeyboard(CheckoutCustomer customer) {
+        Keyboard keyboard = new Keyboard(driver);
+        keyboard.typeInto(FIRST_NAME, customer.firstName());
+        keyboard.typeInto(LAST_NAME, customer.lastName());
+        keyboard.typeInto(POSTAL_CODE, customer.postalCode());
+        keyboard.activate(CONTINUE_BUTTON);
+    }
+
     public String errorMessage() {
         return text(ERROR);
     }

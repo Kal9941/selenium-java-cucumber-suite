@@ -4,12 +4,16 @@ import io.github.kal9941.saucedemo.data.Product;
 import io.github.kal9941.saucedemo.support.Money;
 import java.math.BigDecimal;
 import java.time.Duration;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import org.openqa.selenium.By;
 import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.Rectangle;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
+import org.openqa.selenium.interactions.Actions;
+import org.openqa.selenium.support.locators.RelativeLocator;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.Select;
 import org.openqa.selenium.support.ui.WebDriverWait;
@@ -66,6 +70,11 @@ public class InventoryPage extends BasePage {
             click(addToCartButton(product));
             visible(removeButton(product)); // the toggle confirms the click registered
         }
+    }
+
+    /** Tab to the product's button and Enter on it. */
+    public void addToCartByKeyboard(Product product) {
+        new Keyboard(driver).activate(addToCartButton(product));
     }
 
     public void removeFromCart(Product product) {
@@ -164,6 +173,37 @@ public class InventoryPage extends BasePage {
     public List<Rectangle> cartButtonRects() {
         visible(ITEMS);
         return driver.findElements(ITEM_BUTTONS).stream().map(WebElement::getRect).toList();
+    }
+
+    private WebElement nameOf(Product product) {
+        visible(ITEMS);
+        return driver.findElements(ITEM_NAMES).stream()
+                .filter(name -> name.getText().equals(product.displayName()))
+                .findFirst()
+                .orElseThrow(() -> new IllegalStateException("The inventory does not list " + product.displayName()));
+    }
+
+    public void hoverName(Product product) {
+        new Actions(driver).moveToElement(nameOf(product)).perform();
+    }
+
+    /** Text color of every product name, by name, in list order. */
+    public Map<String, String> nameColors() {
+        visible(ITEMS);
+        Map<String, String> colors = new LinkedHashMap<>();
+        driver.findElements(ITEM_NAMES).forEach(name -> colors.put(name.getText(), name.getCssValue("color")));
+        return colors;
+    }
+
+    /** What the screen shows around a product name: the nearest price below it and the nearest button beside that price. */
+    public record PlacedAround(BigDecimal priceBelow, String buttonRightOfPrice) {
+    }
+
+    /** Found by position only (relative locators), never through the item that contains the name. */
+    public PlacedAround placedAround(Product product) {
+        WebElement price = driver.findElement(RelativeLocator.with(ITEM_PRICES).below(nameOf(product)));
+        WebElement button = driver.findElement(RelativeLocator.with(ITEM_BUTTONS).toRightOf(price));
+        return new PlacedAround(Money.parse(price.getText()), button.getDomAttribute("data-test"));
     }
 
     /** The price the inventory currently shows for the product. */

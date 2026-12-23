@@ -1,6 +1,6 @@
 # AGENTS.md — Agent Operating Rules · selenium-java-cucumber-suite
 
-> **Updated:** 2026-12-22 · **ACF template:** v2.9.0, QA profile · **Stable anchors:** `[R-*]` = rule, `[F-*]` = flow — cite the anchor, never "item N". · **Always-check list:** §0 `[R-CHECK]`.
+> **Updated:** 2026-12-23 · **ACF template:** v2.9.0, QA profile · **Stable anchors:** `[R-*]` = rule, `[F-*]` = flow — cite the anchor, never "item N". · **Always-check list:** §0 `[R-CHECK]`.
 > **One home per fact:** rules and lessons → this file · system, contracts and inventory → `PROJECT_CONTEXT.md` · status and backlog → `ROADMAP.md` · what already happened → `LOGS.md`.
 > **How to read:** hot down to `<!-- end-hot -->` (the `init-project-context` skill reads only that); the rest is cold, opened on demand via the **Reading map** below. Section numbers are kept on both sides.
 > **Framework:** [Agents Context Framework](https://github.com/Kal9941/agents-context-framework). File names, the `<!-- end-hot -->` marker and skill names are ACF protocol tokens and stay verbatim. §0 is ported from `cypress-enterprise-suite` through `playwright-e2e-suite`; anchor map in §0.4 (cold).
@@ -304,6 +304,9 @@ Use them when a new screen appears or an element must be identified without DevT
   - `visual_user` geometry rule (Chrome, measured 2026-12-11): standard column buttons align at x 403 / 958; visual's last button is at x 1012 (+54) while its column mate stays at 958, so compare the last item's button x with the button of the item sharing its item x.
   - `visual_user` cart icon: standard cart link (y 10, h 40, center 30) vs menu button (y 20, h 20, center 30): tops differ, centers are equal. Visual cart center is 58. Rule (operator decision): compare vertical centers; assert the visual difference is > 2 px. x depends on the viewport: never use it.
   - All users: BiDi sees two `POST events.backtrace.io` → 401 per page; filter them out of any "no failed requests" rule. Image widths right after login vary with load timing: do not assert image geometry.
+- **App defect (keyboard, 3 browsers):** Enter inside a checkout step-one field goes back to the cart and loses the data (Cancel precedes Continue in the form). Reach Continue with Tab before Enter. Documented only, by operator decision. (2026-12-22, P1-05)
+- **App defect (keyboard, 3 browsers):** the cart icon is an `<a>` with no `href` or `tabindex`, so Tab never reaches it: a keyboard scenario starts on the cart page. Documented only, by operator decision. (2026-12-22, P1-05)
+- Tabs share the cart and the session, but an open tab shows a change only after a reload. The footer links are `social-x`, `social-facebook` and `social-linkedin` (`target=_blank`). (2026-12-22, P1-05)
 
 ### 4.2 Browsers and drivers
 - With BiDi (`webSocketUrl: true`), `driver.get` to an unreachable URL does **not** throw on Chrome 158: the page becomes the browser error page (`body.neterror`) and the BiDi network log has `net::ERR_…`. The trace refinement turns the next step's not-found into `NAVIGATION_NETWORK`. (2026-12-10)
@@ -314,6 +317,9 @@ Use them when a new screen appears or an element must be identified without DevT
 - BiDi script channels deliver in order: `DialogSpy.dialogs()` sends a marker and waits for it, so "no dialog" is never read from a dead channel. A preload script covers only later documents: install it in the current one too. (2026-12-22, P1-04)
 - BiDi `responseCompleted` can arrive after the DOM already shows the element: wait on the page condition first (e.g. `img.complete`), then read BiDi evidence inside `Eventually`. (2026-12-11)
 - `EventFiringDecorator` (measured 2026-12-21, P1-03, chrome/firefox/edge): the proxy keeps `JavascriptExecutor`, `TakesScreenshot`, `HasBiDi` (a `LogInspector` on it works), `Interactive` and `HasCapabilities`; BiDi capture keeps working on the raw driver; overhead +5.6 % (`cart.feature` on chrome, median of 5 alternating pairs, 8.34 → 8.80 s). The listener receives a different object for the same element than the find returned: key element maps by equality (browser id), never identity. Exceptions then name the ByteBuddy proxy in "Driver info". Diagnostics use `UiSession.rawDriver()` so they never enter the command log.
+- `Actions.scrollToElement` on an element outside the viewport throws `MoveTargetOutOfBoundsException` on Firefox: use `scrollByAmount` with the measured distance. (2026-12-22, P1-05)
+- Right after a link opens a tab, Firefox still reports `about:blank`: read the URL inside `Eventually`. (2026-12-22, P1-05)
+- Running 9 browsers at once (3 copies × 3 scenarios), Firefox hit the 15 s page-load timeout once in the login hook; 24/24 repetitions with 3 browsers passed. Cause not proven. (2026-12-23, P1-05)
 - Covering an element with another one yields `ElementClickInterceptedException` naming the receiving element; opening the SauceDemo side menu does **not** cover the inventory buttons. (2026-12-10)
 
 ## 5. Reports, runner and diagnostics `[R-ERR]`

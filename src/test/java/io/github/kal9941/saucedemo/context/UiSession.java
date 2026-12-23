@@ -8,11 +8,13 @@ import io.github.kal9941.saucedemo.diagnostics.CommandLog;
 import io.github.kal9941.saucedemo.diagnostics.DialogSpy;
 import io.github.kal9941.saucedemo.diagnostics.Inspector;
 import io.github.kal9941.saucedemo.driver.BrowserControl;
+import io.github.kal9941.saucedemo.driver.BrowserTabs;
 import io.github.kal9941.saucedemo.driver.DriverFactory;
 import io.github.kal9941.saucedemo.pages.CartPage;
 import io.github.kal9941.saucedemo.pages.CheckoutCompletePage;
 import io.github.kal9941.saucedemo.pages.CheckoutInfoPage;
 import io.github.kal9941.saucedemo.pages.CheckoutOverviewPage;
+import io.github.kal9941.saucedemo.pages.FooterComponent;
 import io.github.kal9941.saucedemo.pages.HeaderComponent;
 import io.github.kal9941.saucedemo.pages.InventoryPage;
 import io.github.kal9941.saucedemo.pages.LoginPage;
@@ -34,6 +36,7 @@ public class UiSession {
     private CommandLog commands;
     private BrowserEventRecorder recorder;
     private BrowserControl browser;
+    private BrowserTabs tabs;
     private DialogSpy dialogSpy;
     private Scenario scenario;
     private final List<Product> cart = new ArrayList<>();
@@ -80,6 +83,14 @@ public class UiSession {
             browser = new BrowserControl(rawDriver());
         }
         return browser;
+    }
+
+    /** The tabs of this scenario; the current one counts as the first when this is first called. */
+    public BrowserTabs tabs() {
+        if (tabs == null) {
+            tabs = new BrowserTabs(driver());
+        }
+        return tabs;
     }
 
     /** Starts recording the JavaScript dialogs of the current page and of every later one. */
@@ -137,6 +148,10 @@ public class UiSession {
 
     public HeaderComponent header() {
         return new HeaderComponent(driver());
+    }
+
+    public FooterComponent footer() {
+        return new FooterComponent(driver());
     }
 
     public CartPage cartPage() {
