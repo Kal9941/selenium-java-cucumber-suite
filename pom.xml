@@ -32,7 +32,9 @@
     <compiler-plugin.version>3.16.0</compiler-plugin.version>
 
     <!-- Run selection: overridden by the unit / api / ui profiles or on the command line. -->
-    <cucumber.filter.tags>not @wip</cucumber.filter.tags>
+    <cucumber.filter.tags>not @wip and not @no-${browser}</cucumber.filter.tags>
+    <!-- Same default as config/Env.java. A scenario tagged @no-firefox is left out with -Dbrowser=firefox. -->
+    <browser>chrome</browser>
   </properties>
 
   <dependencyManagement>
@@ -223,7 +225,7 @@
       <id>ui</id>
       <properties>
         <test>RunCucumberTest</test>
-        <cucumber.filter.tags>@ui and not @wip</cucumber.filter.tags>
+        <cucumber.filter.tags>@ui and not @wip and not @no-${browser}</cucumber.filter.tags>
       </properties>
     </profile>
     <!-- Repetition harness: one scenario or feature, repeated N times in one JVM, one at a time
@@ -232,7 +234,7 @@
       <id>repeat</id>
       <properties>
         <test>RepeatScenario</test>
-        <cucumber.filter.tags>@ui and not @wip</cucumber.filter.tags>
+        <cucumber.filter.tags>@ui and not @wip and not @no-${browser}</cucumber.filter.tags>
       </properties>
     </profile>
     <!-- Refreshes the mock-mode fixture from the real API (contract checked before writing). -->

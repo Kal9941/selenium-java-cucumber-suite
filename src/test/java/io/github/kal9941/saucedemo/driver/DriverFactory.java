@@ -19,6 +19,7 @@ import org.openqa.selenium.edge.EdgeOptions;
 import org.openqa.selenium.firefox.FirefoxDriver;
 import org.openqa.selenium.firefox.FirefoxOptions;
 import org.openqa.selenium.remote.AbstractDriverOptions;
+import org.openqa.selenium.remote.LocalFileDetector;
 import org.openqa.selenium.remote.RemoteWebDriver;
 
 /**
@@ -71,7 +72,9 @@ public final class DriverFactory {
         options.setCapability("se:recordVideo", Env.VIDEO != Video.OFF);
         options.setCapability("se:retainOnFailure", Env.VIDEO == Video.FAILED);
         try {
-            return new RemoteWebDriver(URI.create(grid).toURL(), options);
+            RemoteWebDriver driver = new RemoteWebDriver(URI.create(grid).toURL(), options);
+            driver.setFileDetector(new LocalFileDetector()); // sends a file to upload to the node, which cannot see this disk
+            return driver;
         } catch (MalformedURLException e) {
             throw new IllegalStateException("Invalid environment: GRID_URL, got '" + grid + "'", e);
         }

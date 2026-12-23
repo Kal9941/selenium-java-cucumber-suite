@@ -4,6 +4,7 @@ import io.cucumber.java.After;
 import io.cucumber.java.Before;
 import io.cucumber.java.BeforeAll;
 import io.cucumber.java.Scenario;
+import io.github.kal9941.saucedemo.config.Browser;
 import io.github.kal9941.saucedemo.config.Env;
 import io.github.kal9941.saucedemo.context.ApiSession;
 import io.github.kal9941.saucedemo.context.UiSession;
@@ -13,6 +14,7 @@ import io.github.kal9941.saucedemo.diagnostics.ScenarioRef;
 import io.github.kal9941.saucedemo.driver.AuthSession;
 import io.github.kal9941.saucedemo.driver.DriverFactory;
 import io.qameta.allure.Allure;
+import org.opentest4j.TestAbortedException;
 
 /**
  * Scenario lifecycle. Order matters: {@code @Before} hooks run from the lowest order up,
@@ -50,6 +52,17 @@ public class Hooks {
     @Before(value = "@ui", order = 0)
     public void labelBrowser() {
         Allure.parameter("browser", Env.BROWSER.label());
+    }
+
+    /**
+     * The Maven profiles leave {@code @no-<browser>} scenarios out; this catches a run that chose the
+     * browser or the tags in another way, and says why the scenario did not run.
+     */
+    @Before(value = "@no-firefox", order = -1)
+    public void refuseFirefox() {
+        if (Env.BROWSER == Browser.FIREFOX) {
+            throw new TestAbortedException("Not supported on Firefox: see PROJECT_CONTEXT.md §9");
+        }
     }
 
     @Before(value = "@ui", order = 0)

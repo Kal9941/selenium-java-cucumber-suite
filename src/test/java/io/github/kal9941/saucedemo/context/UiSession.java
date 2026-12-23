@@ -9,6 +9,7 @@ import io.github.kal9941.saucedemo.diagnostics.DialogSpy;
 import io.github.kal9941.saucedemo.diagnostics.Inspector;
 import io.github.kal9941.saucedemo.driver.BrowserControl;
 import io.github.kal9941.saucedemo.driver.BrowserTabs;
+import io.github.kal9941.saucedemo.driver.Downloads;
 import io.github.kal9941.saucedemo.driver.DriverFactory;
 import io.github.kal9941.saucedemo.pages.CartPage;
 import io.github.kal9941.saucedemo.pages.CheckoutCompletePage;
@@ -37,6 +38,7 @@ public class UiSession {
     private BrowserEventRecorder recorder;
     private BrowserControl browser;
     private BrowserTabs tabs;
+    private Downloads downloads;
     private DialogSpy dialogSpy;
     private Scenario scenario;
     private final List<Product> cart = new ArrayList<>();
@@ -93,6 +95,14 @@ public class UiSession {
         return tabs;
     }
 
+    /** The files this scenario downloads; call it before the first download. */
+    public Downloads downloads() {
+        if (downloads == null) {
+            downloads = new Downloads(rawDriver());
+        }
+        return downloads;
+    }
+
     /** Starts recording the JavaScript dialogs of the current page and of every later one. */
     public void recordDialogs() {
         if (dialogSpy == null) {
@@ -126,6 +136,9 @@ public class UiSession {
             raw.quit();
             raw = null;
             driver = null;
+        }
+        if (downloads != null) {
+            downloads.close();
         }
     }
 
