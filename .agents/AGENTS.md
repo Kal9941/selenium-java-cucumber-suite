@@ -1,6 +1,6 @@
 # AGENTS.md — Agent Operating Rules · selenium-java-cucumber-suite
 
-> **Updated:** 2026-12-23 · **ACF template:** v2.9.0, QA profile · **Stable anchors:** `[R-*]` = rule, `[F-*]` = flow — cite the anchor, never "item N". · **Always-check list:** §0 `[R-CHECK]`.
+> **Updated:** 2026-12-23 · **ACF template:** v2.10.0, QA profile · **Stable anchors:** `[R-*]` = rule, `[F-*]` = flow — cite the anchor, never "item N". · **Always-check list:** §0 `[R-CHECK]`.
 > **One home per fact:** rules and lessons → this file · system, contracts and inventory → `PROJECT_CONTEXT.md` · status and backlog → `ROADMAP.md` · what already happened → `LOGS.md`.
 > **How to read:** hot down to `<!-- end-hot -->` (the `init-project-context` skill reads only that); the rest is cold, opened on demand via the **Reading map** below. Section numbers are kept on both sides.
 > **Framework:** [Agents Context Framework](https://github.com/Kal9941/agents-context-framework). File names, the `<!-- end-hot -->` marker and skill names are ACF protocol tokens and stay verbatim. §0 is ported from `cypress-enterprise-suite` through `playwright-e2e-suite`; anchor map in §0.4 (cold).
@@ -50,6 +50,7 @@ Operating discipline checklist, not testing technique (that is §1–§5). Valid
 | Before writing a function, component, page object, step or helper | `[R-REUSE]`: search for an existing one and extend it; a replacement removes what it replaces in the same change |
 | Adding a dependency | `[R-DEPS]`: only if the current stack cannot do it; confirm the exact name in the official registry, pin it, commit the lockfile, name it in the summary |
 | Fixing a failure | `[R-DIAG]`: same presumed cause 2× in a row or 3 fix attempts on the same scenario → stop and `[R-ASK]`, never insist alone; `[R-CAUSE]`: separate a product bug from a test bug before "fixing". |
+| Writing or changing a test count anywhere | `[R-COUNT]` §1.5: the line ends with `<!-- R-COUNT -->`; after a change, `Grep 'R-COUNT'` and update every anchored line in the same turn |
 | Closing the turn (any scenario created/changed) | `[R-WHO]` proactive: cite each scenario (`[R-TEST-ID]`) without being asked; `[R-SYNC]` in the same turn: `PROJECT_CONTEXT.md` (§1, §10) + `ROADMAP.md` (§1, §4) + `README.md`; delivery footer (§1.3). |
 | Checking the backlog, or any turn that touches a `ROADMAP.md` item `[R-BACKLOG]` | Keep `ROADMAP.md` true to reality in the same turn: (1) a **done** item leaves §2 and §5 and becomes ≤ 3 lines in `LOGS.md` §2; (2) an **outdated** item is rewritten in place; (3) only what was verified (`gh`, code, `LOGS.md`) is written; (4) table §2 and body §5 change together. |
 | Touching `.env` or run flags | Never edit the operator's `.env` — overrides go on the command line (`-Dbase.url=…`, `-Dbrowser=…`). |
@@ -124,8 +125,11 @@ Operating discipline checklist, not testing technique (that is §1–§5). Valid
 - Single-operator repository: no locks. Artifacts are namespaced by `SESSION_LABEL` (§5), so two terminals never overwrite each other's `last-failure.*`. Before committing, read `ROADMAP.md` §4.
 
 ### 1.5 Documentation sync `[R-SYNC]`
-- Created/changed/removed a scenario → same turn: `PROJECT_CONTEXT.md` §1 (counts) and §10 (inventory); `ROADMAP.md` §1; README summary line, Executive Summary and test distribution table, following `[R-README]` (§7).
-- **Canonical count `[R-COUNT]`:** one per test case (each `Scenario` or `Examples` row, each `@Test` or `@ParameterizedTest` case); browsers, devices and mock mode are executions, always labeled as such. Same number in `PROJECT_CONTEXT.md` §1, `ROADMAP.md` §1 and the README.
+- Created/changed/removed a scenario → same turn: `PROJECT_CONTEXT.md` §1 (counts) and §10 (inventory); every line `Grep 'R-COUNT'` finds: `ROADMAP.md` §1, README summary line, Executive Summary and test distribution table, following `[R-README]` (§7).
+- **Canonical count `[R-COUNT]`:** one per test case (each `Scenario` or `Examples` row, each `@Test` or `@ParameterizedTest` case) of every type: UI, API and the framework's unit tests, with one subtotal per type; browsers, devices and mock mode are executions, always labeled as such, with no anchor.
+  - Source: the Total row of `PROJECT_CONTEXT.md` §1 (tests only). After adding or removing a test, recount in the code: the lint compares the documents with each other, not with the code.
+  - Anchors: a line that states the total, in any `.md`, ends with `<!-- R-COUNT -->` (in a table, inside the last cell); one that states a type, with `<!-- R-COUNT: <type> -->` (`UI`, `API`, `unit`). New mention of the count = its anchor in the same edit.
+  - Never write the count in code blocks, diagrams or `pom.xml`. History (`LOGS.md`) keeps the number of its day, with no anchor.
 - Backlog item delivered → leaves `ROADMAP.md` §2/§5 and becomes ≤ 3 lines in `LOGS.md` §2.
 - Change to a skill, hook, plugin, the classifier or the failure tooling → README (architecture section) and §1.7/§5 here, same turn.
 
@@ -181,7 +185,7 @@ Mandatory: (1) category; (2) evidence (artifact path + the decisive field); (3) 
 # On-demand sections (cold) — open via the map; original numbering preserved
 
 ### 6.2 `update-context` (cold: read by the skill itself)
-- Counts only in `PROJECT_CONTEXT.md` §1 and `ROADMAP.md` §1; inventory in §10.x; README test distribution table.
+- Counts in `PROJECT_CONTEXT.md` §1 and in every line with an `[R-COUNT]` anchor; inventory in §10.x; README test distribution table.
 - Validation → `LOGS.md` §1 (1 line). Delivery → `LOGS.md` §2 (≤ 3 lines).
 - Residue: `src/test/resources/features/zz-*.feature`, `steps/Zz*Steps.java`, `reports/snapshots/`, stray `*.log`.
 - Before closing: `./mvnw test -Punit` (compiles everything with `-Werror`); `node scripts/lint-agents.js`.
@@ -361,7 +365,7 @@ Use them when a new screen appears or an element must be identified without DevT
 
 - **Language:** the README is in English. A pt-BR codebase gets the one-line "Language Note" right after the summary line.
 - **Title:** `# <emoji> <Project name> — <one-line scope>`. No version in the title: versions live in the Roadmap.
-- **Badges** (`style=for-the-badge`, one per line, in this order): (1) live CI status, `img.shields.io/github/actions/workflow/status/Kal9941/<repo>/<workflow>.yml?branch=main&label=CI`, only when CI runs on GitHub-hosted runners (never a static badge that looks like a status); (2) main tool with the version from `package.json`/`pom.xml`; (3) language or runtime; (4) at most 2 differentiators; (5) `AI Governance-ACF` last, linking to `#-ai-agent-governance-agents` (when `.agents/` exists).
+- **Badges** (`style=for-the-badge`, one per line, in this order): (1) live CI status, `img.shields.io/github/actions/workflow/status/Kal9941/<repo>/<workflow>.yml?branch=main&label=CI`, only when CI runs on GitHub-hosted runners (never a static badge that looks like a status); (2) main tool with the version from `package.json`/`pom.xml`; (3) language or runtime; (4) at most 2 differentiators (one with a test count has its `[R-COUNT]` anchor); (5) `AI Governance-ACF` last, linking to `#-ai-agent-governance-agents` (when `.agents/` exists).
 - **Summary line** under the badges: `> **<N> tests · <M> executions** · <targets> · <one sentence of scope>`. N = canonical count (`PROJECT_CONTEXT.md` §1); M only when the suite runs on more than one browser or device. Never "CI green" in text: the badge shows it.
 - **Allure button** (operator, 2026-12-23): a repository with a published report has one `for-the-badge` badge linking to it, alone right under the summary line and before the first `---`, left aligned, same size as the other badges.
 - **Sections, fixed order** (optional ones may be absent, never reordered): `⚡ Executive Summary` → `🔍 Code Tour` → `🏗️ Architecture` → `🧪 Test Distribution` → `🩺 Failure Diagnostics` (optional) → `⚙️ Getting Started` → `🔄 CI/CD` → `🤖 AI Agent Governance (`.agents/`)` (when `.agents/` exists) → `🔮 Roadmap` (optional) → `👤 Author`. Anything else goes as a `###` inside the closest section.
@@ -379,4 +383,4 @@ Use them when a new screen appears or an element must be identified without DevT
   ```
   Then one license line: public-target repositories `**License:** distributed under the MIT License — see [LICENSE](LICENSE).`; repositories that test real, licensed systems (`cypress-enterprise-suite`, `mobile-appium-cucumber-suite`, `desktop-appium-delphi-suite`) `**License:** published for portfolio review only; no license is granted to reuse this code.` and no `LICENSE` file.
 - **Privacy:** no company, client or product name of a real system, no real URL, host, credential or personal data, no screenshot with real data.
-- **Sync (`[R-SYNC]`):** a count change updates the summary line, the Executive Summary and the Test Distribution total in the same turn, and the turn summary tells the operator that the "Production Implementations" table of `agents-context-framework` and the profile README `Kal9941/Kal9941` need the new number (other repositories: never edited from here). Tool version bump → badge. CI change → CI/CD section and badge.
+- **Sync (`[R-SYNC]`):** the summary line, the Test Distribution total and any other line with the count carry the `[R-COUNT]` anchor (§1.5); a count change updates all of them in the same turn, and the turn summary tells the operator that the "Production Implementations" table of `agents-context-framework` and the profile README `Kal9941/Kal9941` need the new number (other repositories: never edited from here). Tool version bump → badge. CI change → CI/CD section and badge.

@@ -33,7 +33,10 @@ Selenium 4 + Java + Cucumber counterpart of `cypress-bdd-suite` and `playwright-
 | `features/ui/visual.feature` | 4 | inventory and cart against a reference image per browser; the visual user must differ | Selenium-only |
 | `features/api/users.feature` | 7 | GET list/one/404, POST, PUT, PATCH, DELETE with strict contracts | `@api` |
 | `unit/*Test.java` | 69 | classifier (14), locator parsing (4), trace refinement (4), contracts (4), mock filter (10), env (4), command log (13), failure log (2), repetition harness (10), image comparison (4) | framework self-tests, no browser |
-| **Total** | **155** | 78 UI × 3 browsers + 1 UI × 2 (`@no-firefox`) + 7 API + 69 unit = **312 executions** | the CI Grid job repeats the 79 on Chrome, not counted |
+| Subtotal UI | 79 | `features/ui/*.feature` | |
+| Subtotal API | 7 | `features/api/*.feature` | |
+| Subtotal unit | 69 | `unit/*Test.java` | |
+| **Total** | **155** | 78 UI × 3 browsers + 1 UI × 2 (`@no-firefox`) + 7 API + 69 unit = **312 executions** | the CI Grid job repeats the 79 on Chrome, not counted <!-- R-COUNT --> |
 
 Current exceptions (`@wip`, skipped, intentionally red): see `ROADMAP.md` §1. History: `LOGS.md`.
 
@@ -166,8 +169,8 @@ Unknown or non-numeric id (e.g. `999999`, `abc`), measured 2026-12-10:
 | Inventory | §10.2 `inventory.feature` | 5 |
 | Cart | §10.3 `cart.feature` | 6 |
 | Checkout | §10.4 `checkout.feature` | 5 |
-| API /users | §10.5 `users.feature` | 7 |
-| Framework self-tests | §10.6 `unit/*Test.java` | 69 |
+| API /users | §10.5 `users.feature` | 7 <!-- R-COUNT: API --> |
+| Framework self-tests | §10.6 `unit/*Test.java` | 69 <!-- R-COUNT: unit --> |
 | Special users | §10.7 `special-users.feature` | 14 |
 | Browser control (BiDi) | §10.8 `browser-control.feature` | 6 |
 | Advanced interaction | §10.9 `advanced-interaction.feature` | 11 |

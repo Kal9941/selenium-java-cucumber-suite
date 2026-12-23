@@ -7,7 +7,7 @@
 ![REST Assured](https://img.shields.io/badge/API-REST%20Assured%207-1E8CBE?style=for-the-badge)
 [![AI Governance](https://img.shields.io/badge/AI%20Governance-ACF-blueviolet?style=for-the-badge)](#-ai-agent-governance-agents)
 
-> **155 tests · 312 executions** on Chrome, Firefox and Edge · [SauceDemo](https://www.saucedemo.com) (web) and [JSONPlaceholder](https://jsonplaceholder.typicode.com) (REST API) · the Selenium 4 + Java 21 + Cucumber counterpart of [cypress-bdd-suite](https://github.com/Kal9941/cypress-bdd-suite) and [playwright-e2e-suite](https://github.com/Kal9941/playwright-e2e-suite), with the same scenario titles so the three tools can be compared side by side.
+> **155 tests · 312 executions** on Chrome, Firefox and Edge · [SauceDemo](https://www.saucedemo.com) (web) and [JSONPlaceholder](https://jsonplaceholder.typicode.com) (REST API) · the Selenium 4 + Java 21 + Cucumber counterpart of [cypress-bdd-suite](https://github.com/Kal9941/cypress-bdd-suite) and [playwright-e2e-suite](https://github.com/Kal9941/playwright-e2e-suite), with the same scenario titles so the three tools can be compared side by side. <!-- R-COUNT -->
 
 [![Allure Report](https://img.shields.io/badge/Allure%20report-view%20live%20%E2%86%92-FF6A00?style=for-the-badge)](https://kal9941.github.io/selenium-java-cucumber-suite/)
 
@@ -17,12 +17,12 @@
 
 | Capability | Implementation | Result |
 | :--- | :--- | :--- |
-| **Cross-browser coverage** | 79 UI scenarios × Chrome, Firefox, Edge (1 of them not on Firefox) + 7 API + 69 unit tests | **312 executions** per run |
+| **Cross-browser coverage** | 79 UI scenarios × Chrome, Firefox, Edge (1 of them not on Firefox) + 7 API + 69 unit tests | **312 executions** per run <!-- R-COUNT: UI --> <!-- R-COUNT: API --> <!-- R-COUNT: unit --> |
 | **Business-readable specs** | Cucumber Gherkin with catalog-backed parameter types (`{product}`) | A typo in a product name fails at the step, not as a missing element |
 | **Isolation + speed** | One fresh browser per scenario, 3 in parallel; login done once and the session cookie reused | No state shared between scenarios, no repeated login in cart/checkout |
 | **Contract stability** | **JSON Schema draft-07** with `additionalProperties: false` at every level | An extra, missing or retyped field fails with the full list of violations |
 | **Mean Time to Diagnose** | 9-category **failure classifier** + **failure trace** probing every locator quoted in the error, BiDi network/console capture, and the last 50 WebDriver commands (`EventFiringDecorator`) | A red scenario arrives with category, cause, next action and the commands that led to it |
-| **Self-tested tooling** | 69 unit tests pin the classifier, locator parsing, trace refinement, contracts, the API mock, the command log, the repetition harness and the image comparison against real Selenium and API behavior | Diagnostics checked without a browser on every CI run |
+| **Self-tested tooling** | 69 unit tests pin the classifier, locator parsing, trace refinement, contracts, the API mock, the command log, the repetition harness and the image comparison against real Selenium and API behavior | Diagnostics checked without a browser on every CI run <!-- R-COUNT: unit --> |
 | **Independent oracles** | Expected prices, tax and totals computed from the catalog with `BigDecimal` | Checkout math is verified, not copied from the screen |
 | **AI agent governance** | [Agents Context Framework](https://github.com/Kal9941/agents-context-framework) hot/cold memory in `.agents/` | Rules, status and history linted on every pull request |
 
@@ -129,9 +129,9 @@ graph TD
 | `features/ui/selenium-capabilities.feature` | on the [Selenium test pages](https://www.selenium.dev/selenium/web/web-form.html): form fields, shadow DOM, frame, drag and drop, upload, download, passkey (Selenium only) | 9 |
 | `features/ui/accessibility.feature` | axe-core on 7 pages: no serious or critical violation (Selenium only) | 7 |
 | `features/ui/visual.feature` | inventory and cart against a reference image; the visual user must differ (Selenium only) | 4 |
-| `features/api/users.feature` | GET list/one/404, POST, PUT, PATCH, DELETE with strict contracts | 7 |
-| `unit/*Test.java` | classifier (14), locator parsing (4), trace refinement (4), contracts (4), API mock (10), env (4), command log (13), failure log (2), repetition harness (10), image comparison (4) — no browser | 69 |
-| **Total** | **78 UI × 3 browsers + 1 UI × 2 + 7 API + 69 unit** | **155** |
+| `features/api/users.feature` | GET list/one/404, POST, PUT, PATCH, DELETE with strict contracts | 7 <!-- R-COUNT: API --> |
+| `unit/*Test.java` | classifier (14), locator parsing (4), trace refinement (4), contracts (4), API mock (10), env (4), command log (13), failure log (2), repetition harness (10), image comparison (4) — no browser | 69 <!-- R-COUNT: unit --> |
+| **Total** | **78 UI × 3 browsers + 1 UI × 2 + 7 API + 69 unit** | **155** <!-- R-COUNT --> |
 
 ### 🐞 App behavior handled by this suite
 
