@@ -37,7 +37,7 @@ public class AccessibilitySteps {
             case "order confirmation" -> {
                 openOverview();
                 ui.checkoutOverview().finish();
-                assertThat(ui.checkoutComplete().confirmationIsShown()).as("order confirmation shown").isTrue();
+                assertThat(ui.checkoutComplete().confirmation()).as("order confirmation").isNotBlank(); // waits for the page
             }
             default -> throw new IllegalArgumentException("Unknown page '" + page + "'");
         }
