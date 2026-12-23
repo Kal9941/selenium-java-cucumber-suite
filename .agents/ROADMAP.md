@@ -1,11 +1,11 @@
 # ROADMAP.md — Status, Prioritized Backlog and Coordination · selenium-java-cucumber-suite
 
-> **Updated:** 2026-12-23 · **How to read:** hot down to `<!-- end-hot -->` — §1 numbers, §2 backlog table (title + 1 line), §3 pointer, §4 multi-session. Cold: §5 body of each item (`Grep "#### P1-06"`). Validation and delivery history: `LOGS.md`.
+> **Updated:** 2026-12-23 · **How to read:** hot down to `<!-- end-hot -->` — §1 numbers, §2 backlog table (title + 1 line), §3 pointer, §4 multi-session. Cold: §5 body of each item (`Grep "#### P1-07"`). Validation and delivery history: `LOGS.md`.
 
 ## 1. Status
-- **129 tests** — login 12 · inventory 5 · cart 6 · checkout 5 · special users 14 · browser control 6 · advanced interaction 11 · API 7 · unit 63 (same source as `PROJECT_CONTEXT.md` §1); 247 executions across 3 browsers + API + unit.
+- **131 tests** — login 12 · inventory 5 · cart 6 · checkout 5 · special users 14 · browser control 6 · advanced interaction 11 · API 7 · unit 65 (same source as `PROJECT_CONTEXT.md` §1); 249 executions across 3 browsers + API + unit.
 - Active exceptions (`@wip`, skipped, intentionally red): none.
-- Version: **v1.0** delivered: green locally and on CI on Chrome, Firefox and Edge (run 48618862797); **v2.0** delivered: API mock mode (P1-02, PR #1) and special users (P1-01, PR #2), both merged to `main` on 2026-12-11; CI 6/6 green (run 48714146081); release v2.0.0. **v3.0** in progress: "extract the most from Selenium", P1-03..P1-09, one PR each; plan in §5 "v3.0 plan". P1-03 (PR #4, 2026-12-21), P1-04 (PR #11, 2026-12-22), P1-05 (PR #13) and P1-09 (PR #14, both 2026-12-23) delivered; next P1-06.
+- Version: **v1.0** delivered: green locally and on CI on Chrome, Firefox and Edge (run 48618862797); **v2.0** delivered: API mock mode (P1-02, PR #1) and special users (P1-01, PR #2), both merged to `main` on 2026-12-11; CI 6/6 green (run 48714146081); release v2.0.0. **v3.0** in progress: "extract the most from Selenium", P1-03..P1-09, one PR each; plan in §5 "v3.0 plan". P1-03 (PR #4, 2026-12-21), P1-04 (PR #11, 2026-12-22), P1-05 (PR #13), P1-09 (PR #14) and P1-06 (PR #16, all 2026-12-23) delivered; next P1-07.
 
 ---
 
@@ -14,7 +14,6 @@
 
 | ID | Item | Summary | Detail |
 |---|---|---|---|
-| P1-06 | v3 · Selenium Grid | `RemoteWebDriver` + Docker Compose grid, session video, CI job (was P2-01) | §5 P1-06 |
 | P1-07 | v3 · Selenium capabilities feature | selenium.dev test pages: Shadow DOM, iframes, drag and drop, upload/download, virtual authenticator | §5 P1-07 |
 | P1-08 | v3 · Accessibility and visual checks | axe-core for Selenium + screenshot baselines (was P2-02) | §5 P1-08 |
 
@@ -49,10 +48,6 @@
 - Targets: SauceDemo stays the main app; features SauceDemo lacks run on the official Selenium test pages `https://www.selenium.dev/selenium/web/*` (12 pages answered 200 on 2026-12-11).
 - Order = table order, one PR each: observability first (helps diagnose the rest), Grid before the capabilities feature (remote upload/download need it). Allure (P1-09) was moved ahead of the Grid by the operator on 2026-12-23: the report is rebuilt on every `main` push.
 - Every item: measure on the real target per browser first (`[R-REAL]`); a capability a browser lacks is excluded by a documented tag rule, never a silent skip; `@wip` until operator validation; counts and inventory synced per delivery.
-
-#### P1-06 · Selenium Grid
-- `DriverFactory` remote branch (`-Dgrid.url`); `docker-compose.yml` with hub + chrome/firefox/edge nodes; session video recording; managed downloads enabled (`se:downloadsEnabled`).
-- CI job running the UI suite against the compose grid (was P2-01); local runs stay the default.
 
 #### P1-07 · Selenium capabilities feature
 - New `selenium-capabilities.feature` on selenium.dev pages: `web-form.html` (every input type), `shadowRootPage.html` (`getShadowRoot`), `iframes.html` (frame switching), `dragAndDropTest.html` and `mouse_interaction.html` (Actions), `upload.html` (`LocalFileDetector` on Grid), `downloads/download.html` (Grid managed downloads), `virtual-authenticator.html` (`HasVirtualAuthenticator`, Chromium only, measure Firefox).

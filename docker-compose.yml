@@ -1,0 +1,52 @@
+# Selenium Grid for the UI suite: docker compose --profile chrome up -d --wait   (chrome | firefox | edge)
+# One browser per container, 3 containers, the suite's parallelism. Each node records its own
+# session, so a video never mixes two scenarios. Videos: reports/videos/.
+name: selenium-grid
+
+x-node: &node
+  shm_size: 2gb
+  depends_on: [hub]
+  deploy:
+    replicas: 3
+  volumes:
+    - ./reports/videos:/videos
+  environment:
+    SE_EVENT_BUS_HOST: hub
+    # The address the tests use: the Grid builds the WebDriver BiDi address of each session from it.
+    SE_NODE_GRID_URL: http://localhost:4444
+    SE_NODE_ENABLE_MANAGED_DOWNLOADS: "true"
+    SE_SCREEN_WIDTH: "1280"
+    SE_SCREEN_HEIGHT: "720"
+    # Recorder on standby: each session asks for its video through se:recordVideo.
+    SE_RECORD_VIDEO: "false"
+    SE_VIDEO_FILE_NAME: auto
+
+services:
+  hub:
+    image: selenium/hub:4.54.0-20261124
+    ports:
+      - "127.0.0.1:4444:4444"
+    environment:
+      # A browser whose profile is not up fails after this wait, instead of the default 5 minutes.
+      SE_SESSION_REQUEST_TIMEOUT: "60"
+    # Healthy only once a browser node has registered, so "--wait" returns a Grid that can run tests.
+    healthcheck:
+      test: ["CMD", "/opt/bin/check-grid.sh", "--host", "localhost", "--port", "4444"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  chrome:
+    <<: *node
+    image: selenium/node-chrome:4.54.0-20261124
+    profiles: [chrome]
+
+  firefox:
+    <<: *node
+    image: selenium/node-firefox:4.54.0-20261124
+    profiles: [firefox]
+
+  edge:
+    <<: *node
+    image: selenium/node-edge:4.54.0-20261124
+    profiles: [edge]

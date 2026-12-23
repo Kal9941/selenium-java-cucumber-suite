@@ -29,8 +29,8 @@ Selenium 4 + Java + Cucumber counterpart of `cypress-bdd-suite` and `playwright-
 | `features/ui/browser-control.feature` | 6 | failing images and telemetry, offline cart, phone screen, order PDF, through WebDriver BiDi | Selenium-only: no counterpart in the Playwright suite |
 | `features/ui/advanced-interaction.feature` | 11 | keyboard only, hover, mouse wheel, relative position, several tabs | Selenium-only: no counterpart in the Playwright suite |
 | `features/api/users.feature` | 7 | GET list/one/404, POST, PUT, PATCH, DELETE with strict contracts | `@api` |
-| `unit/*Test.java` | 63 | classifier (14), locator parsing (4), trace refinement (4), contracts (4), mock filter (10), env (2), command log (13), failure log (2), repetition harness (10) | framework self-tests, no browser |
-| **Total** | **129** | 59 UI × 3 browsers + 7 API + 63 unit = **247 executions** | |
+| `unit/*Test.java` | 65 | classifier (14), locator parsing (4), trace refinement (4), contracts (4), mock filter (10), env (4), command log (13), failure log (2), repetition harness (10) | framework self-tests, no browser |
+| **Total** | **131** | 59 UI × 3 browsers + 7 API + 65 unit = **249 executions** | the CI Grid job repeats the 59 on Chrome, not counted |
 
 Current exceptions (`@wip`, skipped, intentionally red): see `ROADMAP.md` §1. History: `LOGS.md`.
 
@@ -48,9 +48,10 @@ Current exceptions (`@wip`, skipped, intentionally red): see `ROADMAP.md` §1. H
 ## 3. Directory structure
 ```text
 .agents/                       ACF governance (this folder) + skills/
-.github/workflows/selenium.yml quality gates → API job + API mock job + UI matrix (chrome, firefox, edge) → Allure report on GitHub Pages (main)
+.github/workflows/selenium.yml quality gates → API job + API mock job + UI matrix (chrome, firefox, edge) + Grid job → Allure report on GitHub Pages (main)
 .mvn/wrapper/ mvnw mvnw.cmd    Maven Wrapper (Maven 3.10.3, checksum-pinned)
 run run.ps1                    runner shortcut (menu + arguments), bash and PowerShell twins
+docker-compose.yml             Selenium Grid: hub + 3 nodes of one browser per profile
 scripts/lint-agents.js         docs lint for .agents/
 scripts/ci-warm-up-maven.sh    CI only: installs the wrapper's Maven, with a mirror as fallback
 src/test/java/io/github/kal9941/saucedemo/
@@ -59,7 +60,7 @@ src/test/java/io/github/kal9941/saucedemo/
   RepeatPlan.java              its pure rules: selection, per-repetition reports, verdict, tally
   config/                      Env (validated configuration), Browser
   data/                        Users, Product (catalog oracle), SocialNetwork, Factories (DataFaker), SecurityPayloads
-  driver/                      DriverFactory (Chrome/Firefox/Edge), AuthSession (login once, reuse cookie),
+  driver/                      DriverFactory (Chrome/Firefox/Edge, local or Grid), AuthSession (login once, reuse cookie),
                                BrowserControl (BiDi: request faults, offline, viewport, print), BrowserTabs
   pages/                       UiComponent, BasePage, Header/FooterComponent, Keyboard, Login, Inventory, Cart, Checkout*
   api/                         UsersApi (Service Object), ExchangeRecorder, Contracts (JSON Schema)
@@ -87,7 +88,8 @@ reports/ target/               generated (git-ignored)
 - Resolution order per key (`config/Env.java`): `-D<lower.dotted>` system property → environment / `.env` → default. Invalid values fail fast.
 - `BASE_URL` (`-Dbase.url`, default `https://www.saucedemo.com`), `API_URL` (`-Dapi.url`, default `https://jsonplaceholder.typicode.com`), `SAUCE_PASSWORD` (default `secret_sauce`).
 - `MOCKS` (`-Dmocks`, strict `true` | `false`, default `false`) — `true` serves `/users` from `MockUsersFilter` with no network (`AGENTS.md` `[R-MOCK]`).
-- `BROWSER` (`-Dbrowser`, `chrome` | `firefox` | `edge`, default `chrome`), `HEADLESS` (`-Dheadless`, default `true`).
+- `BROWSER` (`-Dbrowser`, `chrome` | `firefox` | `edge`, default `chrome`), `HEADLESS` (`-Dheadless`, default `true`; `false` on the Grid).
+- `GRID_URL` (`-Dgrid.url`, default none = local browser) runs the browsers on a Selenium Grid; `VIDEO` (`-Dvideo`, `failed` | `all` | `off`, default `failed`) says which Grid sessions keep their video in `reports/videos/`.
 - `SESSION_LABEL` (`-Dsession.label`) — namespaces `reports/failures/` and `reports/trace/` (default `session-pid-<pid>`).
 - Tag selection: `cucumber.filter.tags` (default `not @wip`; profiles `api`/`ui` narrow it). Name filter: `-Dcucumber.filter.name`.
 - Waits: explicit 10 s per element, page load 15 s, script 10 s, implicit 0; `Eventually` retries value assertions for 5 s.
@@ -142,6 +144,7 @@ Unknown or non-numeric id (e.g. `999999`, `abc`), measured 2026-12-10:
 - Firefox and Edge: the 28 first UI scenarios pass with the same code, no browser-specific branch (first regression, 2026-12-10). Firefox is the slowest (73 s vs 36 s Chrome, 48 s Edge, 3 in parallel).
 - The 14 `special-users.feature` scenarios behave the same on Chrome, Firefox and Edge, no browser-specific branch (2026-12-11).
 - The 11 `advanced-interaction.feature` cases pass on Chrome, Firefox and Edge, no browser-specific branch (2026-12-23).
+- On the Grid (docker-selenium 4.54.0-20261124), `browser-control` and `advanced-interaction` behave as on local browsers on the 3 of them (2026-12-23).
 
 ## 10. Inventory
 
@@ -153,7 +156,7 @@ Unknown or non-numeric id (e.g. `999999`, `abc`), measured 2026-12-10:
 | Cart | §10.3 `cart.feature` | 6 |
 | Checkout | §10.4 `checkout.feature` | 5 |
 | API /users | §10.5 `users.feature` | 7 |
-| Framework self-tests | §10.6 `unit/*Test.java` | 63 |
+| Framework self-tests | §10.6 `unit/*Test.java` | 65 |
 | Special users | §10.7 `special-users.feature` | 14 |
 | Browser control (BiDi) | §10.8 `browser-control.feature` | 6 |
 | Advanced interaction | §10.9 `advanced-interaction.feature` | 11 |
@@ -215,7 +218,7 @@ Unknown or non-numeric id (e.g. `999999`, `abc`), measured 2026-12-10:
 | `RefineWithTraceTest` | 4 | hidden element, browser error page, real not-found, other categories untouched |
 | `ContractsTest` | 4 | valid payload, extra field, malformed email, all violations listed |
 | `MockUsersFilterTest` | 10 | every route and the §8 quirks (unknown id, PATCH echo, POST id 11), unknown route fails loudly, no network |
-| `EnvTest` | 2 | `-Dmocks` strict true/false, default false |
+| `EnvTest` | 4 | `-Dmocks` strict true/false, default false; `-Dvideo` modes and the rejection of an unknown one |
 | `CommandLogTest` | 13 | line format, collapsed repeats and poll cycles (find + isDisplayed [+ isEnabled]), a non-repeating pair kept, masked secrets (known secret, unreadable field type), untyped field shown, last 50 of 200, error by simple name, locator of found/unknown elements, `Actions` gestures as `[n actions]`, isolation |
 | `FailureLogFormatTest` | 2 | `Last commands:` block in `last-failure.log`, absent without commands |
 | `RepeatPlanTest` | 10 | refuses no filter / < 1, per-repetition reports, verdict by started tests, engine failure vs no match, tally, `-rNN` label, login cache reset (seeded first), report to open, earlier repetitions cleared |
