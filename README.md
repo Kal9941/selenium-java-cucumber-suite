@@ -85,15 +85,17 @@ public List<String> dialogs() {
 ```mermaid
 graph TD
     subgraph "Execution"
-        MVN[./mvnw -Punit / -Papi / -Pui] --> SUITE[RunCucumberTest · JUnit Platform Suite]
+        UNIT[./mvnw -Punit] --> JUP[unit/*Test.java · JUnit Jupiter, no browser]
+        MVN[./mvnw -Papi / -Pui] --> SUITE[RunCucumberTest · JUnit Platform Suite]
         REP[./mvnw -Prepeat] --> RS[RepeatScenario · N launcher runs, one at a time] --> CUC
         SUITE --> CUC[Cucumber engine · 3 scenarios in parallel]
         CUC --> HOOKS[Hooks: browser per scenario · session reuse]
+        HOOKS --> DRV[DriverFactory · local browser or Selenium Grid]
         HOOKS --> DEC[EventFiringDecorator · CommandLog]
     end
 
     subgraph "Test layer"
-        FEAT[features/*.feature] --> STEPS[step definitions]
+        CUC -->|runs| FEAT[features/*.feature] --> STEPS[step definitions]
         STEPS --> CTX[UiSession / ApiSession · PicoContainer]
         CTX --> POM[Page Objects · HeaderComponent]
         CTX --> SOM[UsersApi Service Object]
