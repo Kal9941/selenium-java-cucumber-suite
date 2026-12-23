@@ -26,6 +26,7 @@
 
 ## 2. Executive delivery log (newest first)
 > A delivered backlog item becomes ≤ 3 lines here (date, PR, result, coverage) — `AGENTS.md` `[R-SYNC]`.
+- 2026-12-23 · release v3.0.0 · PR #21 · 155 tests, 312 executions; since v2.0.0: +68 tests (37 UI, 31 unit), Selenium Grid, published Allure report.
 - 2026-12-23 · P1-08 accessibility and visual checks · PR #20 · `accessibility.feature` 7/7 and `visual.feature` 4/4 [chrome, firefox, edge], local (Windows) and Grid (Linux) with the same 6 reference images; each case seen failing under sabotage; +11 cases, +4 unit tests (155 total); README section "Selenium Features in Use"; operator-validated.
 - 2026-12-23 · P1-07 Selenium capabilities · PR #19 · `selenium-capabilities.feature` 9/9 [chrome, edge], 8/8 [firefox, passkey excluded by `@no-firefox`], local and Grid: form fields, shadow DOM, frame, drag and drop, mouse clicks, upload, download, passkey; each scenario seen failing under sabotage; +9 tests (140 total); operator-validated.
 - 2026-12-23 · P0-02 Allure button in the README · PR #18 · badge to the live report under the summary line, same standard as `cypress-bdd-suite` (PR #28 there); rule added to `[R-README]`.
