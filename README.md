@@ -7,7 +7,7 @@
 ![REST Assured](https://img.shields.io/badge/API-REST%20Assured%207-1E8CBE?style=for-the-badge)
 [![AI Governance](https://img.shields.io/badge/AI%20Governance-ACF-blueviolet?style=for-the-badge)](#-ai-agent-governance-agents)
 
-> **118 tests · 214 executions** on Chrome, Firefox and Edge · [SauceDemo](https://www.saucedemo.com) (web) and [JSONPlaceholder](https://jsonplaceholder.typicode.com) (REST API) · the Selenium 4 + Java 21 + Cucumber counterpart of [cypress-bdd-suite](https://github.com/Kal9941/cypress-bdd-suite) and [playwright-e2e-suite](https://github.com/Kal9941/playwright-e2e-suite), with the same scenario titles so the three tools can be compared side by side.
+> **129 tests · 247 executions** on Chrome, Firefox and Edge · [SauceDemo](https://www.saucedemo.com) (web) and [JSONPlaceholder](https://jsonplaceholder.typicode.com) (REST API) · the Selenium 4 + Java 21 + Cucumber counterpart of [cypress-bdd-suite](https://github.com/Kal9941/cypress-bdd-suite) and [playwright-e2e-suite](https://github.com/Kal9941/playwright-e2e-suite), with the same scenario titles so the three tools can be compared side by side.
 
 ---
 
@@ -15,7 +15,7 @@
 
 | Capability | Implementation | Result |
 | :--- | :--- | :--- |
-| **Cross-browser coverage** | 48 UI scenarios × Chrome, Firefox, Edge + 7 API + 63 unit tests | **214 executions** per run |
+| **Cross-browser coverage** | 59 UI scenarios × Chrome, Firefox, Edge + 7 API + 63 unit tests | **247 executions** per run |
 | **Business-readable specs** | Cucumber Gherkin with catalog-backed parameter types (`{product}`) | A typo in a product name fails at the step, not as a missing element |
 | **Isolation + speed** | One fresh browser per scenario, 3 in parallel; login done once and the session cookie reused | No state shared between scenarios, no repeated login in cart/checkout |
 | **Contract stability** | **JSON Schema draft-07** with `additionalProperties: false` at every level | An extra, missing or retyped field fails with the full list of violations |
@@ -85,9 +85,10 @@ graph TD
 | `features/ui/checkout.feature` | full purchase, item total + 8% tax + grand total oracle, 3 required fields | 5 |
 | `features/ui/special-users.feature` | problem, error, performance glitch and visual users: deliberate glitches proven with BiDi evidence and geometry | 14 |
 | `features/ui/browser-control.feature` | through WebDriver BiDi: unavailable product images, unreachable telemetry, offline cart, phone screen, order confirmation printed to PDF (Selenium only) | 6 |
+| `features/ui/advanced-interaction.feature` | keyboard-only login, cart and checkout, hover, mouse wheel, relative locators, several tabs (Selenium only) | 11 |
 | `features/api/users.feature` | GET list/one/404, POST, PUT, PATCH, DELETE with strict contracts | 7 |
 | `unit/*Test.java` | classifier (14), locator parsing (4), trace refinement (4), contracts (4), API mock (10), env (2), command log (13), failure log (2), repetition harness (10) — no browser | 63 |
-| **Total** | **48 UI × 3 browsers + 7 API + 63 unit** | **118** |
+| **Total** | **59 UI × 3 browsers + 7 API + 63 unit** | **129** |
 
 ### 🐞 App behavior handled by this suite
 
@@ -132,7 +133,7 @@ With no arguments it opens a menu: layer → browser → all / one feature / one
 | `./run unit` · `./run api` · `./run ui` | one layer (UI on Chrome) |
 | `./run api --mock` | API layer on the in-memory mock, no network |
 | `./run ui firefox` · `./run ui all` | UI on one browser · on Chrome, Firefox and Edge in sequence |
-| `./run ui edge cart` | one feature (`login`, `inventory`, `cart`, `checkout`, `special-users`, `browser-control`, `users`) |
+| `./run ui edge cart` | one feature (`login`, `inventory`, `cart`, `checkout`, `special-users`, `browser-control`, `advanced-interaction`, `users`) |
 | `./run ui "Should keep the cart" --show` | one scenario by the start of its title, browser visible; an unknown title is refused instead of running 0 scenarios |
 | `./run ui chrome "Should keep the cart" --repeat 30` | one scenario (or feature) 30 times in one JVM, one at a time: per-repetition artifacts (`<label>-rNN`) and reports (`target/cucumber/rNN/`), then `repeat 30: passed … · failed …` |
 | `./run all` · `./run all all` | unit + API + UI on Chrome · full regression on the 3 browsers |

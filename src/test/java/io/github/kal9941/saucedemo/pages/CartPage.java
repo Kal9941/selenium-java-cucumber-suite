@@ -43,4 +43,8 @@ public class CartPage extends BasePage {
     public void checkout() {
         click(CHECKOUT_BUTTON);
     }
+
+    public void checkoutByKeyboard() {
+        new Keyboard(driver).activate(CHECKOUT_BUTTON);
+    }
 }

@@ -34,6 +34,14 @@ public class LoginPage extends BasePage {
         click(LOGIN_BUTTON);
     }
 
+    /** Same login without the mouse: Tab to each field, Enter on the button. */
+    public void loginByKeyboard(String username, String password) {
+        Keyboard keyboard = new Keyboard(driver);
+        keyboard.typeInto(USERNAME, username);
+        keyboard.typeInto(PASSWORD, password);
+        keyboard.activate(LOGIN_BUTTON);
+    }
+
     /**
      * Fills the credentials, clicks Login and measures the time until the inventory list is visible.
      * The timer starts at the click, so typing time is not part of the measurement.

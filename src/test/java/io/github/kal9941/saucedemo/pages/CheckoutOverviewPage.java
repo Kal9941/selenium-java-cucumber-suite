@@ -38,4 +38,8 @@ public class CheckoutOverviewPage extends BasePage {
     public void finish() {
         click(FINISH_BUTTON);
     }
+
+    public void finishByKeyboard() {
+        new Keyboard(driver).activate(FINISH_BUTTON);
+    }
 }
