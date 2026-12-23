@@ -276,6 +276,7 @@ Use them when a new screen appears or an element must be identified without DevT
 ### 3.5 Selectors and synchronization `[R-SEL]`
 - Hierarchy: (1) `[data-test=…]` via `UiComponent.testId`; (2) `By.id` when no `data-test` exists (Selenium has no role locator); (3) nothing else. CSS chains and XPath are forbidden.
 - Documented exceptions: `By.id("react-burger-menu-btn")` (no data-test) and `.bm-menu-wrap` (third-party container), both only in `HeaderComponent`. (2026-12-10)
+- Selenium test pages (`pages/testpages/`) have no `data-test`: id, then field name, then the tag of a custom element (`custom-checkbox-element`) and `button[type="submit"]` of the web form, which has neither. (2026-12-23, P1-07)
 - Implicit wait is zero; only explicit waits (`WebDriverWait`, 10 s) and `Eventually` for values that update asynchronously. `Thread.sleep` is forbidden in pages and steps.
 - Never keep a `WebElement` across a navigation, reload or React re-render: re-locate (`STALE_ELEMENT`). (2026-12-10)
 
@@ -324,6 +325,9 @@ Use them when a new screen appears or an element must be identified without DevT
 - `Actions.scrollToElement` on an element outside the viewport throws `MoveTargetOutOfBoundsException` on Firefox: use `scrollByAmount` with the measured distance. (2026-12-22, P1-05)
 - Right after a link opens a tab, Firefox still reports `about:blank`: read the URL inside `Eventually`. (2026-12-22, P1-05)
 - Running 9 browsers at once (3 copies × 3 scenarios), Firefox hit the 15 s page-load timeout once in the login hook; 24/24 repetitions with 3 browsers passed. Cause not proven. (2026-12-23, P1-05)
+- Upload on the Grid without a `LocalFileDetector` fails with `File not found`: `DriverFactory` sets it. (2026-12-23, P1-07)
+- Downloads (`driver/Downloads`): locally BiDi `browser.setDownloadBehavior` works on the 3 browsers; on the Grid, `getDownloadedFiles` + `downloadFile`. (2026-12-23, P1-07)
+- `upload.html` posts to `/upload`, which answers 405 on the static site: assert what the page reads from the file, not a server answer. The checkboxes and radios of `web-form.html` all submit `on`: assert the state or the count. (2026-12-23, P1-07)
 - **Selenium Grid (measured 2026-12-23, P1-06, docker-selenium 4.54.0-20261124):**
   - The Grid returns the BiDi address built from `SE_NODE_GRID_URL`: with `http://hub:4444` every BiDi scenario failed outside Docker (`Unable to create a BiDi connection`, `UnresolvedAddressException`). It must be the address the tests use.
   - The node images record by themselves (`se:recordVideo`, `se:name` = file name); no `selenium/video` container. One session per container, or a video mixes two scenarios. A headless browser records a blank screen.

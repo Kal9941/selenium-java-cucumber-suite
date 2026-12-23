@@ -28,9 +28,10 @@ Selenium 4 + Java + Cucumber counterpart of `cypress-bdd-suite` and `playwright-
 | `features/ui/special-users.feature` | 14 | problem/error/performance glitch/visual users' deliberate glitches with BiDi evidence and geometry | logged out, login per role |
 | `features/ui/browser-control.feature` | 6 | failing images and telemetry, offline cart, phone screen, order PDF, through WebDriver BiDi | Selenium-only: no counterpart in the Playwright suite |
 | `features/ui/advanced-interaction.feature` | 11 | keyboard only, hover, mouse wheel, relative position, several tabs | Selenium-only: no counterpart in the Playwright suite |
+| `features/ui/selenium-capabilities.feature` | 9 | forms, shadow DOM, frame, drag and drop, upload, download, passkey on the Selenium test pages | the passkey scenario does not run on Firefox (`@no-firefox`) |
 | `features/api/users.feature` | 7 | GET list/one/404, POST, PUT, PATCH, DELETE with strict contracts | `@api` |
 | `unit/*Test.java` | 65 | classifier (14), locator parsing (4), trace refinement (4), contracts (4), mock filter (10), env (4), command log (13), failure log (2), repetition harness (10) | framework self-tests, no browser |
-| **Total** | **131** | 59 UI × 3 browsers + 7 API + 65 unit = **249 executions** | the CI Grid job repeats the 59 on Chrome, not counted |
+| **Total** | **140** | 67 UI × 3 browsers + 1 UI × 2 (`@no-firefox`) + 7 API + 65 unit = **275 executions** | the CI Grid job repeats the 68 on Chrome, not counted |
 
 Current exceptions (`@wip`, skipped, intentionally red): see `ROADMAP.md` §1. History: `LOGS.md`.
 
@@ -59,10 +60,12 @@ src/test/java/io/github/kal9941/saucedemo/
   RepeatScenario.java          repetition harness (-Prepeat): N launcher runs, one at a time
   RepeatPlan.java              its pure rules: selection, per-repetition reports, verdict, tally
   config/                      Env (validated configuration), Browser
-  data/                        Users, Product (catalog oracle), SocialNetwork, Factories (DataFaker), SecurityPayloads
+  data/                        Users, Product (catalog oracle), SocialNetwork, TestFiles, Factories (DataFaker), SecurityPayloads
   driver/                      DriverFactory (Chrome/Firefox/Edge, local or Grid), AuthSession (login once, reuse cookie),
-                               BrowserControl (BiDi: request faults, offline, viewport, print), BrowserTabs
+                               BrowserControl (BiDi: request faults, offline, viewport, print), BrowserTabs,
+                               Downloads, VirtualPasskeys (virtual authenticator)
   pages/                       UiComponent, BasePage, Header/FooterComponent, Keyboard, Login, Inventory, Cart, Checkout*
+  pages/testpages/             pages of the Selenium project (selenium.dev/selenium/web)
   api/                         UsersApi (Service Object), ExchangeRecorder, Contracts (JSON Schema)
   api/mocks/                   MockUsersFilter (hermetic /users mock), RecordUsersFixture (fixture recorder)
   context/                     UiSession, ApiSession (PicoContainer, one per scenario)
@@ -91,7 +94,8 @@ reports/ target/               generated (git-ignored)
 - `BROWSER` (`-Dbrowser`, `chrome` | `firefox` | `edge`, default `chrome`), `HEADLESS` (`-Dheadless`, default `true`; `false` on the Grid).
 - `GRID_URL` (`-Dgrid.url`, default none = local browser) runs the browsers on a Selenium Grid; `VIDEO` (`-Dvideo`, `failed` | `all` | `off`, default `failed`) says which Grid sessions keep their video in `reports/videos/`.
 - `SESSION_LABEL` (`-Dsession.label`) — namespaces `reports/failures/` and `reports/trace/` (default `session-pid-<pid>`).
-- Tag selection: `cucumber.filter.tags` (default `not @wip`; profiles `api`/`ui` narrow it). Name filter: `-Dcucumber.filter.name`.
+- Tag selection: `cucumber.filter.tags` (default `not @wip and not @no-<browser>`; profiles `api`/`ui` narrow it). A scenario a browser cannot run is tagged `@no-<browser>`, with the reason in §9.
+- `TEST_PAGES_URL` (`-Dtest.pages.url`, default `https://www.selenium.dev/selenium/web`): the Selenium test pages. Name filter: `-Dcucumber.filter.name`.
 - Waits: explicit 10 s per element, page load 15 s, script 10 s, implicit 0; `Eventually` retries value assertions for 5 s.
 
 ---
@@ -145,6 +149,8 @@ Unknown or non-numeric id (e.g. `999999`, `abc`), measured 2026-12-10:
 - The 14 `special-users.feature` scenarios behave the same on Chrome, Firefox and Edge, no browser-specific branch (2026-12-11).
 - The 11 `advanced-interaction.feature` cases pass on Chrome, Firefox and Edge, no browser-specific branch (2026-12-23).
 - On the Grid (docker-selenium 4.54.0-20261124), `browser-control` and `advanced-interaction` behave as on local browsers on the 3 of them (2026-12-23).
+- `selenium-capabilities.feature` passes on the 3 browsers, local and Grid (2026-12-23), except the passkey: on Firefox 160/161 the registration with a virtual authenticator never answers (script timeout, 10 s), local and Grid → `@no-firefox`.
+- Firefox ignores `sendKeys` on `input type=color`; Chrome and Edge accept it.
 
 ## 10. Inventory
 
@@ -160,6 +166,7 @@ Unknown or non-numeric id (e.g. `999999`, `abc`), measured 2026-12-10:
 | Special users | §10.7 `special-users.feature` | 14 |
 | Browser control (BiDi) | §10.8 `browser-control.feature` | 6 |
 | Advanced interaction | §10.9 `advanced-interaction.feature` | 11 |
+| Selenium capabilities | §10.10 `selenium-capabilities.feature` | 9 |
 
 ### 10.1 `features/ui/login.feature`
 | # | Line | Scenario | Validates |
@@ -263,3 +270,16 @@ Unknown or non-numeric id (e.g. `999999`, `abc`), measured 2026-12-10:
 | 7–9 | 55 | Should open `<network>` in a new tab and keep the store open | link address, host of the new tab, inventory still there after closing it (3 examples) |
 | 10 | 68 | Should show in one tab the cart changed in another | removal in tab 2 seen in tab 1 after a reload: badge and button |
 | 11 | 80 | Should require a new login in every tab after logging out in one | guard message in the first tab |
+
+### 10.10 `features/ui/selenium-capabilities.feature`
+| # | Line | Scenario | Validates |
+|---|---|---|---|
+| 1 | 8 | Should submit every kind of form field | text, password, textarea, list, datalist, checkbox, radio, color, date and range arrive as chosen |
+| 2 | 14 | Should not change disabled and read-only fields | typing changes only the editable field |
+| 3 | 21 | Should tick a checkbox inside a shadow root | not found from the document; ticked through `getShadowRoot` |
+| 4 | 27 | Should submit a form inside a frame without leaving the page | result only in the frame, page and heading kept |
+| 5 | 34 | Should drop a box on its target | "dropped" reported and the box overlaps the target |
+| 6 | 41 | Should tell right click and double click apart | the page names each gesture |
+| 7 | 50 | Should hand the content of a chosen file to the page | name and content read by the page (`LocalFileDetector` on the Grid) |
+| 8 | 55 | Should download files with their content intact | 3 names and bytes equal to the server copy (BiDi folder locally, managed downloads on the Grid) |
+| 9 | 67 | Should register a passkey and log in with it | `@no-firefox`; one passkey for the site, login accepted |

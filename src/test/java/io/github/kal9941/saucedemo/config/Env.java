@@ -17,6 +17,8 @@ public final class Env {
 
     public static final String BASE_URL = url("BASE_URL", "https://www.saucedemo.com");
     public static final String API_URL = url("API_URL", "https://jsonplaceholder.typicode.com");
+    /** Test pages of the Selenium project, for what SauceDemo does not have. */
+    public static final String TEST_PAGES_URL = url("TEST_PAGES_URL", "https://www.selenium.dev/selenium/web");
     public static final String SAUCE_PASSWORD = required("SAUCE_PASSWORD", "secret_sauce");
     public static final Browser BROWSER = Browser.parse(get("BROWSER", "chrome"));
 
