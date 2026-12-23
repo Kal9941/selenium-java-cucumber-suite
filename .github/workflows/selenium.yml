@@ -103,6 +103,16 @@ jobs:
       matrix:
         browser: [chrome, firefox, edge]
     steps:
+      - name: Read ${{ matrix.browser }} from disk in the background
+        # The first launch on a fresh runner waits for the disk (Edge: 25 to 40 s). Reading the files
+        # while Java and Maven are prepared hides most of that wait.
+        run: |
+          case ${{ matrix.browser }} in
+            chrome) dir=/opt/google/chrome ;;
+            edge) dir=/opt/microsoft/msedge ;;
+            firefox) dir=$(dirname "$(readlink -f "$(command -v firefox)")") ;;
+          esac
+          nohup find "$dir" -type f -exec cat {} + > /dev/null 2>&1 &
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v6
         with:
@@ -115,11 +125,13 @@ jobs:
         # AppArmor restricts unprivileged user namespaces; browsers without their own profile (Edge)
         # then exit at startup ('Chrome instance exited'). Relax it on the runner, keep the sandbox.
         run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
-      - name: Browser versions
+      - name: Browser version
         run: |
-          google-chrome --version || true
-          firefox --version || true
-          microsoft-edge --version || true
+          case ${{ matrix.browser }} in
+            chrome) google-chrome --version ;;
+            edge) microsoft-edge --version ;;
+            firefox) firefox --version ;;
+          esac
       - name: Run UI scenarios on ${{ matrix.browser }}
         run: ./mvnw -B -ntp test -Pui -Dbrowser=${{ matrix.browser }}
       - name: Upload reports

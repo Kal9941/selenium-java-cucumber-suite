@@ -5,6 +5,8 @@
 
 ## 1. Validation log (newest first)
 > One line per event, newest first: `- <YYYY-MM-DD> (<session>) · <file/ids> · Issue/PR · result`.
+- 2026-12-23 (Selenium) · `selenium.yml` · PR #15 · browser cold start on CI: files read in the background, version step only for the job's own browser; causes and timings in `AGENTS.md` §1.8.
+- 2026-12-23 (Selenium) · P1-09 Allure report · PR #14 · first publish by `main` run 51236611466, Pages enabled, live report with 191 results.
 - 2026-12-22 (Selenium) · `AGENTS.md` §1.8 · PR #8 · merge command changed from rebase to squash, matching §6.3; docs lint green.
 - 2026-12-22 (Selenium) · `selenium.yml`, `scripts/ci-warm-up-maven.sh` · PR #7 · CI jobs failed on the Maven download (runs 51136908507, 51140196816, 51143418549): wrapper cached by `setup-java@v6`, mirror fallback; pinned URL, mirror and both-down cases checked locally.
 - 2026-12-22 (acf) · `.agents/` · operator request · ACF v2.9.0: the lint requires a Reading map row for each cold section and counts `[HOT]` in backticks; guard, watcher and `pre-commit` fixes.
