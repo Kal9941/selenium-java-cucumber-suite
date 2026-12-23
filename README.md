@@ -87,7 +87,7 @@ graph TD
 | `features/ui/browser-control.feature` | through WebDriver BiDi: unavailable product images, unreachable telemetry, offline cart, phone screen, order confirmation printed to PDF (Selenium only) | 6 |
 | `features/ui/advanced-interaction.feature` | keyboard-only login, cart and checkout, hover, mouse wheel, relative locators, several tabs (Selenium only) | 11 |
 | `features/api/users.feature` | GET list/one/404, POST, PUT, PATCH, DELETE with strict contracts | 7 |
-| `unit/*Test.java` | classifier (14), locator parsing (4), trace refinement (4), contracts (4), API mock (10), env (2), command log (13), failure log (2), repetition harness (10) — no browser | 65 |
+| `unit/*Test.java` | classifier (14), locator parsing (4), trace refinement (4), contracts (4), API mock (10), env (4), command log (13), failure log (2), repetition harness (10) — no browser | 65 |
 | **Total** | **59 UI × 3 browsers + 7 API + 65 unit** | **131** |
 
 ### 🐞 App behavior handled by this suite
