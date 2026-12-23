@@ -3,7 +3,7 @@
 > **Updated:** 2026-12-23 · **How to read:** hot down to `<!-- end-hot -->` — §1 numbers, §2 backlog table (title + 1 line), §3 pointer, §4 multi-session. Cold: §5 body of each item (`Grep "#### <ID>"`). Validation and delivery history: `LOGS.md`.
 
 ## 1. Status
-- **155 tests** — login 12 · inventory 5 · cart 6 · checkout 5 · special users 14 · browser control 6 · advanced interaction 11 · Selenium capabilities 9 · accessibility 7 · visual 4 · API 7 · unit 69 (same source as `PROJECT_CONTEXT.md` §1); 312 executions across 3 browsers + API + unit.
+- **155 tests** — login 12 · inventory 5 · cart 6 · checkout 5 · special users 14 · browser control 6 · advanced interaction 11 · Selenium capabilities 9 · accessibility 7 · visual 4 · API 7 · unit 69 (same source as `PROJECT_CONTEXT.md` §1); 312 executions across 3 browsers + API + unit. <!-- R-COUNT --> <!-- R-COUNT: API --> <!-- R-COUNT: unit -->
 - Active exceptions (`@wip`, skipped, intentionally red): none.
 - Version: **v1.0** delivered: green locally and on CI on Chrome, Firefox and Edge (run 48618862797); **v2.0** delivered: API mock mode (P1-02, PR #1) and special users (P1-01, PR #2), both merged to `main` on 2026-12-11; CI 6/6 green (run 48714146081); release v2.0.0. **v3.0** delivered: "extract the most from Selenium", P1-03..P1-09 (PRs #4, #11, #13, #14, #17, #19 and #20), 2026-12-21 to 2026-12-23; `main` run 51257389381 green; release v3.0.0. Backlog empty.
 

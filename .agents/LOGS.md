@@ -5,6 +5,7 @@
 
 ## 1. Validation log (newest first)
 > One line per event, newest first: `- <YYYY-MM-DD> (<session>) · <file/ids> · Issue/PR · result`.
+- 2026-12-23 (acf) · `.agents/`, `README.md` · operator request · ACF v2.10.0: count recounted in the code and confirmed (155: 79 UI, 7 API, 69 unit), one subtotal per type, `R-COUNT` anchors in every line that states it; no test changed.
 - 2026-12-23 (Selenium) · `selenium.yml` · PR #15 · browser cold start on CI: files read in the background, version step only for the job's own browser; causes and timings in `AGENTS.md` §1.8.
 - 2026-12-23 (Selenium) · P1-09 Allure report · PR #14 · first publish by `main` run 51236611466, Pages enabled, live report with 191 results.
 - 2026-12-22 (Selenium) · `AGENTS.md` §1.8 · PR #8 · merge command changed from rebase to squash, matching §6.3; docs lint green.
