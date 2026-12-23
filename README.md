@@ -233,7 +233,7 @@ Session skills in `.agents/skills/`: `init-project-context`, `update-context`, `
 
 * [x] **v1.0 — Foundation:** POM + Cucumber, 4 UI domains, strict API contracts, failure tooling, cross-browser CI.
 * [x] **v2.0 — Hermetic mode:** API mock mode (`-Dmocks=true`); special SauceDemo users.
-* [ ] **v3.0 — Extract the most from Selenium:** command observability, active BiDi (interception, preload script, PDF, emulation), Actions and relative locators, Selenium Grid on Docker, Shadow DOM/iframes/upload/download/virtual authenticator on the Selenium test pages, accessibility and visual checks, published Allure report.
+* [x] **v3.0 — Extract the most from Selenium:** command observability, active BiDi (interception, preload script, PDF, emulation), Actions and relative locators, Selenium Grid on Docker, Shadow DOM/iframes/upload/download/virtual authenticator on the Selenium test pages, accessibility and visual checks, published Allure report.
 
 ---
 

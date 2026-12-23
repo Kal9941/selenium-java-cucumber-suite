@@ -5,7 +5,7 @@
 ## 1. Status
 - **155 tests** — login 12 · inventory 5 · cart 6 · checkout 5 · special users 14 · browser control 6 · advanced interaction 11 · Selenium capabilities 9 · accessibility 7 · visual 4 · API 7 · unit 69 (same source as `PROJECT_CONTEXT.md` §1); 312 executions across 3 browsers + API + unit.
 - Active exceptions (`@wip`, skipped, intentionally red): none.
-- Version: **v1.0** delivered: green locally and on CI on Chrome, Firefox and Edge (run 48618862797); **v2.0** delivered: API mock mode (P1-02, PR #1) and special users (P1-01, PR #2), both merged to `main` on 2026-12-11; CI 6/6 green (run 48714146081); release v2.0.0. **v3.0** in progress: "extract the most from Selenium", P1-03..P1-09, one PR each; plan in §5 "v3.0 plan". P1-03 (PR #4, 2026-12-21), P1-04 (PR #11, 2026-12-22), P1-05 (PR #13), P1-09 (PR #14), P1-06 (PR #17), P1-07 (PR #19) and P1-08 (PR #20, all 2026-12-23) delivered; every planned item is done, the release is not tagged yet.
+- Version: **v1.0** delivered: green locally and on CI on Chrome, Firefox and Edge (run 48618862797); **v2.0** delivered: API mock mode (P1-02, PR #1) and special users (P1-01, PR #2), both merged to `main` on 2026-12-11; CI 6/6 green (run 48714146081); release v2.0.0. **v3.0** delivered: "extract the most from Selenium", P1-03..P1-09 (PRs #4, #11, #13, #14, #17, #19 and #20), 2026-12-21 to 2026-12-23; `main` run 51257389381 green; release v3.0.0. Backlog empty.
 
 ---
 
@@ -39,11 +39,5 @@
 ### 🔴 P0 — Infrastructure and stability
 
 ### 🟡 P1 — Pending rules and features
-
-#### v3.0 plan
-- Goal (operator, 2026-12-11): extract the most from Selenium 4. Every item shows a native Selenium capability with a scenario that fails without it.
-- Targets: SauceDemo stays the main app; features SauceDemo lacks run on the official Selenium test pages `https://www.selenium.dev/selenium/web/*` (12 pages answered 200 on 2026-12-11).
-- Order = table order, one PR each: observability first (helps diagnose the rest), Grid before the capabilities feature (remote upload/download need it). Allure (P1-09) was moved ahead of the Grid by the operator on 2026-12-23: the report is rebuilt on every `main` push.
-- Every item: measure on the real target per browser first (`[R-REAL]`); a capability a browser lacks is excluded by a documented tag rule, never a silent skip; `@wip` until operator validation; counts and inventory synced per delivery.
 
 ### 🟢 P2 — Continuous improvement
