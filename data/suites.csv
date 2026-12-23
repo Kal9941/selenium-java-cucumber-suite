@@ -1,309 +1,375 @@
 "DESCRIPTION","DURATION IN MS","NAME","PARENT SUITE","START TIME","STATUS","STOP TIME","SUB SUITE","SUITE","TEST CLASS","TEST METHOD"
-"","3556","Should log out and return to the login page","","2026-12-23","passed","2026-12-23","","Inventory","",""
-"","6408","Should show inventory prices that are not the catalog prices to the visual user","","2026-12-23","passed","2026-12-23","","Special SauceDemo users","",""
-"  The browser itself is changed through WebDriver BiDi: failing services, no network, a phone
-  screen, a printed page. Expected results are the behavior measured on SauceDemo.","2973","Should keep the catalog usable when the product images are unavailable","","2026-12-23","passed","2026-12-23","","Browser control","",""
-"  The browser itself is changed through WebDriver BiDi: failing services, no network, a phone
-  screen, a printed page. Expected results are the behavior measured on SauceDemo.","3533","Should open the side menu over the whole phone screen and log out from it","","2026-12-23","passed","2026-12-23","","Browser control","",""
-"","7839","Should raise a page error for every add-to-cart click of an odd inventory id for the error user","","2026-12-23","passed","2026-12-23","","Special SauceDemo users","",""
-"  Login scenarios start logged out: they do not reuse the shared session.","2160","Should reject invalid credentials","","2026-12-23","passed","2026-12-23","","Authentication","",""
-"","3044","Should warn that sorting is broken when the error user sorts the products","","2026-12-23","passed","2026-12-23","","Special SauceDemo users","",""
-"  The store is used through the keyboard, the mouse wheel, the position of the elements and
-  several tabs. Expected results are the behavior measured on SauceDemo.","2699","Should highlight the product name under the mouse","","2026-12-23","passed","2026-12-23","","Advanced interaction","",""
+"","3032","Should require postalCode before continuing","","2026-12-23","passed","2026-12-23","","Checkout","",""
+"  Login scenarios start logged out: they do not reuse the shared session.","2049","Should require the password when only the username is provided","","2026-12-23","passed","2026-12-23","","Authentication","",""
+"","6798","Should show inventory prices that are not the catalog prices to the visual user","","2026-12-23","passed","2026-12-23","","Special SauceDemo users","",""
+"","2380","Should increment the badge for each item added","","2026-12-23","passed","2026-12-23","","Shopping cart","",""
+"","2691","Should show the 404 placeholder image only for the first product to the visual user","","2026-12-23","passed","2026-12-23","","Special SauceDemo users","",""
 "  What SauceDemo does not have, on the test pages of the Selenium project. Expected results are the
-  behavior measured on those pages.","1604","Should submit a form inside a frame without leaving the page","","2026-12-23","passed","2026-12-23","","Selenium capabilities","",""
-"  Login scenarios start logged out: they do not reuse the shared session.","6030","Should reject whitespace only without executing or leaking it","","2026-12-23","passed","2026-12-23","","Authentication","",""
-"","2321","Should require postalCode before continuing","","2026-12-23","passed","2026-12-23","","Checkout","",""
+  behavior measured on those pages.","4451","Should submit every kind of form field","","2026-12-23","passed","2026-12-23","","Selenium capabilities","",""
+"  A page is compared with a reference image of the same browser. The visual user, whose pages are
+  broken on purpose, proves that the comparison sees a real defect.","4225","Should match the reference image of the cart","","2026-12-23","passed","2026-12-23","","Visual comparison","",""
+"","7556","Should require firstName before continuing","","2026-12-23","passed","2026-12-23","","Checkout","",""
 "  The store is used through the keyboard, the mouse wheel, the position of the elements and
-  several tabs. Expected results are the behavior measured on SauceDemo.","7424","Should log in using only the keyboard","","2026-12-23","passed","2026-12-23","","Advanced interaction","",""
-"","7359","Should ignore every sort order for the problem user without any error","","2026-12-23","passed","2026-12-23","","Special SauceDemo users","",""
+  several tabs. Expected results are the behavior measured on SauceDemo.","1888","Should log in using only the keyboard","","2026-12-23","passed","2026-12-23","","Advanced interaction","",""
+"  What SauceDemo does not have, on the test pages of the Selenium project. Expected results are the
+  behavior measured on those pages.","2061","Should submit a form inside a frame without leaving the page","","2026-12-23","passed","2026-12-23","","Selenium capabilities","",""
+"  The store is used through the keyboard, the mouse wheel, the position of the elements and
+  several tabs. Expected results are the behavior measured on SauceDemo.","7282","Should highlight the product name under the mouse","","2026-12-23","passed","2026-12-23","","Advanced interaction","",""
+"","8629","Should ignore every sort order for the problem user without any error","","2026-12-23","passed","2026-12-23","","Special SauceDemo users","",""
+"  Every page is checked against the rules of axe-core. A serious or critical violation fails; the
+  moderate ones are known defects of the app and go to the report.","8834","Should have no serious or critical violation on the customer information page","","2026-12-23","passed","2026-12-23","","Accessibility","",""
+"","7063","Should raise a page error for every add-to-cart click of an odd inventory id for the error user","","2026-12-23","passed","2026-12-23","","Special SauceDemo users","",""
+"","12690","Should log the performance glitch user in at least 3 seconds slower than the standard user","","2026-12-23","passed","2026-12-23","","Special SauceDemo users","",""
+"  A page is compared with a reference image of the same browser. The visual user, whose pages are
+  broken on purpose, proves that the comparison sees a real defect.","3282","Should match the reference image of the cart","","2026-12-23","passed","2026-12-23","","Visual comparison","",""
+"  What SauceDemo does not have, on the test pages of the Selenium project. Expected results are the
+  behavior measured on those pages.","6009","Should hand the content of a chosen file to the page","","2026-12-23","passed","2026-12-23","","Selenium capabilities","",""
+"","2306","Should sort products by name from Z to A","","2026-12-23","passed","2026-12-23","","Inventory","",""
+"  Every page is checked against the rules of axe-core. A serious or critical violation fails; the
+  moderate ones are known defects of the app and go to the report.","8474","Should have no serious or critical violation on the cart page","","2026-12-23","passed","2026-12-23","","Accessibility","",""
+"  The store is used through the keyboard, the mouse wheel, the position of the elements and
+  several tabs. Expected results are the behavior measured on SauceDemo.","2555","Should highlight the product name under the mouse","","2026-12-23","passed","2026-12-23","","Advanced interaction","",""
+"","7420","Should remove an item from the cart page and clear the badge","","2026-12-23","passed","2026-12-23","","Shopping cart","",""
+"  The browser itself is changed through WebDriver BiDi: failing services, no network, a phone
+  screen, a printed page. Expected results are the behavior measured on SauceDemo.","2837","Should log in while the telemetry service is unreachable","","2026-12-23","passed","2026-12-23","","Browser control","",""
+"","7499","Should sort products by price from high to low","","2026-12-23","passed","2026-12-23","","Inventory","",""
+"","3747","Should ignore every sort order for the problem user without any error","","2026-12-23","passed","2026-12-23","","Special SauceDemo users","",""
+"","3364","Should require firstName before continuing","","2026-12-23","passed","2026-12-23","","Checkout","",""
+"  Login scenarios start logged out: they do not reuse the shared session.","2058","Should require the username when both fields are empty","","2026-12-23","passed","2026-12-23","","Authentication","",""
+"  What SauceDemo does not have, on the test pages of the Selenium project. Expected results are the
+  behavior measured on those pages.","4343","Should submit every kind of form field","","2026-12-23","passed","2026-12-23","","Selenium capabilities","",""
+"  Every page is checked against the rules of axe-core. A serious or critical violation fails; the
+  moderate ones are known defects of the app and go to the report.","9392","Should have no serious or critical violation on the order overview page","","2026-12-23","passed","2026-12-23","","Accessibility","",""
+"","7052","Should silently drop the add-to-cart clicks of odd inventory ids for the problem user","","2026-12-23","passed","2026-12-23","","Special SauceDemo users","",""
+"  What SauceDemo does not have, on the test pages of the Selenium project. Expected results are the
+  behavior measured on those pages.","6398","Should tell right click and double click apart","","2026-12-23","passed","2026-12-23","","Selenium capabilities","",""
+"  Login scenarios start logged out: they do not reuse the shared session.","6088","Should require the username when only the password is provided","","2026-12-23","passed","2026-12-23","","Authentication","",""
+"  Every page is checked against the rules of axe-core. A serious or critical violation fails; the
+  moderate ones are known defects of the app and go to the report.","4244","Should have no serious or critical violation on the order overview page","","2026-12-23","passed","2026-12-23","","Accessibility","",""
+"  Every page is checked against the rules of axe-core. A serious or critical violation fails; the
+  moderate ones are known defects of the app and go to the report.","3301","Should have no serious or critical violation on the cart page","","2026-12-23","passed","2026-12-23","","Accessibility","",""
+"","8172","Should complete a purchase from cart to order confirmation","","2026-12-23","passed","2026-12-23","","Checkout","",""
+"","8022","Should keep the cart after a page reload","","2026-12-23","passed","2026-12-23","","Shopping cart","",""
+"  A page is compared with a reference image of the same browser. The visual user, whose pages are
+  broken on purpose, proves that the comparison sees a real defect.","2885","Should match the reference image of the inventory","","2026-12-23","passed","2026-12-23","","Visual comparison","",""
+"","3299","Should raise a page error for every add-to-cart click of an odd inventory id for the error user","","2026-12-23","passed","2026-12-23","","Special SauceDemo users","",""
+"  What SauceDemo does not have, on the test pages of the Selenium project. Expected results are the
+  behavior measured on those pages.","6744","Should not change disabled and read-only fields","","2026-12-23","passed","2026-12-23","","Selenium capabilities","",""
+"  The store is used through the keyboard, the mouse wheel, the position of the elements and
+  several tabs. Expected results are the behavior measured on SauceDemo.","7119","Should log in using only the keyboard","","2026-12-23","passed","2026-12-23","","Advanced interaction","",""
+"  Login scenarios start logged out: they do not reuse the shared session.","2010","Should require the password when only the username is provided","","2026-12-23","passed","2026-12-23","","Authentication","",""
+"","2594","Should misalign the add-to-cart button of the last product for the visual user","","2026-12-23","passed","2026-12-23","","Special SauceDemo users","",""
+"","3685","Should let the error user continue the checkout without a last name","","2026-12-23","passed","2026-12-23","","Special SauceDemo users","",""
+"","3264","Should raise a page error for every add-to-cart click of an odd inventory id for the error user","","2026-12-23","passed","2026-12-23","","Special SauceDemo users","",""
+"","7142","Should toggle the product button to ""Remove"" after adding it","","2026-12-23","passed","2026-12-23","","Shopping cart","",""
+"","2762","Should sort products by price from low to high","","2026-12-23","passed","2026-12-23","","Inventory","",""
+"  The store is used through the keyboard, the mouse wheel, the position of the elements and
+  several tabs. Expected results are the behavior measured on SauceDemo.","2558","Should open X in a new tab and keep the store open","","2026-12-23","passed","2026-12-23","","Advanced interaction","",""
+"","7026","Should show the 404 placeholder image only for the first product to the visual user","","2026-12-23","passed","2026-12-23","","Special SauceDemo users","",""
+"  The browser itself is changed through WebDriver BiDi: failing services, no network, a phone
+  screen, a printed page. Expected results are the behavior measured on SauceDemo.","3875","Should print the order confirmation to PDF","","2026-12-23","passed","2026-12-23","","Browser control","",""
+"  Every page is checked against the rules of axe-core. A serious or critical violation fails; the
+  moderate ones are known defects of the app and go to the report.","3850","Should have no serious or critical violation on the cart page","","2026-12-23","passed","2026-12-23","","Accessibility","",""
 "  JSONPlaceholder is a fake API: mutations answer as if they succeeded but are not persisted.
-  These scenarios validate status codes, contracts and echoed data, never state across requests.","758","Should create a user and echo the payload (POST)","","2026-12-23","passed","2026-12-23","","REST API · /users","",""
-"  What SauceDemo does not have, on the test pages of the Selenium project. Expected results are the
-  behavior measured on those pages.","6359","Should tell right click and double click apart","","2026-12-23","passed","2026-12-23","","Selenium capabilities","",""
-"  What SauceDemo does not have, on the test pages of the Selenium project. Expected results are the
-  behavior measured on those pages.","1114","Should register a passkey and log in with it","","2026-12-23","passed","2026-12-23","","Selenium capabilities","",""
-"  What SauceDemo does not have, on the test pages of the Selenium project. Expected results are the
-  behavior measured on those pages.","1554","Should drop a box on its target","","2026-12-23","passed","2026-12-23","","Selenium capabilities","",""
-"  Login scenarios start logged out: they do not reuse the shared session.","1679","Should reject invalid credentials","","2026-12-23","passed","2026-12-23","","Authentication","",""
-"  Login scenarios start logged out: they do not reuse the shared session.","6213","Should reject a locked out user","","2026-12-23","passed","2026-12-23","","Authentication","",""
-"","2077","Should show inventory prices that are not the catalog prices to the visual user","","2026-12-23","passed","2026-12-23","","Special SauceDemo users","",""
-"  What SauceDemo does not have, on the test pages of the Selenium project. Expected results are the
-  behavior measured on those pages.","1631","Should register a passkey and log in with it","","2026-12-23","passed","2026-12-23","","Selenium capabilities","",""
-"  What SauceDemo does not have, on the test pages of the Selenium project. Expected results are the
-  behavior measured on those pages.","1104","Should tick a checkbox inside a shadow root","","2026-12-23","passed","2026-12-23","","Selenium capabilities","",""
-"","3005","Should not complete the order for the error user","","2026-12-23","passed","2026-12-23","","Special SauceDemo users","",""
-"  What SauceDemo does not have, on the test pages of the Selenium project. Expected results are the
-  behavior measured on those pages.","1760","Should hand the content of a chosen file to the page","","2026-12-23","passed","2026-12-23","","Selenium capabilities","",""
-"","3127","Should not keep the typed last name of the problem user and block the checkout","","2026-12-23","passed","2026-12-23","","Special SauceDemo users","",""
-"","6102","Should show the 404 placeholder image only for the first product to the visual user","","2026-12-23","passed","2026-12-23","","Special SauceDemo users","",""
-"  Login scenarios start logged out: they do not reuse the shared session.","6161","Should reject invalid credentials","","2026-12-23","passed","2026-12-23","","Authentication","",""
-"","13817","Should log the performance glitch user in at least 3 seconds slower than the standard user","","2026-12-23","passed","2026-12-23","","Special SauceDemo users","",""
-"  What SauceDemo does not have, on the test pages of the Selenium project. Expected results are the
-  behavior measured on those pages.","4714","Should submit every kind of form field","","2026-12-23","passed","2026-12-23","","Selenium capabilities","",""
-"","2951","Should require postalCode before continuing","","2026-12-23","passed","2026-12-23","","Checkout","",""
+  These scenarios validate status codes, contracts and echoed data, never state across requests.","932","Should replace a user (PUT)","","2026-12-23","passed","2026-12-23","","REST API · /users","",""
 "  The store is used through the keyboard, the mouse wheel, the position of the elements and
-  several tabs. Expected results are the behavior measured on SauceDemo.","2629","Should show each price below its name and the cart button beside it","","2026-12-23","passed","2026-12-23","","Advanced interaction","",""
-"  Login scenarios start logged out: they do not reuse the shared session.","1542","Should block direct access to the inventory without a session","","2026-12-23","passed","2026-12-23","","Authentication","",""
-"","7050","Should toggle the product button to ""Remove"" after adding it","","2026-12-23","passed","2026-12-23","","Shopping cart","",""
-"","7269","Should silently drop the add-to-cart clicks of odd inventory ids for the problem user","","2026-12-23","passed","2026-12-23","","Special SauceDemo users","",""
-"","1992","Should require lastName before continuing","","2026-12-23","passed","2026-12-23","","Checkout","",""
-"","1521","Should list the full product catalog","","2026-12-23","passed","2026-12-23","","Inventory","",""
-"","2366","Should not keep the typed last name of the problem user and block the checkout","","2026-12-23","passed","2026-12-23","","Special SauceDemo users","",""
-"","1938","Should toggle the product button to ""Remove"" after adding it","","2026-12-23","passed","2026-12-23","","Shopping cart","",""
-"","3082","Should calculate item total, 8% tax and grand total correctly","","2026-12-23","passed","2026-12-23","","Checkout","",""
+  several tabs. Expected results are the behavior measured on SauceDemo.","4782","Should open Facebook in a new tab and keep the store open","","2026-12-23","passed","2026-12-23","","Advanced interaction","",""
+"","3642","Should log out and return to the login page","","2026-12-23","passed","2026-12-23","","Inventory","",""
 "  What SauceDemo does not have, on the test pages of the Selenium project. Expected results are the
-  behavior measured on those pages.","7972","Should download files with their content intact","","2026-12-23","passed","2026-12-23","","Selenium capabilities","",""
-"","2254","Should sort products by name from Z to A","","2026-12-23","passed","2026-12-23","","Inventory","",""
+  behavior measured on those pages.","1482","Should register a passkey and log in with it","","2026-12-23","passed","2026-12-23","","Selenium capabilities","",""
+"","2223","Should increment the badge for each item added","","2026-12-23","passed","2026-12-23","","Shopping cart","",""
+"  A page is compared with a reference image of the same browser. The visual user, whose pages are
+  broken on purpose, proves that the comparison sees a real defect.","14560","Should tell the visual user's cart from the reference","","2026-12-23","passed","2026-12-23","","Visual comparison","",""
+"  What SauceDemo does not have, on the test pages of the Selenium project. Expected results are the
+  behavior measured on those pages.","4659","Should tick a checkbox inside a shadow root","","2026-12-23","passed","2026-12-23","","Selenium capabilities","",""
+"  Every page is checked against the rules of axe-core. A serious or critical violation fails; the
+  moderate ones are known defects of the app and go to the report.","16832","Should have no serious or critical violation on the order confirmation page","","2026-12-23","passed","2026-12-23","","Accessibility","",""
+"  The store is used through the keyboard, the mouse wheel, the position of the elements and
+  several tabs. Expected results are the behavior measured on SauceDemo.","2714","Should complete the checkout using only the keyboard","","2026-12-23","passed","2026-12-23","","Advanced interaction","",""
+"  What SauceDemo does not have, on the test pages of the Selenium project. Expected results are the
+  behavior measured on those pages.","1845","Should hand the content of a chosen file to the page","","2026-12-23","passed","2026-12-23","","Selenium capabilities","",""
+"  A page is compared with a reference image of the same browser. The visual user, whose pages are
+  broken on purpose, proves that the comparison sees a real defect.","8060","Should tell the visual user's cart from the reference","","2026-12-23","passed","2026-12-23","","Visual comparison","",""
+"  The browser itself is changed through WebDriver BiDi: failing services, no network, a phone
+  screen, a printed page. Expected results are the behavior measured on SauceDemo.","2300","Should keep the cart working while the browser is offline","","2026-12-23","passed","2026-12-23","","Browser control","",""
+"  Login scenarios start logged out: they do not reuse the shared session.","5429","Should reject special characters without executing or leaking it","","2026-12-23","passed","2026-12-23","","Authentication","",""
+"","7400","Should not complete the order for the error user","","2026-12-23","passed","2026-12-23","","Special SauceDemo users","",""
+"  Login scenarios start logged out: they do not reuse the shared session.","1850","Should block direct access to the inventory without a session","","2026-12-23","passed","2026-12-23","","Authentication","",""
+"  Login scenarios start logged out: they do not reuse the shared session.","2261","Should reject special characters without executing or leaking it","","2026-12-23","passed","2026-12-23","","Authentication","",""
+"","5479","Should add an item and show it in the cart","","2026-12-23","passed","2026-12-23","","Shopping cart","",""
 "  JSONPlaceholder is a fake API: mutations answer as if they succeeded but are not persisted.
-  These scenarios validate status codes, contracts and echoed data, never state across requests.","1360","Should list users with a valid contract (GET)","","2026-12-23","passed","2026-12-23","","REST API · /users","",""
-"","2466","Should misalign the add-to-cart button of the last product for the visual user","","2026-12-23","passed","2026-12-23","","Special SauceDemo users","",""
-"  The store is used through the keyboard, the mouse wheel, the position of the elements and
-  several tabs. Expected results are the behavior measured on SauceDemo.","5772","Should require a new login in every tab after logging out in one","","2026-12-23","passed","2026-12-23","","Advanced interaction","",""
-"  Login scenarios start logged out: they do not reuse the shared session.","1452","Should require the password when only the username is provided","","2026-12-23","passed","2026-12-23","","Authentication","",""
-"","2783","Should show the 404 placeholder image only for the first product to the visual user","","2026-12-23","passed","2026-12-23","","Special SauceDemo users","",""
+  These scenarios validate status codes, contracts and echoed data, never state across requests.","243","Should delete a user (DELETE)","","2026-12-23","passed","2026-12-23","","REST API · /users","",""
+"  Login scenarios start logged out: they do not reuse the shared session.","7079","Should reject a locked out user","","2026-12-23","passed","2026-12-23","","Authentication","",""
+"  Every page is checked against the rules of axe-core. A serious or critical violation fails; the
+  moderate ones are known defects of the app and go to the report.","2671","Should have no serious or critical violation on the login page","","2026-12-23","passed","2026-12-23","","Accessibility","",""
+"","3596","Should ignore every sort order for the problem user without any error","","2026-12-23","passed","2026-12-23","","Special SauceDemo users","",""
 "  What SauceDemo does not have, on the test pages of the Selenium project. Expected results are the
-  behavior measured on those pages.","6142","Should submit a form inside a frame without leaving the page","","2026-12-23","passed","2026-12-23","","Selenium capabilities","",""
-"","2806","Should log out and return to the login page","","2026-12-23","passed","2026-12-23","","Inventory","",""
-"  Login scenarios start logged out: they do not reuse the shared session.","2075","Should block direct access to the inventory without a session","","2026-12-23","passed","2026-12-23","","Authentication","",""
-"  The store is used through the keyboard, the mouse wheel, the position of the elements and
-  several tabs. Expected results are the behavior measured on SauceDemo.","2237","Should log in using only the keyboard","","2026-12-23","passed","2026-12-23","","Advanced interaction","",""
-"","8613","Should move the cart icon out of line with the menu button for the visual user","","2026-12-23","passed","2026-12-23","","Special SauceDemo users","",""
-"  The browser itself is changed through WebDriver BiDi: failing services, no network, a phone
-  screen, a printed page. Expected results are the behavior measured on SauceDemo.","7440","Should open the side menu over the whole phone screen and log out from it","","2026-12-23","passed","2026-12-23","","Browser control","",""
-"","2134","Should misalign the add-to-cart button of the last product for the visual user","","2026-12-23","passed","2026-12-23","","Special SauceDemo users","",""
-"  Login scenarios start logged out: they do not reuse the shared session.","6390","Should reject SQL injection without executing or leaking it","","2026-12-23","passed","2026-12-23","","Authentication","",""
-"  The store is used through the keyboard, the mouse wheel, the position of the elements and
-  several tabs. Expected results are the behavior measured on SauceDemo.","3739","Should open LinkedIn in a new tab and keep the store open","","2026-12-23","passed","2026-12-23","","Advanced interaction","",""
-"  What SauceDemo does not have, on the test pages of the Selenium project. Expected results are the
-  behavior measured on those pages.","1924","Should submit a form inside a frame without leaving the page","","2026-12-23","passed","2026-12-23","","Selenium capabilities","",""
-"","2603","Should complete a purchase from cart to order confirmation","","2026-12-23","passed","2026-12-23","","Checkout","",""
-"  The store is used through the keyboard, the mouse wheel, the position of the elements and
-  several tabs. Expected results are the behavior measured on SauceDemo.","7085","Should add a product to the cart using only the keyboard","","2026-12-23","passed","2026-12-23","","Advanced interaction","",""
-"  What SauceDemo does not have, on the test pages of the Selenium project. Expected results are the
-  behavior measured on those pages.","6089","Should drop a box on its target","","2026-12-23","passed","2026-12-23","","Selenium capabilities","",""
-"  The browser itself is changed through WebDriver BiDi: failing services, no network, a phone
-  screen, a printed page. Expected results are the behavior measured on SauceDemo.","7575","Should keep the cart working while the browser is offline","","2026-12-23","passed","2026-12-23","","Browser control","",""
-"  The browser itself is changed through WebDriver BiDi: failing services, no network, a phone
-  screen, a printed page. Expected results are the behavior measured on SauceDemo.","14328","Should print the order confirmation to PDF","","2026-12-23","passed","2026-12-23","","Browser control","",""
-"  The store is used through the keyboard, the mouse wheel, the position of the elements and
-  several tabs. Expected results are the behavior measured on SauceDemo.","3814","Should show in one tab the cart changed in another","","2026-12-23","passed","2026-12-23","","Advanced interaction","",""
-"  Login scenarios start logged out: they do not reuse the shared session.","4978","Should reject oversized input (1,000 chars) without executing or leaking it","","2026-12-23","passed","2026-12-23","","Authentication","",""
-"","3766","Should ignore every sort order for the problem user without any error","","2026-12-23","passed","2026-12-23","","Special SauceDemo users","",""
-"  What SauceDemo does not have, on the test pages of the Selenium project. Expected results are the
-  behavior measured on those pages.","1443","Should hand the content of a chosen file to the page","","2026-12-23","passed","2026-12-23","","Selenium capabilities","",""
+  behavior measured on those pages.","7471","Should submit every kind of form field","","2026-12-23","passed","2026-12-23","","Selenium capabilities","",""
 "  JSONPlaceholder is a fake API: mutations answer as if they succeeded but are not persisted.
-  These scenarios validate status codes, contracts and echoed data, never state across requests.","369","Should list users with a valid contract (GET)","","2026-12-23","passed","2026-12-23","","REST API · /users","",""
-"","2979","Should keep the cart after a page reload","","2026-12-23","passed","2026-12-23","","Shopping cart","",""
-"  The store is used through the keyboard, the mouse wheel, the position of the elements and
-  several tabs. Expected results are the behavior measured on SauceDemo.","6854","Should open LinkedIn in a new tab and keep the store open","","2026-12-23","passed","2026-12-23","","Advanced interaction","",""
-"","3921","Should let the error user continue the checkout without a last name","","2026-12-23","passed","2026-12-23","","Special SauceDemo users","",""
-"","2576","Should toggle the product button to ""Remove"" after adding it","","2026-12-23","passed","2026-12-23","","Shopping cart","",""
-"","8269","Should complete a purchase from cart to order confirmation","","2026-12-23","passed","2026-12-23","","Checkout","",""
-"  Login scenarios start logged out: they do not reuse the shared session.","1823","Should reject SQL injection without executing or leaking it","","2026-12-23","passed","2026-12-23","","Authentication","",""
-"  The store is used through the keyboard, the mouse wheel, the position of the elements and
-  several tabs. Expected results are the behavior measured on SauceDemo.","2408","Should open X in a new tab and keep the store open","","2026-12-23","passed","2026-12-23","","Advanced interaction","",""
-"  Login scenarios start logged out: they do not reuse the shared session.","2220","Should require the username when only the password is provided","","2026-12-23","passed","2026-12-23","","Authentication","",""
-"  Login scenarios start logged out: they do not reuse the shared session.","6130","Should require the password when only the username is provided","","2026-12-23","passed","2026-12-23","","Authentication","",""
-"  The store is used through the keyboard, the mouse wheel, the position of the elements and
-  several tabs. Expected results are the behavior measured on SauceDemo.","2670","Should add a product to the cart using only the keyboard","","2026-12-23","passed","2026-12-23","","Advanced interaction","",""
-"","2197","Should increment the badge for each item added","","2026-12-23","passed","2026-12-23","","Shopping cart","",""
-"","7335","Should remove an item from the inventory and restore ""Add to cart""","","2026-12-23","passed","2026-12-23","","Shopping cart","",""
+  These scenarios validate status codes, contracts and echoed data, never state across requests.","1113","Should list users with a valid contract (GET)","","2026-12-23","passed","2026-12-23","","REST API · /users","",""
+"  Login scenarios start logged out: they do not reuse the shared session.","8249","Should reject oversized input (1,000 chars) without executing or leaking it","","2026-12-23","passed","2026-12-23","","Authentication","",""
+"","3769","Should complete a purchase from cart to order confirmation","","2026-12-23","passed","2026-12-23","","Checkout","",""
+"  Login scenarios start logged out: they do not reuse the shared session.","6071","Should block direct access to the inventory without a session","","2026-12-23","passed","2026-12-23","","Authentication","",""
 "  The browser itself is changed through WebDriver BiDi: failing services, no network, a phone
-  screen, a printed page. Expected results are the behavior measured on SauceDemo.","1898","Should keep the cart working while the browser is offline","","2026-12-23","passed","2026-12-23","","Browser control","",""
-"  The browser itself is changed through WebDriver BiDi: failing services, no network, a phone
-  screen, a printed page. Expected results are the behavior measured on SauceDemo.","6759","Should keep the catalog usable when the product images are unavailable","","2026-12-23","passed","2026-12-23","","Browser control","",""
-"","7392","Should sort products by price from low to high","","2026-12-23","passed","2026-12-23","","Inventory","",""
-"","3213","Should remove an item from the cart page and clear the badge","","2026-12-23","passed","2026-12-23","","Shopping cart","",""
-"","2838","Should ignore every sort order for the problem user without any error","","2026-12-23","passed","2026-12-23","","Special SauceDemo users","",""
-"  Login scenarios start logged out: they do not reuse the shared session.","2325","Should reject a locked out user","","2026-12-23","passed","2026-12-23","","Authentication","",""
-"","8483","Should require lastName before continuing","","2026-12-23","passed","2026-12-23","","Checkout","",""
-"","7051","Should list the full product catalog","","2026-12-23","passed","2026-12-23","","Inventory","",""
+  screen, a printed page. Expected results are the behavior measured on SauceDemo.","3327","Should open the side menu over the whole phone screen and log out from it","","2026-12-23","passed","2026-12-23","","Browser control","",""
+"  A page is compared with a reference image of the same browser. The visual user, whose pages are
+  broken on purpose, proves that the comparison sees a real defect.","4403","Should tell the visual user's inventory from the reference","","2026-12-23","passed","2026-12-23","","Visual comparison","",""
 "  What SauceDemo does not have, on the test pages of the Selenium project. Expected results are the
-  behavior measured on those pages.","2099","Should download files with their content intact","","2026-12-23","passed","2026-12-23","","Selenium capabilities","",""
+  behavior measured on those pages.","3222","Should download files with their content intact","","2026-12-23","passed","2026-12-23","","Selenium capabilities","",""
+"","2200","Should remove an item from the inventory and restore ""Add to cart""","","2026-12-23","passed","2026-12-23","","Shopping cart","",""
+"  What SauceDemo does not have, on the test pages of the Selenium project. Expected results are the
+  behavior measured on those pages.","1579","Should register a passkey and log in with it","","2026-12-23","passed","2026-12-23","","Selenium capabilities","",""
+"  Every page is checked against the rules of axe-core. A serious or critical violation fails; the
+  moderate ones are known defects of the app and go to the report.","3906","Should have no serious or critical violation on the product details page","","2026-12-23","passed","2026-12-23","","Accessibility","",""
+"","7789","Should not keep the typed last name of the problem user and block the checkout","","2026-12-23","passed","2026-12-23","","Special SauceDemo users","",""
+"  The browser itself is changed through WebDriver BiDi: failing services, no network, a phone
+  screen, a printed page. Expected results are the behavior measured on SauceDemo.","2956","Should log in while the telemetry service is unreachable","","2026-12-23","passed","2026-12-23","","Browser control","",""
+"  Every page is checked against the rules of axe-core. A serious or critical violation fails; the
+  moderate ones are known defects of the app and go to the report.","3673","Should have no serious or critical violation on the customer information page","","2026-12-23","passed","2026-12-23","","Accessibility","",""
+"","9430","Should log the performance glitch user in at least 3 seconds slower than the standard user","","2026-12-23","passed","2026-12-23","","Special SauceDemo users","",""
+"  Login scenarios start logged out: they do not reuse the shared session.","6360","Should reject SQL injection without executing or leaking it","","2026-12-23","passed","2026-12-23","","Authentication","",""
+"","2158","Should show the 404 placeholder image for every product to the problem user","","2026-12-23","passed","2026-12-23","","Special SauceDemo users","",""
+"","6887","Should misalign the add-to-cart button of the last product for the visual user","","2026-12-23","passed","2026-12-23","","Special SauceDemo users","",""
+"","3768","Should not complete the order for the error user","","2026-12-23","passed","2026-12-23","","Special SauceDemo users","",""
+"","2549","Should keep the cart after a page reload","","2026-12-23","passed","2026-12-23","","Shopping cart","",""
+"  The browser itself is changed through WebDriver BiDi: failing services, no network, a phone
+  screen, a printed page. Expected results are the behavior measured on SauceDemo.","6152","Should keep the cart working while the browser is offline","","2026-12-23","passed","2026-12-23","","Browser control","",""
+"","2361","Should remove an item from the inventory and restore ""Add to cart""","","2026-12-23","passed","2026-12-23","","Shopping cart","",""
+"","3379","Should not keep the typed last name of the problem user and block the checkout","","2026-12-23","passed","2026-12-23","","Special SauceDemo users","",""
+"  Login scenarios start logged out: they do not reuse the shared session.","5292","Should reject oversized input (1,000 chars) without executing or leaking it","","2026-12-23","passed","2026-12-23","","Authentication","",""
+"  The store is used through the keyboard, the mouse wheel, the position of the elements and
+  several tabs. Expected results are the behavior measured on SauceDemo.","3234","Should complete the checkout using only the keyboard","","2026-12-23","passed","2026-12-23","","Advanced interaction","",""
+"","2189","Should list the full product catalog","","2026-12-23","passed","2026-12-23","","Inventory","",""
+"","7173","Should let the error user continue the checkout without a last name","","2026-12-23","passed","2026-12-23","","Special SauceDemo users","",""
+"  The store is used through the keyboard, the mouse wheel, the position of the elements and
+  several tabs. Expected results are the behavior measured on SauceDemo.","3803","Should show in one tab the cart changed in another","","2026-12-23","passed","2026-12-23","","Advanced interaction","",""
+"  Login scenarios start logged out: they do not reuse the shared session.","6159","Should reject XSS script tag without executing or leaking it","","2026-12-23","passed","2026-12-23","","Authentication","",""
+"  The store is used through the keyboard, the mouse wheel, the position of the elements and
+  several tabs. Expected results are the behavior measured on SauceDemo.","9033","Should show in one tab the cart changed in another","","2026-12-23","passed","2026-12-23","","Advanced interaction","",""
+"  Login scenarios start logged out: they do not reuse the shared session.","2302","Should reject SQL injection without executing or leaking it","","2026-12-23","passed","2026-12-23","","Authentication","",""
 "  JSONPlaceholder is a fake API: mutations answer as if they succeeded but are not persisted.
-  These scenarios validate status codes, contracts and echoed data, never state across requests.","11","Should return 404 for a user that does not exist (GET)","","2026-12-23","passed","2026-12-23","","REST API · /users","",""
-"","2701","Should charge the catalog price at checkout even though the visual user sees another price","","2026-12-23","passed","2026-12-23","","Special SauceDemo users","",""
-"  Login scenarios start logged out: they do not reuse the shared session.","2133","Should require the password when only the username is provided","","2026-12-23","passed","2026-12-23","","Authentication","",""
-"","8271","Should require firstName before continuing","","2026-12-23","passed","2026-12-23","","Checkout","",""
-"  Login scenarios start logged out: they do not reuse the shared session.","7537","Should log in with valid credentials and land on the inventory","","2026-12-23","passed","2026-12-23","","Authentication","",""
-"  The browser itself is changed through WebDriver BiDi: failing services, no network, a phone
-  screen, a printed page. Expected results are the behavior measured on SauceDemo.","2393","Should list the products in one column on a phone screen","","2026-12-23","passed","2026-12-23","","Browser control","",""
-"","6801","Should not keep the typed last name of the problem user and block the checkout","","2026-12-23","passed","2026-12-23","","Special SauceDemo users","",""
+  These scenarios validate status codes, contracts and echoed data, never state across requests.","1101","Should fetch a single user by id (GET)","","2026-12-23","passed","2026-12-23","","REST API · /users","",""
 "  The store is used through the keyboard, the mouse wheel, the position of the elements and
-  several tabs. Expected results are the behavior measured on SauceDemo.","2635","Should complete the checkout using only the keyboard","","2026-12-23","passed","2026-12-23","","Advanced interaction","",""
-"","3209","Should require lastName before continuing","","2026-12-23","passed","2026-12-23","","Checkout","",""
-"  The store is used through the keyboard, the mouse wheel, the position of the elements and
-  several tabs. Expected results are the behavior measured on SauceDemo.","9983","Should show in one tab the cart changed in another","","2026-12-23","passed","2026-12-23","","Advanced interaction","",""
+  several tabs. Expected results are the behavior measured on SauceDemo.","1946","Should add a product to the cart using only the keyboard","","2026-12-23","passed","2026-12-23","","Advanced interaction","",""
+"","2469","Should sort products by price from high to low","","2026-12-23","passed","2026-12-23","","Inventory","",""
 "  JSONPlaceholder is a fake API: mutations answer as if they succeeded but are not persisted.
-  These scenarios validate status codes, contracts and echoed data, never state across requests.","1366","Should fetch a single user by id (GET)","","2026-12-23","passed","2026-12-23","","REST API · /users","",""
+  These scenarios validate status codes, contracts and echoed data, never state across requests.","665","Should partially update a user and keep the other fields (PATCH)","","2026-12-23","passed","2026-12-23","","REST API · /users","",""
+"  Every page is checked against the rules of axe-core. A serious or critical violation fails; the
+  moderate ones are known defects of the app and go to the report.","18629","Should have no serious or critical violation on the order confirmation page","","2026-12-23","passed","2026-12-23","","Accessibility","",""
+"  Login scenarios start logged out: they do not reuse the shared session.","2310","Should log in with valid credentials and land on the inventory","","2026-12-23","passed","2026-12-23","","Authentication","",""
+"","2466","Should show inventory prices that are not the catalog prices to the visual user","","2026-12-23","passed","2026-12-23","","Special SauceDemo users","",""
+"  What SauceDemo does not have, on the test pages of the Selenium project. Expected results are the
+  behavior measured on those pages.","1616","Should tick a checkbox inside a shadow root","","2026-12-23","passed","2026-12-23","","Selenium capabilities","",""
+"  A page is compared with a reference image of the same browser. The visual user, whose pages are
+  broken on purpose, proves that the comparison sees a real defect.","7617","Should match the reference image of the cart","","2026-12-23","passed","2026-12-23","","Visual comparison","",""
+"","2332","Should show the 404 placeholder image for every product to the problem user","","2026-12-23","passed","2026-12-23","","Special SauceDemo users","",""
+"","6681","Should warn that sorting is broken when the error user sorts the products","","2026-12-23","passed","2026-12-23","","Special SauceDemo users","",""
+"  What SauceDemo does not have, on the test pages of the Selenium project. Expected results are the
+  behavior measured on those pages.","2143","Should drop a box on its target","","2026-12-23","passed","2026-12-23","","Selenium capabilities","",""
+"","2412","Should add an item and show it in the cart","","2026-12-23","passed","2026-12-23","","Shopping cart","",""
+"  The browser itself is changed through WebDriver BiDi: failing services, no network, a phone
+  screen, a printed page. Expected results are the behavior measured on SauceDemo.","3496","Should keep the catalog usable when the product images are unavailable","","2026-12-23","passed","2026-12-23","","Browser control","",""
+"  What SauceDemo does not have, on the test pages of the Selenium project. Expected results are the
+  behavior measured on those pages.","2776","Should download files with their content intact","","2026-12-23","passed","2026-12-23","","Selenium capabilities","",""
+"","7519","Should require postalCode before continuing","","2026-12-23","passed","2026-12-23","","Checkout","",""
+"  What SauceDemo does not have, on the test pages of the Selenium project. Expected results are the
+  behavior measured on those pages.","6668","Should drop a box on its target","","2026-12-23","passed","2026-12-23","","Selenium capabilities","",""
+"","1978","Should toggle the product button to ""Remove"" after adding it","","2026-12-23","passed","2026-12-23","","Shopping cart","",""
+"  What SauceDemo does not have, on the test pages of the Selenium project. Expected results are the
+  behavior measured on those pages.","1667","Should hand the content of a chosen file to the page","","2026-12-23","passed","2026-12-23","","Selenium capabilities","",""
 "  JSONPlaceholder is a fake API: mutations answer as if they succeeded but are not persisted.
-  These scenarios validate status codes, contracts and echoed data, never state across requests.","860","Should replace a user (PUT)","","2026-12-23","passed","2026-12-23","","REST API · /users","",""
+  These scenarios validate status codes, contracts and echoed data, never state across requests.","689","Should partially update a user and keep the other fields (PATCH)","","2026-12-23","passed","2026-12-23","","REST API · /users","",""
+"  The store is used through the keyboard, the mouse wheel, the position of the elements and
+  several tabs. Expected results are the behavior measured on SauceDemo.","4057","Should open LinkedIn in a new tab and keep the store open","","2026-12-23","passed","2026-12-23","","Advanced interaction","",""
+"  Every page is checked against the rules of axe-core. A serious or critical violation fails; the
+  moderate ones are known defects of the app and go to the report.","8394","Should have no serious or critical violation on the inventory page","","2026-12-23","passed","2026-12-23","","Accessibility","",""
 "  What SauceDemo does not have, on the test pages of the Selenium project. Expected results are the
-  behavior measured on those pages.","1528","Should tick a checkbox inside a shadow root","","2026-12-23","passed","2026-12-23","","Selenium capabilities","",""
-"","2414","Should sort products by price from low to high","","2026-12-23","passed","2026-12-23","","Inventory","",""
+  behavior measured on those pages.","2715","Should not change disabled and read-only fields","","2026-12-23","passed","2026-12-23","","Selenium capabilities","",""
+"  The store is used through the keyboard, the mouse wheel, the position of the elements and
+  several tabs. Expected results are the behavior measured on SauceDemo.","8743","Should show each price below its name and the cart button beside it","","2026-12-23","passed","2026-12-23","","Advanced interaction","",""
+"","3224","Should not complete the order for the error user","","2026-12-23","passed","2026-12-23","","Special SauceDemo users","",""
+"","2309","Should add an item and show it in the cart","","2026-12-23","passed","2026-12-23","","Shopping cart","",""
+"  Every page is checked against the rules of axe-core. A serious or critical violation fails; the
+  moderate ones are known defects of the app and go to the report.","7721","Should have no serious or critical violation on the login page","","2026-12-23","passed","2026-12-23","","Accessibility","",""
+"  Login scenarios start logged out: they do not reuse the shared session.","2152","Should reject XSS script tag without executing or leaking it","","2026-12-23","passed","2026-12-23","","Authentication","",""
+"  The browser itself is changed through WebDriver BiDi: failing services, no network, a phone
+  screen, a printed page. Expected results are the behavior measured on SauceDemo.","2599","Should list the products in one column on a phone screen","","2026-12-23","passed","2026-12-23","","Browser control","",""
+"  The browser itself is changed through WebDriver BiDi: failing services, no network, a phone
+  screen, a printed page. Expected results are the behavior measured on SauceDemo.","7543","Should list the products in one column on a phone screen","","2026-12-23","passed","2026-12-23","","Browser control","",""
+"","3133","Should require lastName before continuing","","2026-12-23","passed","2026-12-23","","Checkout","",""
+"","2380","Should remove an item from the cart page and clear the badge","","2026-12-23","passed","2026-12-23","","Shopping cart","",""
+"  The store is used through the keyboard, the mouse wheel, the position of the elements and
+  several tabs. Expected results are the behavior measured on SauceDemo.","2954","Should highlight the product name under the mouse","","2026-12-23","passed","2026-12-23","","Advanced interaction","",""
+"  Every page is checked against the rules of axe-core. A serious or critical violation fails; the
+  moderate ones are known defects of the app and go to the report.","4008","Should have no serious or critical violation on the customer information page","","2026-12-23","passed","2026-12-23","","Accessibility","",""
+"","3562","Should complete a purchase from cart to order confirmation","","2026-12-23","passed","2026-12-23","","Checkout","",""
+"  Login scenarios start logged out: they do not reuse the shared session.","1696","Should block direct access to the inventory without a session","","2026-12-23","passed","2026-12-23","","Authentication","",""
+"  The store is used through the keyboard, the mouse wheel, the position of the elements and
+  several tabs. Expected results are the behavior measured on SauceDemo.","5127","Should open Facebook in a new tab and keep the store open","","2026-12-23","passed","2026-12-23","","Advanced interaction","",""
+"  The browser itself is changed through WebDriver BiDi: failing services, no network, a phone
+  screen, a printed page. Expected results are the behavior measured on SauceDemo.","6703","Should open the side menu over the whole phone screen and log out from it","","2026-12-23","passed","2026-12-23","","Browser control","",""
+"","2669","Should misalign the add-to-cart button of the last product for the visual user","","2026-12-23","passed","2026-12-23","","Special SauceDemo users","",""
+"  What SauceDemo does not have, on the test pages of the Selenium project. Expected results are the
+  behavior measured on those pages.","2337","Should tell right click and double click apart","","2026-12-23","passed","2026-12-23","","Selenium capabilities","",""
+"  Login scenarios start logged out: they do not reuse the shared session.","2019","Should require the username when only the password is provided","","2026-12-23","passed","2026-12-23","","Authentication","",""
+"  A page is compared with a reference image of the same browser. The visual user, whose pages are
+  broken on purpose, proves that the comparison sees a real defect.","7647","Should match the reference image of the inventory","","2026-12-23","passed","2026-12-23","","Visual comparison","",""
+"","2372","Should sort products by price from low to high","","2026-12-23","passed","2026-12-23","","Inventory","",""
+"  What SauceDemo does not have, on the test pages of the Selenium project. Expected results are the
+  behavior measured on those pages.","6402","Should submit a form inside a frame without leaving the page","","2026-12-23","passed","2026-12-23","","Selenium capabilities","",""
+"  The browser itself is changed through WebDriver BiDi: failing services, no network, a phone
+  screen, a printed page. Expected results are the behavior measured on SauceDemo.","3015","Should open the side menu over the whole phone screen and log out from it","","2026-12-23","passed","2026-12-23","","Browser control","",""
+"  Login scenarios start logged out: they do not reuse the shared session.","2257","Should reject invalid credentials","","2026-12-23","passed","2026-12-23","","Authentication","",""
+"","7243","Should move the cart icon out of line with the menu button for the visual user","","2026-12-23","passed","2026-12-23","","Special SauceDemo users","",""
+"","6972","Should increment the badge for each item added","","2026-12-23","passed","2026-12-23","","Shopping cart","",""
+"  Login scenarios start logged out: they do not reuse the shared session.","2326","Should reject whitespace only without executing or leaking it","","2026-12-23","passed","2026-12-23","","Authentication","",""
+"","7576","Should require lastName before continuing","","2026-12-23","passed","2026-12-23","","Checkout","",""
+"","3590","Should calculate item total, 8% tax and grand total correctly","","2026-12-23","passed","2026-12-23","","Checkout","",""
+"  The browser itself is changed through WebDriver BiDi: failing services, no network, a phone
+  screen, a printed page. Expected results are the behavior measured on SauceDemo.","3618","Should keep the catalog usable when the product images are unavailable","","2026-12-23","passed","2026-12-23","","Browser control","",""
+"  The store is used through the keyboard, the mouse wheel, the position of the elements and
+  several tabs. Expected results are the behavior measured on SauceDemo.","5189","Should open LinkedIn in a new tab and keep the store open","","2026-12-23","passed","2026-12-23","","Advanced interaction","",""
+"  Every page is checked against the rules of axe-core. A serious or critical violation fails; the
+  moderate ones are known defects of the app and go to the report.","9124","Should have no serious or critical violation on the product details page","","2026-12-23","passed","2026-12-23","","Accessibility","",""
+"  What SauceDemo does not have, on the test pages of the Selenium project. Expected results are the
+  behavior measured on those pages.","2058","Should tell right click and double click apart","","2026-12-23","passed","2026-12-23","","Selenium capabilities","",""
+"","2895","Should silently drop the add-to-cart clicks of odd inventory ids for the problem user","","2026-12-23","passed","2026-12-23","","Special SauceDemo users","",""
+"  Login scenarios start logged out: they do not reuse the shared session.","1833","Should require the username when only the password is provided","","2026-12-23","passed","2026-12-23","","Authentication","",""
+"","7781","Should charge the catalog price at checkout even though the visual user sees another price","","2026-12-23","passed","2026-12-23","","Special SauceDemo users","",""
+"","7349","Should list the full product catalog","","2026-12-23","passed","2026-12-23","","Inventory","",""
+"","7465","Should sort products by price from low to high","","2026-12-23","passed","2026-12-23","","Inventory","",""
+"  Login scenarios start logged out: they do not reuse the shared session.","6613","Should log in with valid credentials and land on the inventory","","2026-12-23","passed","2026-12-23","","Authentication","",""
+"  Login scenarios start logged out: they do not reuse the shared session.","6839","Should reject whitespace only without executing or leaking it","","2026-12-23","passed","2026-12-23","","Authentication","",""
+"  The store is used through the keyboard, the mouse wheel, the position of the elements and
+  several tabs. Expected results are the behavior measured on SauceDemo.","3709","Should show in one tab the cart changed in another","","2026-12-23","passed","2026-12-23","","Advanced interaction","",""
+"  The browser itself is changed through WebDriver BiDi: failing services, no network, a phone
+  screen, a printed page. Expected results are the behavior measured on SauceDemo.","6970","Should keep the catalog usable when the product images are unavailable","","2026-12-23","passed","2026-12-23","","Browser control","",""
+"  Login scenarios start logged out: they do not reuse the shared session.","2540","Should reject whitespace only without executing or leaking it","","2026-12-23","passed","2026-12-23","","Authentication","",""
 "  JSONPlaceholder is a fake API: mutations answer as if they succeeded but are not persisted.
-  These scenarios validate status codes, contracts and echoed data, never state across requests.","1187","Should create a user and echo the payload (POST)","","2026-12-23","passed","2026-12-23","","REST API · /users","",""
-"","3937","Should complete a purchase from cart to order confirmation","","2026-12-23","passed","2026-12-23","","Checkout","",""
-"","3891","Should move the cart icon out of line with the menu button for the visual user","","2026-12-23","passed","2026-12-23","","Special SauceDemo users","",""
-"","1918","Should sort products by price from low to high","","2026-12-23","passed","2026-12-23","","Inventory","",""
-"","2333","Should raise a page error for every add-to-cart click of an odd inventory id for the error user","","2026-12-23","passed","2026-12-23","","Special SauceDemo users","",""
+  These scenarios validate status codes, contracts and echoed data, never state across requests.","24","Should return 404 for a user that does not exist (GET)","","2026-12-23","passed","2026-12-23","","REST API · /users","",""
 "  The store is used through the keyboard, the mouse wheel, the position of the elements and
-  several tabs. Expected results are the behavior measured on SauceDemo.","8868","Should show each price below its name and the cart button beside it","","2026-12-23","passed","2026-12-23","","Advanced interaction","",""
+  several tabs. Expected results are the behavior measured on SauceDemo.","8693","Should complete the checkout using only the keyboard","","2026-12-23","passed","2026-12-23","","Advanced interaction","",""
+"","2648","Should warn that sorting is broken when the error user sorts the products","","2026-12-23","passed","2026-12-23","","Special SauceDemo users","",""
+"","2632","Should move the cart icon out of line with the menu button for the visual user","","2026-12-23","passed","2026-12-23","","Special SauceDemo users","",""
+"  Login scenarios start logged out: they do not reuse the shared session.","6399","Should require the username when both fields are empty","","2026-12-23","passed","2026-12-23","","Authentication","",""
 "  What SauceDemo does not have, on the test pages of the Selenium project. Expected results are the
-  behavior measured on those pages.","7201","Should hand the content of a chosen file to the page","","2026-12-23","passed","2026-12-23","","Selenium capabilities","",""
-"","8744","Should charge the catalog price at checkout even though the visual user sees another price","","2026-12-23","passed","2026-12-23","","Special SauceDemo users","",""
-"","2698","Should show the 404 placeholder image for every product to the problem user","","2026-12-23","passed","2026-12-23","","Special SauceDemo users","",""
-"  The browser itself is changed through WebDriver BiDi: failing services, no network, a phone
-  screen, a printed page. Expected results are the behavior measured on SauceDemo.","4755","Should open the side menu over the whole phone screen and log out from it","","2026-12-23","passed","2026-12-23","","Browser control","",""
-"","2270","Should silently drop the add-to-cart clicks of odd inventory ids for the problem user","","2026-12-23","passed","2026-12-23","","Special SauceDemo users","",""
-"","2322","Should remove an item from the cart page and clear the badge","","2026-12-23","passed","2026-12-23","","Shopping cart","",""
-"  Login scenarios start logged out: they do not reuse the shared session.","1589","Should reject a locked out user","","2026-12-23","passed","2026-12-23","","Authentication","",""
-"","3316","Should warn that sorting is broken when the error user sorts the products","","2026-12-23","passed","2026-12-23","","Special SauceDemo users","",""
+  behavior measured on those pages.","1760","Should drop a box on its target","","2026-12-23","passed","2026-12-23","","Selenium capabilities","",""
 "  The store is used through the keyboard, the mouse wheel, the position of the elements and
-  several tabs. Expected results are the behavior measured on SauceDemo.","7506","Should highlight the product name under the mouse","","2026-12-23","passed","2026-12-23","","Advanced interaction","",""
-"  What SauceDemo does not have, on the test pages of the Selenium project. Expected results are the
-  behavior measured on those pages.","1421","Should tell right click and double click apart","","2026-12-23","passed","2026-12-23","","Selenium capabilities","",""
-"  Login scenarios start logged out: they do not reuse the shared session.","2356","Should log in with valid credentials and land on the inventory","","2026-12-23","passed","2026-12-23","","Authentication","",""
-"  Login scenarios start logged out: they do not reuse the shared session.","1952","Should reject XSS script tag without executing or leaking it","","2026-12-23","passed","2026-12-23","","Authentication","",""
+  several tabs. Expected results are the behavior measured on SauceDemo.","3472","Should show each price below its name and the cart button beside it","","2026-12-23","passed","2026-12-23","","Advanced interaction","",""
+"","6252","Should show the 404 placeholder image for every product to the problem user","","2026-12-23","passed","2026-12-23","","Special SauceDemo users","",""
+"  Login scenarios start logged out: they do not reuse the shared session.","5295","Should require the password when only the username is provided","","2026-12-23","passed","2026-12-23","","Authentication","",""
 "  The browser itself is changed through WebDriver BiDi: failing services, no network, a phone
-  screen, a printed page. Expected results are the behavior measured on SauceDemo.","6592","Should log in while the telemetry service is unreachable","","2026-12-23","passed","2026-12-23","","Browser control","",""
+  screen, a printed page. Expected results are the behavior measured on SauceDemo.","1789","Should list the products in one column on a phone screen","","2026-12-23","passed","2026-12-23","","Browser control","",""
+"","2502","Should show inventory prices that are not the catalog prices to the visual user","","2026-12-23","passed","2026-12-23","","Special SauceDemo users","",""
+"  Login scenarios start logged out: they do not reuse the shared session.","2384","Should reject special characters without executing or leaking it","","2026-12-23","passed","2026-12-23","","Authentication","",""
+"  Login scenarios start logged out: they do not reuse the shared session.","1905","Should require the username when both fields are empty","","2026-12-23","passed","2026-12-23","","Authentication","",""
 "  JSONPlaceholder is a fake API: mutations answer as if they succeeded but are not persisted.
-  These scenarios validate status codes, contracts and echoed data, never state across requests.","1346","Should delete a user (DELETE)","","2026-12-23","passed","2026-12-23","","REST API · /users","",""
-"","1932","Should sort products by price from high to low","","2026-12-23","passed","2026-12-23","","Inventory","",""
+  These scenarios validate status codes, contracts and echoed data, never state across requests.","646","Should create a user and echo the payload (POST)","","2026-12-23","passed","2026-12-23","","REST API · /users","",""
+"","3676","Should charge the catalog price at checkout even though the visual user sees another price","","2026-12-23","passed","2026-12-23","","Special SauceDemo users","",""
+"","7914","Should log out and return to the login page","","2026-12-23","passed","2026-12-23","","Inventory","",""
+"  The store is used through the keyboard, the mouse wheel, the position of the elements and
+  several tabs. Expected results are the behavior measured on SauceDemo.","12041","Should require a new login in every tab after logging out in one","","2026-12-23","passed","2026-12-23","","Advanced interaction","",""
 "  The browser itself is changed through WebDriver BiDi: failing services, no network, a phone
-  screen, a printed page. Expected results are the behavior measured on SauceDemo.","2008","Should log in while the telemetry service is unreachable","","2026-12-23","passed","2026-12-23","","Browser control","",""
-"","2346","Should remove an item from the inventory and restore ""Add to cart""","","2026-12-23","passed","2026-12-23","","Shopping cart","",""
-"","8084","Should sort products by price from high to low","","2026-12-23","passed","2026-12-23","","Inventory","",""
-"","2280","Should list the full product catalog","","2026-12-23","passed","2026-12-23","","Inventory","",""
-"","6570","Should warn that sorting is broken when the error user sorts the products","","2026-12-23","passed","2026-12-23","","Special SauceDemo users","",""
-"","3535","Should not complete the order for the error user","","2026-12-23","passed","2026-12-23","","Special SauceDemo users","",""
+  screen, a printed page. Expected results are the behavior measured on SauceDemo.","7168","Should log in while the telemetry service is unreachable","","2026-12-23","passed","2026-12-23","","Browser control","",""
+"","2895","Should not keep the typed last name of the problem user and block the checkout","","2026-12-23","passed","2026-12-23","","Special SauceDemo users","",""
+"  A page is compared with a reference image of the same browser. The visual user, whose pages are
+  broken on purpose, proves that the comparison sees a real defect.","3168","Should tell the visual user's inventory from the reference","","2026-12-23","passed","2026-12-23","","Visual comparison","",""
+"  What SauceDemo does not have, on the test pages of the Selenium project. Expected results are the
+  behavior measured on those pages.","1341","Should tick a checkbox inside a shadow root","","2026-12-23","passed","2026-12-23","","Selenium capabilities","",""
+"  A page is compared with a reference image of the same browser. The visual user, whose pages are
+  broken on purpose, proves that the comparison sees a real defect.","12771","Should tell the visual user's cart from the reference","","2026-12-23","passed","2026-12-23","","Visual comparison","",""
+"  Every page is checked against the rules of axe-core. A serious or critical violation fails; the
+  moderate ones are known defects of the app and go to the report.","4514","Should have no serious or critical violation on the order overview page","","2026-12-23","passed","2026-12-23","","Accessibility","",""
+"","2700","Should warn that sorting is broken when the error user sorts the products","","2026-12-23","passed","2026-12-23","","Special SauceDemo users","",""
+"  The store is used through the keyboard, the mouse wheel, the position of the elements and
+  several tabs. Expected results are the behavior measured on SauceDemo.","2248","Should reach the footer with the mouse wheel","","2026-12-23","passed","2026-12-23","","Advanced interaction","",""
 "  The browser itself is changed through WebDriver BiDi: failing services, no network, a phone
-  screen, a printed page. Expected results are the behavior measured on SauceDemo.","2255","Should list the products in one column on a phone screen","","2026-12-23","passed","2026-12-23","","Browser control","",""
-"","1981","Should show the 404 placeholder image only for the first product to the visual user","","2026-12-23","passed","2026-12-23","","Special SauceDemo users","",""
-"","3287","Should require firstName before continuing","","2026-12-23","passed","2026-12-23","","Checkout","",""
+  screen, a printed page. Expected results are the behavior measured on SauceDemo.","2422","Should keep the cart working while the browser is offline","","2026-12-23","passed","2026-12-23","","Browser control","",""
+"  The store is used through the keyboard, the mouse wheel, the position of the elements and
+  several tabs. Expected results are the behavior measured on SauceDemo.","3663","Should open X in a new tab and keep the store open","","2026-12-23","passed","2026-12-23","","Advanced interaction","",""
+"  The store is used through the keyboard, the mouse wheel, the position of the elements and
+  several tabs. Expected results are the behavior measured on SauceDemo.","5741","Should add a product to the cart using only the keyboard","","2026-12-23","passed","2026-12-23","","Advanced interaction","",""
+"  Every page is checked against the rules of axe-core. A serious or critical violation fails; the
+  moderate ones are known defects of the app and go to the report.","3854","Should have no serious or critical violation on the inventory page","","2026-12-23","passed","2026-12-23","","Accessibility","",""
+"  Every page is checked against the rules of axe-core. A serious or critical violation fails; the
+  moderate ones are known defects of the app and go to the report.","11226","Should have no serious or critical violation on the order confirmation page","","2026-12-23","passed","2026-12-23","","Accessibility","",""
+"","2692","Should remove an item from the cart page and clear the badge","","2026-12-23","passed","2026-12-23","","Shopping cart","",""
+"  Every page is checked against the rules of axe-core. A serious or critical violation fails; the
+  moderate ones are known defects of the app and go to the report.","3544","Should have no serious or critical violation on the inventory page","","2026-12-23","passed","2026-12-23","","Accessibility","",""
 "  The browser itself is changed through WebDriver BiDi: failing services, no network, a phone
-  screen, a printed page. Expected results are the behavior measured on SauceDemo.","7781","Should print the order confirmation to PDF","","2026-12-23","passed","2026-12-23","","Browser control","",""
-"","1768","Should increment the badge for each item added","","2026-12-23","passed","2026-12-23","","Shopping cart","",""
+  screen, a printed page. Expected results are the behavior measured on SauceDemo.","4309","Should print the order confirmation to PDF","","2026-12-23","passed","2026-12-23","","Browser control","",""
+"  The store is used through the keyboard, the mouse wheel, the position of the elements and
+  several tabs. Expected results are the behavior measured on SauceDemo.","16174","Should require a new login in every tab after logging out in one","","2026-12-23","passed","2026-12-23","","Advanced interaction","",""
+"","3529","Should require postalCode before continuing","","2026-12-23","passed","2026-12-23","","Checkout","",""
+"  Login scenarios start logged out: they do not reuse the shared session.","5270","Should reject oversized input (1,000 chars) without executing or leaking it","","2026-12-23","passed","2026-12-23","","Authentication","",""
 "  JSONPlaceholder is a fake API: mutations answer as if they succeeded but are not persisted.
-  These scenarios validate status codes, contracts and echoed data, never state across requests.","313","Should delete a user (DELETE)","","2026-12-23","passed","2026-12-23","","REST API · /users","",""
-"  The store is used through the keyboard, the mouse wheel, the position of the elements and
-  several tabs. Expected results are the behavior measured on SauceDemo.","2560","Should reach the footer with the mouse wheel","","2026-12-23","passed","2026-12-23","","Advanced interaction","",""
-"","4267","Should charge the catalog price at checkout even though the visual user sees another price","","2026-12-23","passed","2026-12-23","","Special SauceDemo users","",""
-"","1754","Should sort products by name from Z to A","","2026-12-23","passed","2026-12-23","","Inventory","",""
-"  The browser itself is changed through WebDriver BiDi: failing services, no network, a phone
-  screen, a printed page. Expected results are the behavior measured on SauceDemo.","10049","Should print the order confirmation to PDF","","2026-12-23","passed","2026-12-23","","Browser control","",""
-"  Login scenarios start logged out: they do not reuse the shared session.","895","Should require the username when only the password is provided","","2026-12-23","passed","2026-12-23","","Authentication","",""
-"","1801","Should add an item and show it in the cart","","2026-12-23","passed","2026-12-23","","Shopping cart","",""
-"  Login scenarios start logged out: they do not reuse the shared session.","3113","Should reject oversized input (1,000 chars) without executing or leaking it","","2026-12-23","passed","2026-12-23","","Authentication","",""
-"  The store is used through the keyboard, the mouse wheel, the position of the elements and
-  several tabs. Expected results are the behavior measured on SauceDemo.","4902","Should open Facebook in a new tab and keep the store open","","2026-12-23","passed","2026-12-23","","Advanced interaction","",""
-"  The store is used through the keyboard, the mouse wheel, the position of the elements and
-  several tabs. Expected results are the behavior measured on SauceDemo.","2309","Should log in using only the keyboard","","2026-12-23","passed","2026-12-23","","Advanced interaction","",""
-"  The store is used through the keyboard, the mouse wheel, the position of the elements and
-  several tabs. Expected results are the behavior measured on SauceDemo.","1733","Should add a product to the cart using only the keyboard","","2026-12-23","passed","2026-12-23","","Advanced interaction","",""
-"  The browser itself is changed through WebDriver BiDi: failing services, no network, a phone
-  screen, a printed page. Expected results are the behavior measured on SauceDemo.","2207","Should log in while the telemetry service is unreachable","","2026-12-23","passed","2026-12-23","","Browser control","",""
-"","1791","Should remove an item from the inventory and restore ""Add to cart""","","2026-12-23","passed","2026-12-23","","Shopping cart","",""
-"","7634","Should remove an item from the cart page and clear the badge","","2026-12-23","passed","2026-12-23","","Shopping cart","",""
-"","7083","Should sort products by name from Z to A","","2026-12-23","passed","2026-12-23","","Inventory","",""
-"  The store is used through the keyboard, the mouse wheel, the position of the elements and
-  several tabs. Expected results are the behavior measured on SauceDemo.","2715","Should show each price below its name and the cart button beside it","","2026-12-23","passed","2026-12-23","","Advanced interaction","",""
+  These scenarios validate status codes, contracts and echoed data, never state across requests.","191","Should list users with a valid contract (GET)","","2026-12-23","passed","2026-12-23","","REST API · /users","",""
 "  JSONPlaceholder is a fake API: mutations answer as if they succeeded but are not persisted.
-  These scenarios validate status codes, contracts and echoed data, never state across requests.","40","Should return 404 for a user that does not exist (GET)","","2026-12-23","passed","2026-12-23","","REST API · /users","",""
-"","2687","Should let the error user continue the checkout without a last name","","2026-12-23","passed","2026-12-23","","Special SauceDemo users","",""
-"  Login scenarios start logged out: they do not reuse the shared session.","2406","Should reject special characters without executing or leaking it","","2026-12-23","passed","2026-12-23","","Authentication","",""
-"  What SauceDemo does not have, on the test pages of the Selenium project. Expected results are the
-  behavior measured on those pages.","8151","Should submit every kind of form field","","2026-12-23","passed","2026-12-23","","Selenium capabilities","",""
-"  What SauceDemo does not have, on the test pages of the Selenium project. Expected results are the
-  behavior measured on those pages.","2039","Should drop a box on its target","","2026-12-23","passed","2026-12-23","","Selenium capabilities","",""
-"  What SauceDemo does not have, on the test pages of the Selenium project. Expected results are the
-  behavior measured on those pages.","3025","Should submit every kind of form field","","2026-12-23","passed","2026-12-23","","Selenium capabilities","",""
-"","2526","Should calculate item total, 8% tax and grand total correctly","","2026-12-23","passed","2026-12-23","","Checkout","",""
-"  Login scenarios start logged out: they do not reuse the shared session.","6244","Should reject XSS script tag without executing or leaking it","","2026-12-23","passed","2026-12-23","","Authentication","",""
+  These scenarios validate status codes, contracts and echoed data, never state across requests.","1157","Should delete a user (DELETE)","","2026-12-23","passed","2026-12-23","","REST API · /users","",""
+"","3413","Should require lastName before continuing","","2026-12-23","passed","2026-12-23","","Checkout","",""
+"","2454","Should sort products by name from Z to A","","2026-12-23","passed","2026-12-23","","Inventory","",""
+"  Login scenarios start logged out: they do not reuse the shared session.","2251","Should reject a locked out user","","2026-12-23","passed","2026-12-23","","Authentication","",""
+"","7517","Should calculate item total, 8% tax and grand total correctly","","2026-12-23","passed","2026-12-23","","Checkout","",""
+"","3631","Should calculate item total, 8% tax and grand total correctly","","2026-12-23","passed","2026-12-23","","Checkout","",""
+"","2862","Should sort products by price from high to low","","2026-12-23","passed","2026-12-23","","Inventory","",""
+"  Login scenarios start logged out: they do not reuse the shared session.","5871","Should reject invalid credentials","","2026-12-23","passed","2026-12-23","","Authentication","",""
 "  The store is used through the keyboard, the mouse wheel, the position of the elements and
-  several tabs. Expected results are the behavior measured on SauceDemo.","7150","Should open Facebook in a new tab and keep the store open","","2026-12-23","passed","2026-12-23","","Advanced interaction","",""
-"","8161","Should misalign the add-to-cart button of the last product for the visual user","","2026-12-23","passed","2026-12-23","","Special SauceDemo users","",""
-"  The store is used through the keyboard, the mouse wheel, the position of the elements and
-  several tabs. Expected results are the behavior measured on SauceDemo.","7834","Should require a new login in every tab after logging out in one","","2026-12-23","passed","2026-12-23","","Advanced interaction","",""
-"  The store is used through the keyboard, the mouse wheel, the position of the elements and
-  several tabs. Expected results are the behavior measured on SauceDemo.","3169","Should show in one tab the cart changed in another","","2026-12-23","passed","2026-12-23","","Advanced interaction","",""
-"","7943","Should not complete the order for the error user","","2026-12-23","passed","2026-12-23","","Special SauceDemo users","",""
-"  Login scenarios start logged out: they do not reuse the shared session.","8514","Should reject oversized input (1,000 chars) without executing or leaking it","","2026-12-23","passed","2026-12-23","","Authentication","",""
-"  The store is used through the keyboard, the mouse wheel, the position of the elements and
-  several tabs. Expected results are the behavior measured on SauceDemo.","3205","Should open LinkedIn in a new tab and keep the store open","","2026-12-23","passed","2026-12-23","","Advanced interaction","",""
-"  What SauceDemo does not have, on the test pages of the Selenium project. Expected results are the
-  behavior measured on those pages.","8040","Should not change disabled and read-only fields","","2026-12-23","passed","2026-12-23","","Selenium capabilities","",""
-"","6659","Should increment the badge for each item added","","2026-12-23","passed","2026-12-23","","Shopping cart","",""
-"","8760","Should log the performance glitch user in at least 3 seconds slower than the standard user","","2026-12-23","passed","2026-12-23","","Special SauceDemo users","",""
-"  What SauceDemo does not have, on the test pages of the Selenium project. Expected results are the
-  behavior measured on those pages.","1900","Should tell right click and double click apart","","2026-12-23","passed","2026-12-23","","Selenium capabilities","",""
-"  Login scenarios start logged out: they do not reuse the shared session.","1579","Should reject XSS script tag without executing or leaking it","","2026-12-23","passed","2026-12-23","","Authentication","",""
-"","8161","Should log out and return to the login page","","2026-12-23","passed","2026-12-23","","Inventory","",""
-"","8460","Should require postalCode before continuing","","2026-12-23","passed","2026-12-23","","Checkout","",""
-"  The store is used through the keyboard, the mouse wheel, the position of the elements and
-  several tabs. Expected results are the behavior measured on SauceDemo.","7893","Should reach the footer with the mouse wheel","","2026-12-23","passed","2026-12-23","","Advanced interaction","",""
-"","3089","Should show inventory prices that are not the catalog prices to the visual user","","2026-12-23","passed","2026-12-23","","Special SauceDemo users","",""
-"","2612","Should sort products by price from high to low","","2026-12-23","passed","2026-12-23","","Inventory","",""
-"  The store is used through the keyboard, the mouse wheel, the position of the elements and
-  several tabs. Expected results are the behavior measured on SauceDemo.","1987","Should highlight the product name under the mouse","","2026-12-23","passed","2026-12-23","","Advanced interaction","",""
-"","3507","Should silently drop the add-to-cart clicks of odd inventory ids for the problem user","","2026-12-23","passed","2026-12-23","","Special SauceDemo users","",""
-"  What SauceDemo does not have, on the test pages of the Selenium project. Expected results are the
-  behavior measured on those pages.","1989","Should not change disabled and read-only fields","","2026-12-23","passed","2026-12-23","","Selenium capabilities","",""
-"  Login scenarios start logged out: they do not reuse the shared session.","4759","Should block direct access to the inventory without a session","","2026-12-23","passed","2026-12-23","","Authentication","",""
-"","7480","Should add an item and show it in the cart","","2026-12-23","passed","2026-12-23","","Shopping cart","",""
+  several tabs. Expected results are the behavior measured on SauceDemo.","7727","Should reach the footer with the mouse wheel","","2026-12-23","passed","2026-12-23","","Advanced interaction","",""
 "  JSONPlaceholder is a fake API: mutations answer as if they succeeded but are not persisted.
-  These scenarios validate status codes, contracts and echoed data, never state across requests.","765","Should partially update a user and keep the other fields (PATCH)","","2026-12-23","passed","2026-12-23","","REST API · /users","",""
-"  The store is used through the keyboard, the mouse wheel, the position of the elements and
-  several tabs. Expected results are the behavior measured on SauceDemo.","11400","Should require a new login in every tab after logging out in one","","2026-12-23","passed","2026-12-23","","Advanced interaction","",""
-"","8550","Should calculate item total, 8% tax and grand total correctly","","2026-12-23","passed","2026-12-23","","Checkout","",""
-"","2625","Should require firstName before continuing","","2026-12-23","passed","2026-12-23","","Checkout","",""
-"  The store is used through the keyboard, the mouse wheel, the position of the elements and
-  several tabs. Expected results are the behavior measured on SauceDemo.","3137","Should open X in a new tab and keep the store open","","2026-12-23","passed","2026-12-23","","Advanced interaction","",""
-"  Login scenarios start logged out: they do not reuse the shared session.","1658","Should reject whitespace only without executing or leaking it","","2026-12-23","passed","2026-12-23","","Authentication","",""
-"","5364","Should show the 404 placeholder image for every product to the problem user","","2026-12-23","passed","2026-12-23","","Special SauceDemo users","",""
-"  The store is used through the keyboard, the mouse wheel, the position of the elements and
-  several tabs. Expected results are the behavior measured on SauceDemo.","3609","Should open Facebook in a new tab and keep the store open","","2026-12-23","passed","2026-12-23","","Advanced interaction","",""
+  These scenarios validate status codes, contracts and echoed data, never state across requests.","797","Should create a user and echo the payload (POST)","","2026-12-23","passed","2026-12-23","","REST API · /users","",""
 "  JSONPlaceholder is a fake API: mutations answer as if they succeeded but are not persisted.
-  These scenarios validate status codes, contracts and echoed data, never state across requests.","1209","Should partially update a user and keep the other fields (PATCH)","","2026-12-23","passed","2026-12-23","","REST API · /users","",""
-"","9647","Should log the performance glitch user in at least 3 seconds slower than the standard user","","2026-12-23","passed","2026-12-23","","Special SauceDemo users","",""
-"","3357","Should raise a page error for every add-to-cart click of an odd inventory id for the error user","","2026-12-23","passed","2026-12-23","","Special SauceDemo users","",""
+  These scenarios validate status codes, contracts and echoed data, never state across requests.","240","Should fetch a single user by id (GET)","","2026-12-23","passed","2026-12-23","","REST API · /users","",""
+"","3044","Should keep the cart after a page reload","","2026-12-23","passed","2026-12-23","","Shopping cart","",""
 "  The browser itself is changed through WebDriver BiDi: failing services, no network, a phone
-  screen, a printed page. Expected results are the behavior measured on SauceDemo.","2469","Should keep the catalog usable when the product images are unavailable","","2026-12-23","passed","2026-12-23","","Browser control","",""
+  screen, a printed page. Expected results are the behavior measured on SauceDemo.","8735","Should print the order confirmation to PDF","","2026-12-23","passed","2026-12-23","","Browser control","",""
 "  The store is used through the keyboard, the mouse wheel, the position of the elements and
-  several tabs. Expected results are the behavior measured on SauceDemo.","6675","Should open X in a new tab and keep the store open","","2026-12-23","passed","2026-12-23","","Advanced interaction","",""
+  several tabs. Expected results are the behavior measured on SauceDemo.","2113","Should log in using only the keyboard","","2026-12-23","passed","2026-12-23","","Advanced interaction","",""
+"","2948","Should let the error user continue the checkout without a last name","","2026-12-23","passed","2026-12-23","","Special SauceDemo users","",""
+"  The store is used through the keyboard, the mouse wheel, the position of the elements and
+  several tabs. Expected results are the behavior measured on SauceDemo.","8322","Should open LinkedIn in a new tab and keep the store open","","2026-12-23","passed","2026-12-23","","Advanced interaction","",""
+"","3952","Should charge the catalog price at checkout even though the visual user sees another price","","2026-12-23","passed","2026-12-23","","Special SauceDemo users","",""
+"  Every page is checked against the rules of axe-core. A serious or critical violation fails; the
+  moderate ones are known defects of the app and go to the report.","3832","Should have no serious or critical violation on the product details page","","2026-12-23","passed","2026-12-23","","Accessibility","",""
 "  JSONPlaceholder is a fake API: mutations answer as if they succeeded but are not persisted.
-  These scenarios validate status codes, contracts and echoed data, never state across requests.","344","Should fetch a single user by id (GET)","","2026-12-23","passed","2026-12-23","","REST API · /users","",""
+  These scenarios validate status codes, contracts and echoed data, never state across requests.","640","Should replace a user (PUT)","","2026-12-23","passed","2026-12-23","","REST API · /users","",""
+"","6850","Should remove an item from the inventory and restore ""Add to cart""","","2026-12-23","passed","2026-12-23","","Shopping cart","",""
+"","9335","Should log the performance glitch user in at least 3 seconds slower than the standard user","","2026-12-23","passed","2026-12-23","","Special SauceDemo users","",""
+"","3150","Should require firstName before continuing","","2026-12-23","passed","2026-12-23","","Checkout","",""
+"  A page is compared with a reference image of the same browser. The visual user, whose pages are
+  broken on purpose, proves that the comparison sees a real defect.","4128","Should match the reference image of the inventory","","2026-12-23","passed","2026-12-23","","Visual comparison","",""
+"  What SauceDemo does not have, on the test pages of the Selenium project. Expected results are the
+  behavior measured on those pages.","2066","Should submit a form inside a frame without leaving the page","","2026-12-23","passed","2026-12-23","","Selenium capabilities","",""
+"","3246","Should move the cart icon out of line with the menu button for the visual user","","2026-12-23","passed","2026-12-23","","Special SauceDemo users","",""
+"  What SauceDemo does not have, on the test pages of the Selenium project. Expected results are the
+  behavior measured on those pages.","2446","Should not change disabled and read-only fields","","2026-12-23","passed","2026-12-23","","Selenium capabilities","",""
 "  The store is used through the keyboard, the mouse wheel, the position of the elements and
-  several tabs. Expected results are the behavior measured on SauceDemo.","1751","Should reach the footer with the mouse wheel","","2026-12-23","passed","2026-12-23","","Advanced interaction","",""
-"  Login scenarios start logged out: they do not reuse the shared session.","1988","Should require the username when both fields are empty","","2026-12-23","passed","2026-12-23","","Authentication","",""
+  several tabs. Expected results are the behavior measured on SauceDemo.","7579","Should open X in a new tab and keep the store open","","2026-12-23","passed","2026-12-23","","Advanced interaction","",""
+"  Every page is checked against the rules of axe-core. A serious or critical violation fails; the
+  moderate ones are known defects of the app and go to the report.","2618","Should have no serious or critical violation on the login page","","2026-12-23","passed","2026-12-23","","Accessibility","",""
+"  Login scenarios start logged out: they do not reuse the shared session.","2380","Should reject invalid credentials","","2026-12-23","passed","2026-12-23","","Authentication","",""
+"  Login scenarios start logged out: they do not reuse the shared session.","2475","Should reject XSS script tag without executing or leaking it","","2026-12-23","passed","2026-12-23","","Authentication","",""
+"  A page is compared with a reference image of the same browser. The visual user, whose pages are
+  broken on purpose, proves that the comparison sees a real defect.","7669","Should tell the visual user's inventory from the reference","","2026-12-23","passed","2026-12-23","","Visual comparison","",""
+"","3282","Should silently drop the add-to-cart clicks of odd inventory ids for the problem user","","2026-12-23","passed","2026-12-23","","Special SauceDemo users","",""
+"","2171","Should toggle the product button to ""Remove"" after adding it","","2026-12-23","passed","2026-12-23","","Shopping cart","",""
+"","2061","Should list the full product catalog","","2026-12-23","passed","2026-12-23","","Inventory","",""
+"  Login scenarios start logged out: they do not reuse the shared session.","2183","Should reject SQL injection without executing or leaking it","","2026-12-23","passed","2026-12-23","","Authentication","",""
+"  Login scenarios start logged out: they do not reuse the shared session.","2129","Should log in with valid credentials and land on the inventory","","2026-12-23","passed","2026-12-23","","Authentication","",""
+"  Login scenarios start logged out: they do not reuse the shared session.","2011","Should reject a locked out user","","2026-12-23","passed","2026-12-23","","Authentication","",""
 "  The store is used through the keyboard, the mouse wheel, the position of the elements and
-  several tabs. Expected results are the behavior measured on SauceDemo.","3791","Should complete the checkout using only the keyboard","","2026-12-23","passed","2026-12-23","","Advanced interaction","",""
-"","1776","Should show the 404 placeholder image for every product to the problem user","","2026-12-23","passed","2026-12-23","","Special SauceDemo users","",""
-"  Login scenarios start logged out: they do not reuse the shared session.","1668","Should log in with valid credentials and land on the inventory","","2026-12-23","passed","2026-12-23","","Authentication","",""
-"  Login scenarios start logged out: they do not reuse the shared session.","6666","Should require the username when both fields are empty","","2026-12-23","passed","2026-12-23","","Authentication","",""
-"","2585","Should add an item and show it in the cart","","2026-12-23","passed","2026-12-23","","Shopping cart","",""
-"  The browser itself is changed through WebDriver BiDi: failing services, no network, a phone
-  screen, a printed page. Expected results are the behavior measured on SauceDemo.","8250","Should list the products in one column on a phone screen","","2026-12-23","passed","2026-12-23","","Browser control","",""
-"  The browser itself is changed through WebDriver BiDi: failing services, no network, a phone
-  screen, a printed page. Expected results are the behavior measured on SauceDemo.","3074","Should keep the cart working while the browser is offline","","2026-12-23","passed","2026-12-23","","Browser control","",""
-"","8109","Should keep the cart after a page reload","","2026-12-23","passed","2026-12-23","","Shopping cart","",""
-"","5260","Should move the cart icon out of line with the menu button for the visual user","","2026-12-23","passed","2026-12-23","","Special SauceDemo users","",""
-"  Login scenarios start logged out: they do not reuse the shared session.","6107","Should require the username when only the password is provided","","2026-12-23","passed","2026-12-23","","Authentication","",""
-"  Login scenarios start logged out: they do not reuse the shared session.","2200","Should reject SQL injection without executing or leaking it","","2026-12-23","passed","2026-12-23","","Authentication","",""
-"","6615","Should let the error user continue the checkout without a last name","","2026-12-23","passed","2026-12-23","","Special SauceDemo users","",""
+  several tabs. Expected results are the behavior measured on SauceDemo.","2622","Should reach the footer with the mouse wheel","","2026-12-23","passed","2026-12-23","","Advanced interaction","",""
+"  The store is used through the keyboard, the mouse wheel, the position of the elements and
+  several tabs. Expected results are the behavior measured on SauceDemo.","4729","Should show each price below its name and the cart button beside it","","2026-12-23","passed","2026-12-23","","Advanced interaction","",""
+"  The store is used through the keyboard, the mouse wheel, the position of the elements and
+  several tabs. Expected results are the behavior measured on SauceDemo.","8773","Should require a new login in every tab after logging out in one","","2026-12-23","passed","2026-12-23","","Advanced interaction","",""
+"","2795","Should show the 404 placeholder image only for the first product to the visual user","","2026-12-23","passed","2026-12-23","","Special SauceDemo users","",""
+"  The store is used through the keyboard, the mouse wheel, the position of the elements and
+  several tabs. Expected results are the behavior measured on SauceDemo.","7520","Should open Facebook in a new tab and keep the store open","","2026-12-23","passed","2026-12-23","","Advanced interaction","",""
+"  The store is used through the keyboard, the mouse wheel, the position of the elements and
+  several tabs. Expected results are the behavior measured on SauceDemo.","2008","Should add a product to the cart using only the keyboard","","2026-12-23","passed","2026-12-23","","Advanced interaction","",""
+"","6471","Should sort products by name from Z to A","","2026-12-23","passed","2026-12-23","","Inventory","",""
+"","3676","Should log out and return to the login page","","2026-12-23","passed","2026-12-23","","Inventory","",""
 "  JSONPlaceholder is a fake API: mutations answer as if they succeeded but are not persisted.
-  These scenarios validate status codes, contracts and echoed data, never state across requests.","1198","Should replace a user (PUT)","","2026-12-23","passed","2026-12-23","","REST API · /users","",""
-"  Login scenarios start logged out: they do not reuse the shared session.","1603","Should reject special characters without executing or leaking it","","2026-12-23","passed","2026-12-23","","Authentication","",""
-"","2968","Should keep the cart after a page reload","","2026-12-23","passed","2026-12-23","","Shopping cart","",""
-"  Login scenarios start logged out: they do not reuse the shared session.","6025","Should reject special characters without executing or leaking it","","2026-12-23","passed","2026-12-23","","Authentication","",""
+  These scenarios validate status codes, contracts and echoed data, never state across requests.","34","Should return 404 for a user that does not exist (GET)","","2026-12-23","passed","2026-12-23","","REST API · /users","",""
 "  What SauceDemo does not have, on the test pages of the Selenium project. Expected results are the
-  behavior measured on those pages.","2753","Should download files with their content intact","","2026-12-23","passed","2026-12-23","","Selenium capabilities","",""
-"  What SauceDemo does not have, on the test pages of the Selenium project. Expected results are the
-  behavior measured on those pages.","2835","Should not change disabled and read-only fields","","2026-12-23","passed","2026-12-23","","Selenium capabilities","",""
-"  The store is used through the keyboard, the mouse wheel, the position of the elements and
-  several tabs. Expected results are the behavior measured on SauceDemo.","8412","Should complete the checkout using only the keyboard","","2026-12-23","passed","2026-12-23","","Advanced interaction","",""
-"  What SauceDemo does not have, on the test pages of the Selenium project. Expected results are the
-  behavior measured on those pages.","6782","Should tick a checkbox inside a shadow root","","2026-12-23","passed","2026-12-23","","Selenium capabilities","",""
-"  Login scenarios start logged out: they do not reuse the shared session.","1435","Should require the username when both fields are empty","","2026-12-23","passed","2026-12-23","","Authentication","",""
-"  Login scenarios start logged out: they do not reuse the shared session.","1978","Should reject whitespace only without executing or leaking it","","2026-12-23","passed","2026-12-23","","Authentication","",""
+  behavior measured on those pages.","7264","Should download files with their content intact","","2026-12-23","passed","2026-12-23","","Selenium capabilities","",""

@@ -1,0 +1,1 @@
+[moderate] page-has-heading-one: Page should contain a level-one heading · [html] · https://dequeuniversity.com/rules/axe/4.14/page-has-heading-one?application=axeAPI
