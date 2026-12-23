@@ -48,7 +48,7 @@ Current exceptions (`@wip`, skipped, intentionally red): see `ROADMAP.md` §1. H
 ## 3. Directory structure
 ```text
 .agents/                       ACF governance (this folder) + skills/
-.github/workflows/selenium.yml quality gates → API job + API mock job + UI matrix (chrome, firefox, edge)
+.github/workflows/selenium.yml quality gates → API job + API mock job + UI matrix (chrome, firefox, edge) → Allure report on GitHub Pages (main)
 .mvn/wrapper/ mvnw mvnw.cmd    Maven Wrapper (Maven 3.10.3, checksum-pinned)
 run run.ps1                    runner shortcut (menu + arguments), bash and PowerShell twins
 scripts/lint-agents.js         docs lint for .agents/

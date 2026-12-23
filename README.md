@@ -154,7 +154,7 @@ PowerShell blocks the script? `powershell -ExecutionPolicy Bypass -File .\run.ps
 | `./mvnw test -Pui -Dheadless=false` | watch the browser |
 | `./mvnw test -Pui -Dsession.label=my-topic` | namespace the failure artifacts |
 
-Reports: `target/cucumber/report.html`; Allure with `allure serve target/allure-results` (Allure CLI installed separately). Configuration: copy `.env.example` to `.env` or pass `-D` properties.
+Reports: the [published Allure report](https://kal9941.github.io/selenium-java-cucumber-suite/) of the last `main` run; locally, `target/cucumber/report.html` and Allure with `allure serve target/allure-results` (Allure CLI installed separately). Configuration: copy `.env.example` to `.env` or pass `-D` properties.
 
 ---
 
@@ -163,6 +163,7 @@ Reports: `target/cucumber/report.html`; Allure with `allure serve target/allure-
 1. **Quality gates:** `.agents` docs lint + compile with `-Werror` + framework unit tests.
 2. **API job**, **API mock job** (`-Dmocks=true`, network unreachable on purpose) and **UI matrix** (Chrome, Firefox, Edge on `ubuntu-latest`), all after the gates. Each job takes Maven from the CI cache, or downloads it with a mirror as fallback (`scripts/ci-warm-up-maven.sh`), and the UI job relaxes Ubuntu 24.04's AppArmor user-namespace restriction so Edge starts with its sandbox on.
 3. Cucumber HTML, Allure results and failure artifacts uploaded per job.
+4. On `main`, a last job merges the Allure results of every job and publishes the [Allure report](https://kal9941.github.io/selenium-java-cucumber-suite/) with its trend history on GitHub Pages, also when a test job is red.
 
 ---
 

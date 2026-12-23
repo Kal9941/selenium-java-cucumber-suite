@@ -24,6 +24,7 @@
 
 ## 2. Executive delivery log (newest first)
 > A delivered backlog item becomes ≤ 3 lines here (date, PR, result, coverage) — `AGENTS.md` `[R-SYNC]`.
+- 2026-12-23 · P1-09 published Allure report · PR #14 · CI job `report` merges the results of every job and publishes them with history on GitHub Pages; `browser` parameter on every `@ui` result, without it 191 results showed as 73; no test change (129 total).
 - 2026-12-23 · P1-05 advanced interaction on SauceDemo · PR #13 · `advanced-interaction.feature` 11/11 [chrome, firefox, edge]: keyboard-only login, cart and checkout, hover, wheel, relative locators, social links in new tabs, cart and logout across tabs; each case seen failing under sabotage; 2 keyboard defects of the app documented (`AGENTS.md` §4.1); +11 tests (129 total); operator-validated.
 - 2026-12-22 · P1-04 active BiDi on SauceDemo · PR #11 · `browser-control.feature` 6/6 [chrome, firefox, edge]: images 503, telemetry unreachable, offline cart, phone screen (columns, menu), order PDF; each assertion seen failing with its BiDi feature off; `DialogSpy` (preload script) replaced the injected dialog spy; +6 tests (118 total); operator-validated; CI 48/48 UI on each browser, `main` run 51158129118 green.
 - 2026-12-22 · P2-06 P1-03 follow-ups · PR #10 · `--repeat` clears the `rNN` of earlier runs, `--report` opens the first failed repetition, `Actions` lines render `[n actions]` and collapse, the login-cache test seeds the cache; +3 unit tests (112 total); `.\run.ps1 api … --repeat` and both runners checked live.

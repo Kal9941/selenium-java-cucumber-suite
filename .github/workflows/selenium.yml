@@ -133,6 +133,47 @@ jobs:
             reports/
           retention-days: 14
 
+  report:
+    name: Publish Allure report
+    needs: [quality-gates, api, api-mock, ui]
+    # Also after a red test job (the report shows the failure), never when no test job ran.
+    if: ${{ !cancelled() && needs.quality-gates.result == 'success' && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: reports-*
+          path: artifacts
+      - name: Check out the published report (absent on the first run)
+        uses: actions/checkout@v4
+        continue-on-error: true
+        with:
+          ref: gh-pages
+          path: gh-pages
+      - name: Merge the results of every job and carry the trend history over
+        run: |
+          mkdir -p allure-results
+          for results in artifacts/*/target/allure-results; do cp -r "$results"/. allure-results/; done
+          if [ -d gh-pages/history ]; then cp -r gh-pages/history allure-results/history; fi
+          cat > allure-results/executor.json <<EOF
+          {"name": "GitHub Actions", "type": "github", "buildOrder": $GITHUB_RUN_NUMBER,
+           "buildName": "run $GITHUB_RUN_NUMBER", "buildUrl": "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"}
+          EOF
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Generate the Allure report
+        run: npx --yes allure-commandline@2.46.2 generate allure-results --clean -o allure-report
+      - uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_branch: gh-pages
+          publish_dir: allure-report
+
   commits:
     name: Commit messages
     if: github.event_name == 'pull_request'
