@@ -5,7 +5,7 @@
 ## 1. Status
 - **131 tests** — login 12 · inventory 5 · cart 6 · checkout 5 · special users 14 · browser control 6 · advanced interaction 11 · API 7 · unit 65 (same source as `PROJECT_CONTEXT.md` §1); 249 executions across 3 browsers + API + unit.
 - Active exceptions (`@wip`, skipped, intentionally red): none.
-- Version: **v1.0** delivered: green locally and on CI on Chrome, Firefox and Edge (run 48618862797); **v2.0** delivered: API mock mode (P1-02, PR #1) and special users (P1-01, PR #2), both merged to `main` on 2026-12-11; CI 6/6 green (run 48714146081); release v2.0.0. **v3.0** in progress: "extract the most from Selenium", P1-03..P1-09, one PR each; plan in §5 "v3.0 plan". P1-03 (PR #4, 2026-12-21), P1-04 (PR #11, 2026-12-22), P1-05 (PR #13), P1-09 (PR #14) and P1-06 (PR #17, all 2026-12-23) delivered; next P0-02 (README button), then P1-07.
+- Version: **v1.0** delivered: green locally and on CI on Chrome, Firefox and Edge (run 48618862797); **v2.0** delivered: API mock mode (P1-02, PR #1) and special users (P1-01, PR #2), both merged to `main` on 2026-12-11; CI 6/6 green (run 48714146081); release v2.0.0. **v3.0** in progress: "extract the most from Selenium", P1-03..P1-09, one PR each; plan in §5 "v3.0 plan". P1-03 (PR #4, 2026-12-21), P1-04 (PR #11, 2026-12-22), P1-05 (PR #13), P1-09 (PR #14) and P1-06 (PR #17, all 2026-12-23) delivered; next P1-07.
 
 ---
 
@@ -14,7 +14,6 @@
 
 | ID | Item | Summary | Detail |
 |---|---|---|---|
-| P0-02 | Allure button in the README | portfolio standard (operator, 2026-12-23): one clickable badge to the live report, alone under the summary line | §5 P0-02 |
 | P1-07 | v3 · Selenium capabilities feature | selenium.dev test pages: Shadow DOM, iframes, drag and drop, upload/download, virtual authenticator | §5 P1-07 |
 | P1-08 | v3 · Accessibility and visual checks | axe-core for Selenium + screenshot baselines (was P2-02) | §5 P1-08 |
 
@@ -40,12 +39,6 @@
 > Open with `Grep "#### <ID>"`. When an item changes: the body changes here; the table row only if title/summary changed.
 
 ### 🔴 P0 — Infrastructure and stability
-#### P0-02 · Allure button in the README
-- Request of the operator on 2026-12-23, from `cypress-bdd-suite` (PR #28), where the standard is live. The report itself is already published here: only the README changes.
-- Do: put this line alone, right under the summary line (`> **N tests ...`) and before the first `---`; there is no badge today, only text links:
-  `[![Allure Report](https://img.shields.io/badge/Allure%20report-view%20live%20%E2%86%92-FF6A00?style=for-the-badge)](https://kal9941.github.io/selenium-java-cucumber-suite/)`
-- Same size as the other badges, left aligned: a bigger centered button was refused by the operator.
-- Done when: the button opens the live report from the README on GitHub, and `[R-README]` in `AGENTS.md`, if present, describes it.
 
 ### 🟡 P1 — Pending rules and features
 
