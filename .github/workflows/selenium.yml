@@ -38,6 +38,16 @@ jobs:
         run: node scripts/lint-agents.js
       - name: Compile (-Werror) and run framework unit tests
         run: ./mvnw -B -ntp test -Punit
+      # Kept 90 days, in one place: the history of each test (flaky, slow, failing).
+      - name: Upload JUnit results
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: junit-unit
+          path: target/surefire-reports/TEST-*.xml
+          if-no-files-found: ignore
+          retention-days: 90
 
   api:
     name: API tests
@@ -65,6 +75,15 @@ jobs:
             target/allure-results/
             reports/
           retention-days: 14
+      - name: Upload JUnit results
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: junit-api
+          path: target/cucumber/junit.xml
+          if-no-files-found: ignore
+          retention-days: 90
 
   api-mock:
     name: API tests (mock)
@@ -92,6 +111,15 @@ jobs:
             target/allure-results/
             reports/
           retention-days: 14
+      - name: Upload JUnit results
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: junit-api-mock
+          path: target/cucumber/junit.xml
+          if-no-files-found: ignore
+          retention-days: 90
 
   ui:
     name: UI tests · ${{ matrix.browser }}
@@ -144,6 +172,15 @@ jobs:
             target/allure-results/
             reports/
           retention-days: 14
+      - name: Upload JUnit results
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: junit-ui-${{ matrix.browser }}
+          path: target/cucumber/junit.xml
+          if-no-files-found: ignore
+          retention-days: 90
 
   grid:
     name: UI tests · Selenium Grid (chrome)
@@ -178,6 +215,15 @@ jobs:
             target/cucumber/
             reports/
           retention-days: 14
+      - name: Upload JUnit results
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: junit-grid-chrome
+          path: target/cucumber/junit.xml
+          if-no-files-found: ignore
+          retention-days: 90
 
   report:
     name: Publish Allure report
